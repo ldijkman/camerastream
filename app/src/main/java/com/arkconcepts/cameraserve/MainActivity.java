@@ -1,20 +1,27 @@
 package com.arkconcepts.cameraserve;
 
+import android.Manifest;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.graphics.YuvImage;
 import android.hardware.Camera;
+import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.preference.PreferenceManager;
-import android.support.design.widget.FloatingActionButton;
-import android.support.v7.app.AppCompatActivity;
+import android.text.format.Formatter;
 import android.view.Display;
+import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
@@ -23,23 +30,39 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-public class MainActivity extends AppCompatActivity implements SurfaceHolder.Callback, Camera.PreviewCallback {
+public class MainActivity extends Activity implements SurfaceHolder.Callback, Camera.PreviewCallback {
+
+    private static final int REQ_CAMERA = 1;
 
     private SurfaceHolder holder;
     private Camera camera;
     private boolean previewRunning = false;
+    private boolean started = false;
     private int camId = 0;
-    private ByteArrayOutputStream previewStream = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream previewStream = new ByteArrayOutputStream();
     private int rotationSteps = 0;
+    private int jpegQuality = 60;
+    private int dimAfterSec = 30;
     private boolean aboveLockScreen = true;
+    // cached once per preview start (getParameters() on every frame is slow on old phones)
+    private int previewWidth, previewHeight, previewFormat;
 
-    private static SsdpAdvertiser ssdpAdvertiser = new SsdpAdvertiser();
-    private static Thread ssdpThread = new Thread(ssdpAdvertiser);
-    private static MjpegServer mjpegServer = new MjpegServer();
-    private static Thread serverThread = new Thread(mjpegServer);
-    private static HashMap<Integer, List<Camera.Size>> cameraSizes = new HashMap<>();
-    private static ReentrantReadWriteLock frameLock = new ReentrantReadWriteLock();
+    private TextView info;
+    private final Handler handler = new Handler();
+    private boolean dimmed = false;
+    private long lastTouch = System.currentTimeMillis();
+
+    private static final SsdpAdvertiser ssdpAdvertiser = new SsdpAdvertiser();
+    private static final Thread ssdpThread = new Thread(ssdpAdvertiser);
+    private static final MjpegServer mjpegServer = new MjpegServer();
+    private static final Thread serverThread = new Thread(mjpegServer);
+    private static final HashMap<Integer, List<Camera.Size>> cameraSizes = new HashMap<Integer, List<Camera.Size>>();
+    private static final ReentrantReadWriteLock frameLock = new ReentrantReadWriteLock();
+    private static final Object frameSignal = new Object();
     private static byte[] jpegFrame;
+    private static volatile long frameTime = 0;
+    // a snapshot request asks for fresh frames for a few seconds, even with nobody watching the stream
+    private static volatile long wantFramesUntil = 0;
 
     public static byte[] getJpegFrame() {
         try {
@@ -48,6 +71,28 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
         } finally {
             frameLock.readLock().unlock();
         }
+    }
+
+    public static long getFrameTime() {
+        return frameTime;
+    }
+
+    /** Waits (max ms) for a frame newer than 'after'. Returns the newest frame, or null. */
+    public static byte[] waitForFrame(long after, long maxMs) {
+        wantFramesUntil = System.currentTimeMillis() + 3000;
+        long end = System.currentTimeMillis() + maxMs;
+        synchronized (frameSignal) {
+            while (frameTime <= after) {
+                long left = end - System.currentTimeMillis();
+                if (left <= 0) break;
+                try {
+                    frameSignal.wait(left);
+                } catch (InterruptedException e) {
+                    return getJpegFrame();
+                }
+            }
+        }
+        return getJpegFrame();
     }
 
     public static HashMap<Integer, List<Camera.Size>> getCameraSizes() {
@@ -61,16 +106,29 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
         } finally {
             frameLock.writeLock().unlock();
         }
+        synchronized (frameSignal) {
+            frameTime = System.currentTimeMillis();
+            frameSignal.notifyAll();
+        }
     }
 
     private void cacheResolutions() {
         int cams = Camera.getNumberOfCameras();
         for (int i = 0; i < cams; i++) {
-            Camera cam = Camera.open(i);
-            Camera.Parameters params = cam.getParameters();
-            cameraSizes.put(i, params.getSupportedPreviewSizes());
-            cam.release();
+            try {
+                Camera cam = Camera.open(i);
+                Camera.Parameters params = cam.getParameters();
+                cameraSizes.put(i, params.getSupportedPreviewSizes());
+                cam.release();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
+    }
+
+    private boolean hasCameraPermission() {
+        if (Build.VERSION.SDK_INT < 23) return true;   // older Android: granted at install
+        return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
@@ -78,12 +136,12 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        cacheResolutions();
+        info = (TextView) findViewById(R.id.info);
 
-        FloatingActionButton flipButton = (FloatingActionButton) findViewById(R.id.flipButton);
-        flipButton.setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.flipButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                if (!started) return;
                 int cams = Camera.getNumberOfCameras();
                 camId++;
                 if (camId > cams - 1) camId = 0;
@@ -96,13 +154,11 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
 
                 openCamAndPreview();
 
-                Toast.makeText(MainActivity.this, "Cam " + (camId + 1),
-                        Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "Cam " + (camId + 1), Toast.LENGTH_SHORT).show();
             }
         });
 
-        FloatingActionButton settingsButton = (FloatingActionButton) findViewById(R.id.settingsButton);
-        settingsButton.setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.settingsButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class));
@@ -113,6 +169,25 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
         holder = cameraView.getHolder();
         holder.addCallback(this);
         holder.setType(SurfaceHolder.SURFACE_TYPE_PUSH_BUFFERS);
+
+        if (hasCameraPermission()) {
+            cacheResolutions();
+            started = true;
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode != REQ_CAMERA) return;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            cacheResolutions();
+            started = true;
+            openCamAndPreview();
+        } else {
+            Toast.makeText(this, "Camera Stream needs the camera to work.", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -121,17 +196,91 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
 
         loadPreferences();
 
-        openCamAndPreview();
+        if (started) openCamAndPreview();
 
         if (!ssdpThread.isAlive()) ssdpThread.start();
         if (!serverThread.isAlive()) serverThread.start();
 
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         if (aboveLockScreen)
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
         else
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+
+        lastTouch = System.currentTimeMillis();
+        setDimmed(false);
+        handler.removeCallbacks(tick);
+        handler.post(tick);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(tick);
+    }
+
+    // Every 2 s: the address on screen, and dim the screen when nobody touched it for a while
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            updateInfo();
+            if (dimAfterSec > 0 && !dimmed && System.currentTimeMillis() - lastTouch > dimAfterSec * 1000L)
+                setDimmed(true);
+            handler.postDelayed(this, 2000);
+        }
+    };
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        lastTouch = System.currentTimeMillis();
+        if (dimmed) {
+            setDimmed(false);
+            return true;   // the first tap only wakes the screen
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void setDimmed(boolean dim) {
+        dimmed = dim;
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.screenBrightness = dim ? 0.01f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        getWindow().setAttributes(lp);
+        int vis = dim ? View.INVISIBLE : View.VISIBLE;
+        info.setVisibility(vis);
+        findViewById(R.id.flipButton).setVisibility(vis);
+        findViewById(R.id.settingsButton).setVisibility(vis);
+    }
+
+    private void updateInfo() {
+        String ip = getIp();
+        int port = MjpegServer.getPort();
+        StringBuilder sb = new StringBuilder();
+        if (!started) {
+            sb.append("Allow the camera to start.");
+        } else if (ip == null) {
+            sb.append("No Wi-Fi. Connect to your home Wi-Fi.");
+        } else {
+            String base = "http://" + ip + ":" + port;
+            sb.append("Live:     ").append(base).append("/stream\n");
+            sb.append("Picture:  ").append(base).append("/snapshot.jpg\n");
+            int n = MjpegServer.getClients();
+            sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
+            if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
+        }
+        info.setText(sb.toString());
+    }
+
+    private String getIp() {
+        try {
+            WifiManager wifiMgr = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+            int a = wifiMgr.getConnectionInfo().getIpAddress();
+            if (a == 0) return null;
+            return Formatter.formatIpAddress(a);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Override
@@ -143,6 +292,7 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
     }
 
     private void openCamAndPreview() {
+        if (!started) return;
         try {
             if (camera == null) camera = Camera.open(camId);
             startPreview();
@@ -153,14 +303,22 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
 
     private void loadPreferences() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        camId = Integer.parseInt(preferences.getString("cam", "0"));
-        Integer rotDegrees = Integer.parseInt(preferences.getString("rotation", "0"));
-        rotationSteps = rotDegrees / 90;
-        Integer port = Integer.parseInt(preferences.getString("port", "8080"));
-        MjpegServer.setPort(port);
+        camId = parse(preferences.getString("cam", "0"), 0);
+        if (camId >= Camera.getNumberOfCameras()) camId = 0;
+        rotationSteps = parse(preferences.getString("rotation", "0"), 0) / 90;
+        jpegQuality = parse(preferences.getString("quality", "60"), 60);
+        dimAfterSec = parse(preferences.getString("dim", "30"), 30);
+        MjpegServer.setPort(parse(preferences.getString("port", "8080"), 8080));
         aboveLockScreen = preferences.getBoolean("above_lock_screen", aboveLockScreen);
-        Boolean allIps = preferences.getBoolean("allow_all_ips", false);
-        MjpegServer.setAllIpsAllowed(allIps);
+        MjpegServer.setAllIpsAllowed(preferences.getBoolean("allow_all_ips", false));
+    }
+
+    private static int parse(String s, int def) {
+        try {
+            return Integer.parseInt(s);
+        } catch (Exception e) {
+            return def;
+        }
     }
 
     private void startPreview() {
@@ -181,8 +339,16 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
         String[] resParts = res.split("x");
 
         Camera.Parameters p = camera.getParameters();
-        p.setPreviewSize(Integer.parseInt(resParts[0]), Integer.parseInt(resParts[1]));
-        camera.setParameters(p);
+        try {
+            p.setPreviewSize(Integer.parseInt(resParts[0]), Integer.parseInt(resParts[1]));
+            camera.setParameters(p);
+        } catch (Exception e) {
+            e.printStackTrace();   // size not supported: keep the camera's own
+        }
+        p = camera.getParameters();
+        previewWidth = p.getPreviewSize().width;
+        previewHeight = p.getPreviewSize().height;
+        previewFormat = p.getPreviewFormat();
 
         try {
             camera.setPreviewDisplay(holder);
@@ -231,34 +397,32 @@ public class MainActivity extends AppCompatActivity implements SurfaceHolder.Cal
 
     @Override
     public void onPreviewFrame(byte[] bytes, Camera camera) {
+        // Only make JPEGs when somebody watches or just asked for a picture: saves a lot of CPU on old phones
+        if (MjpegServer.getClients() == 0 && System.currentTimeMillis() > wantFramesUntil) return;
+
         previewStream.reset();
-        Camera.Parameters p = camera.getParameters();
+        int h = previewHeight, w = previewWidth;
 
-        int previewHeight = p.getPreviewSize().height,
-            previewWidth = p.getPreviewSize().width;
-
-        switch(rotationSteps) {
+        switch (rotationSteps) {
             case 1:
-                bytes = Rotator.rotateYUV420Degree90(bytes, previewWidth, previewHeight);
+                bytes = Rotator.rotateYUV420Degree90(bytes, w, h);
                 break;
             case 2:
-                bytes = Rotator.rotateYUV420Degree180(bytes, previewWidth, previewHeight);
+                bytes = Rotator.rotateYUV420Degree180(bytes, w, h);
                 break;
             case 3:
-                bytes = Rotator.rotateYUV420Degree270(bytes, previewWidth, previewHeight);
+                bytes = Rotator.rotateYUV420Degree270(bytes, w, h);
                 break;
         }
 
         if (rotationSteps == 1 || rotationSteps == 3) {
-            int tmp = previewHeight;
-            previewHeight = previewWidth;
-            previewWidth = tmp;
+            int tmp = h;
+            h = w;
+            w = tmp;
         }
 
-        int format = p.getPreviewFormat();
-        new YuvImage(bytes, format, previewWidth, previewHeight, null)
-                .compressToJpeg(new Rect(0, 0, previewWidth, previewHeight),
-                        100, previewStream);
+        new YuvImage(bytes, previewFormat, w, h, null)
+                .compressToJpeg(new Rect(0, 0, w, h), jpegQuality, previewStream);
 
         setJpegFrame(previewStream);
     }

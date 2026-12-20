@@ -11,7 +11,7 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceManager;
-import android.support.v7.app.AlertDialog;
+import android.app.AlertDialog;
 import android.text.format.Formatter;
 
 import java.util.ArrayList;
@@ -56,7 +56,7 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
                 if ((Boolean) newValue) {
                     new AlertDialog.Builder(SettingsActivity.this)
                             .setTitle("Are you sure?")
-                            .setMessage("Normally, CameraServe only talks to local (LAN) IPs. Allowing all IPs to access CameraServe poses a security risk because there is no built in authentication or encryption. Are you sure you want to proceed?")
+                            .setMessage("Normally, Camera Stream only talks to local (LAN) IPs. Allowing all IPs to access CameraServe poses a security risk because there is no built in authentication or encryption. Are you sure you want to proceed?")
                             .setIcon(android.R.drawable.ic_dialog_alert)
                             .setNegativeButton("No, allow local only", new DialogInterface.OnClickListener() {
                                 @Override
@@ -139,10 +139,13 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         camPref.setSummary("Cam " + (Integer.parseInt(camPref.getValue()) + 1));
 
         ListPreference resPref = (ListPreference) findPreference("resolution");
-        resPref.setSummary(resPref.getValue().replace("x", " x "));
+        if (resPref.getValue() != null) resPref.setSummary(resPref.getValue().replace("x", " x "));
 
         ListPreference rotPref = (ListPreference) findPreference("rotation");
         rotPref.setSummary(rotPref.getEntry());
+
+        ListPreference qPref = (ListPreference) findPreference("quality");
+        qPref.setSummary(qPref.getEntry());
 
         EditTextPreference idPref = (EditTextPreference) findPreference("ssdp_id");
         idPref.setSummary(idPref.getText());
@@ -152,7 +155,7 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
     }
 
     private String getIp() {
-        WifiManager wifiMgr = (WifiManager) getSystemService(WIFI_SERVICE);
+        WifiManager wifiMgr = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
         return Formatter.formatIpAddress(wifiMgr.getConnectionInfo().getIpAddress());
     }
 }

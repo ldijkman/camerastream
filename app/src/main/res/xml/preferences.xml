@@ -3,6 +3,7 @@
     <EditTextPreference
         android:defaultValue="8080"
         android:key="port"
+        android:inputType="number"
         android:title="Port number" />
     <ListPreference
         android:defaultValue="0"
@@ -13,24 +14,39 @@
         android:key="resolution"
         android:title="Resolution" />
     <ListPreference
+        android:defaultValue="60"
+        android:entries="@array/QualityText"
+        android:entryValues="@array/Quality"
+        android:key="quality"
+        android:title="Picture quality" />
+    <ListPreference
         android:defaultValue="0"
         android:entries="@array/RotationText"
         android:entryValues="@array/Rotation"
         android:key="rotation"
         android:title="Rotation" />
+    <ListPreference
+        android:defaultValue="30"
+        android:entries="@array/DimText"
+        android:entryValues="@array/Dim"
+        android:key="dim"
+        android:title="Dim the screen"
+        android:summary="The screen has to stay on for the camera to work; dimming saves power. Tap the screen to light it up again." />
     <CheckBoxPreference
         android:defaultValue="true"
         android:key="run_on_boot"
-        android:title="Run on startup/reboot" />
+        android:title="Run on startup/reboot"
+        android:summary="Works on older Android. Android 10 and newer do not allow it; open the app yourself after a reboot." />
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="allow_all_ips"
-        android:title="Allow access from all IPs (DANGEROUS!)" />
+        android:title="Allow access from all IPs (DANGEROUS!)"
+        android:summary="Off: only your home network (and Tailscale 100.x) can watch." />
     <CheckBoxPreference
         android:defaultValue="true"
         android:key="above_lock_screen"
         android:title="Appear above the lock screen"
-        android:summary="This can also help ensure that the app keeps running on your device after the screen turns off" />
+        android:summary="This also helps to keep the app running after the screen turns off" />
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="discoverable"
@@ -45,9 +61,7 @@
         android:key="app_version"
         android:title="App version"
         android:enabled="false"
-        android:saveEnabled="false"
         android:persistent="false"
         android:selectable="false"
         android:shouldDisableView="false" />
-
 </PreferenceScreen>

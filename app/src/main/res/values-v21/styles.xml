@@ -1,9 +1,10 @@
 <resources>
-
-    <style name="AppTheme.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
+    <style name="AppTheme" parent="android:Theme.Material">
+        <item name="android:colorPrimary">#1b2740</item>
+        <item name="android:colorPrimaryDark">#0b1220</item>
+        <item name="android:colorAccent">#f5a623</item>
+    </style>
+    <style name="AppTheme.NoActionBar" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:colorAccent">#f5a623</item>
     </style>
 </resources>

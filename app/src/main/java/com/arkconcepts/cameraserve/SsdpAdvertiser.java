@@ -7,19 +7,6 @@ import android.os.PowerManager;
 import android.preference.PreferenceManager;
 import android.text.format.Formatter;
 
-import org.apache.http.Header;
-import org.apache.http.HttpMessage;
-import org.apache.http.HttpRequest;
-import org.apache.http.HttpRequestFactory;
-import org.apache.http.MethodNotSupportedException;
-import org.apache.http.RequestLine;
-import org.apache.http.impl.io.AbstractSessionInputBuffer;
-import org.apache.http.impl.io.HttpRequestParser;
-import org.apache.http.message.BasicHttpRequest;
-import org.apache.http.params.BasicHttpParams;
-import org.apache.http.params.HttpParams;
-
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -41,8 +28,8 @@ public class SsdpAdvertiser implements Runnable {
             "Cache-Control: max-age=120, no-cache=\"Ext\"\r\n" +
             "ST: " + serviceType + "\r\n" +
             "USN: %s::" + serviceType + "\r\n" +
-            "Server: CameraServe/" + BuildConfig.VERSION_NAME + "\r\n" +
-            "X-Stream-Location: http://%s:%s/\r\n\r\n";
+            "Server: CameraStream/" + BuildConfig.VERSION_NAME + "\r\n" +
+            "X-Stream-Location: http://%s:%s/stream\r\n\r\n";
 
     @Override
     public void run() {
@@ -119,19 +106,36 @@ public class SsdpAdvertiser implements Runnable {
         }
     }
 
+    /** Very small M-SEARCH parser (was org.apache.http, which newer Android no longer has). */
+    private static java.util.Map<String, String> parseMsearch(byte[] data) {
+        String text;
+        try {
+            text = new String(data, "UTF-8");
+        } catch (Exception e) {
+            return null;
+        }
+        String[] lines = text.split("\r?\n");
+        if (lines.length == 0 || !lines[0].trim().toUpperCase().startsWith("M-SEARCH * ")) return null;
+        java.util.Map<String, String> h = new java.util.HashMap<String, String>();
+        for (int k = 1; k < lines.length; k++) {
+            int c = lines[k].indexOf(':');
+            if (c > 0) h.put(lines[k].substring(0, c).trim().toLowerCase(), lines[k].substring(c + 1).trim());
+        }
+        return h;
+    }
+
     private void processSsdpPacket(DatagramPacket packet) {
         byte[] data = new byte[packet.getLength()];
         System.arraycopy(packet.getData(), packet.getOffset(), data, 0, packet.getLength());
-        HttpMessage message = getHttpMessage(data);
+        java.util.Map<String, String> message = parseMsearch(data);
         if (message == null) return;
 
-        Header mandatoryExtensionHeader = message.getFirstHeader("man");
-        if (mandatoryExtensionHeader == null || !mandatoryExtensionHeader.getValue().equals("\"ssdp:discover\""))
-            return;
+        String man = message.get("man");
+        if (man == null || !man.equals("\"ssdp:discover\"")) return;
+        String st = message.get("st");
+        if (st == null) return;
 
-        Header serviceTypeHeader = message.getFirstHeader("st");
-        if (serviceTypeHeader == null) return;
-        if (serviceTypeHeader.getValue().equals("ssdp:all") || serviceTypeHeader.getValue().equals(serviceType)) {
+        if (st.equals("ssdp:all") || st.equals(serviceType)) {
             // respond
 
             String ip = Formatter.formatIpAddress(wifiManager.getConnectionInfo().getIpAddress());
@@ -146,49 +150,6 @@ public class SsdpAdvertiser implements Runnable {
                 e.printStackTrace();
             }
         }
-    }
-
-    private HttpMessage getHttpMessage(final byte[] data) {
-        final HttpParams httpParams = new BasicHttpParams();
-        final AbstractSessionInputBuffer inputBuffer = new AbstractSessionInputBuffer() {
-            {
-                init(new ByteArrayInputStream(data), 128, httpParams);
-            }
-
-            @Override
-            public boolean isDataAvailable(int i) throws IOException {
-                return this.hasBufferedData();
-            }
-        };
-        final HttpRequestFactory msearchRequestFactory = new HttpRequestFactory() {
-            @Override
-            public HttpRequest newHttpRequest(RequestLine requestLine) throws MethodNotSupportedException {
-                if (!requestLine.getMethod().equalsIgnoreCase("m-search"))
-                    throw new MethodNotSupportedException("Invalid method: " + requestLine.getMethod());
-                if (!requestLine.getUri().equals("*"))
-                    throw new MethodNotSupportedException("Invalid URI: " + requestLine.getUri());
-
-                return new BasicHttpRequest(requestLine);
-            }
-
-            @Override
-            public HttpRequest newHttpRequest(String method, String uri) throws MethodNotSupportedException {
-                if (!method.equalsIgnoreCase("m-search"))
-                    throw new MethodNotSupportedException("Invalid method: " + method);
-                if (!uri.equals("*"))
-                    throw new MethodNotSupportedException("Invalid URI: " + uri);
-
-                return new BasicHttpRequest(method, uri);
-            }
-        };
-
-        HttpRequestParser requestParser = new HttpRequestParser(inputBuffer, null, msearchRequestFactory, httpParams);
-        try {
-            return requestParser.parse();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
     }
 
     private void teardown() {
