@@ -33,6 +33,18 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
 
         updateSummaries();
 
+        Preference.OnPreferenceClickListener close = new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) {
+                finish();   // back to the camera screen
+                return true;
+            }
+        };
+        for (String k : new String[]{"close_top", "close_bottom"}) {
+            Preference c = findPreference(k);
+            if (c != null) c.setOnPreferenceClickListener(close);
+        }
+
         Preference up = findPreference("check_update");
         if (up != null) {
             up.setSummary("You have version " + Updater.myName(this) + ". Downloads the newest APK from GitHub; your settings stay.");

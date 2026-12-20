@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference
+        android:key="close_top"
+        android:persistent="false"
+        android:title="×  Close settings"
+        android:summary="Back to the camera" />
     <EditTextPreference
         android:defaultValue="8080"
         android:key="port"
@@ -111,4 +116,9 @@
         android:persistent="false"
         android:selectable="false"
         android:shouldDisableView="false" />
+    <Preference
+        android:key="close_bottom"
+        android:persistent="false"
+        android:title="×  Close settings"
+        android:summary="Back to the camera" />
 </PreferenceScreen>
