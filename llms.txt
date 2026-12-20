@@ -33,6 +33,11 @@
 - 2.1 (versionCode 3, 20 Dec 2026): the camera page at `/` links to the Scan & Control website and to this GitHub repo.
 - 2.0 (versionCode 2, 20 Dec 2026): first release of the fork. Builds again with today's tools (Gradle 8.7, Android Gradle Plugin 8.5, JDK 17), no support libraries so minSdk 9 still works, targetSdk 34, package `nl.dijkman.camerastream`; `/stream`, `/snapshot.jpg`, `/` and `/status`; addresses and watcher count on the screen; screen dimming; picture quality setting; photos only made when needed; Tailscale allowed; camera permission asked on Android 6+; Apache HTTP library removed. Tested on Lubèrth's old phone (20 Dec 2026).
 
+## Tested phones
+
+- Lubèrth's old phone, Camera Stream 2.0 (20 Dec 2026).
+- Samsung Galaxy S3 mini (2012, Android 4.1), Camera Stream 2.1 (20 Dec 2026).
+
 ## Links
 
 - [Video: Camera Stream, an old phone as a live camera (4 min)](https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream)

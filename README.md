@@ -55,6 +55,16 @@ The old phone's camera shows up next to the switches: as a card with a fresh pic
 **In the app:** ☰ › 📷 Cameras › ➕ Add a camera by its address › `http://<phone>:8080/stream`.
 Drag the card into a group (e.g. "Garden"); the group then counts it, and Tiles shows it in that group too.
 
+✓ Tested phones
+---------------
+
+* Lubèrth's old phone, Camera Stream 2.0 (20 Dec 2026)
+* **Samsung Galaxy S3 mini** (2012, Android 4.1), Camera Stream 2.1 (20 Dec 2026) 🦕
+
+<img src="docs/img/s3mini.jpg" alt="Galaxy S3 mini from 2012 streaming with Camera Stream 2.1" width="360">
+
+Got it running on another phone? Tell us which one (and its Android version) in [Discussions](https://github.com/ldijkman/camerastream/discussions).
+
 Download
 --------
 
