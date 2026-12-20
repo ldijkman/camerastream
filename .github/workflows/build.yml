@@ -75,7 +75,9 @@ jobs:
         run: |
           last=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '.body' 2>/dev/null | grep -oP 'versionCode: \K[0-9]+' || true)
           code="${{ steps.ver.outputs.code }}"
-          if [ "${{ github.ref_name }}" = "master" ] && [ "$code" -gt "${last:-0}" ]; then
+          if [ "${{ steps.sign.outputs.kind }}" != "release" ]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"; echo "::warning::No release: set the secret KEY_PASS first (test-key APK is under Artifacts)."
+          elif [ "${{ github.ref_name }}" = "master" ] && [ "$code" -gt "${last:-0}" ]; then
             echo "release=true" >> "$GITHUB_OUTPUT"
           else
             echo "release=false" >> "$GITHUB_OUTPUT"; echo "::notice::No release (branch ${{ github.ref_name }}, versionCode $code, last ${last:-none}). The APK is under Artifacts."
@@ -90,7 +92,7 @@ jobs:
         if: steps.new.outputs.release == 'true'
         with:
           tag_name: v${{ steps.ver.outputs.name }}-build-${{ github.run_number }}
-          name: Camera Stream ${{ steps.ver.outputs.name }}${{ steps.sign.outputs.kind == 'test' && ' (test key)' || '' }}
+          name: Camera Stream ${{ steps.ver.outputs.name }}
           body: |
             Camera Stream ${{ steps.ver.outputs.name }}: an old Android phone (2.3 and newer) as a live camera on your own Wi-Fi. No cloud.
             Download CameraStream.apk below, open it on the old phone and allow "install unknown apps".
