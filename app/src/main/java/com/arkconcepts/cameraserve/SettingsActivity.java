@@ -32,6 +32,18 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         enableIpWarning();
 
         updateSummaries();
+
+        Preference up = findPreference("check_update");
+        if (up != null) {
+            up.setSummary("You have version " + Updater.myName(this) + ". Downloads the newest APK from GitHub; your settings stay.");
+            up.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    Updater.check(SettingsActivity.this);
+                    return true;
+                }
+            });
+        }
     }
 
     @Override

@@ -81,6 +81,10 @@
         android:shouldDisableView="false" />
     <PreferenceCategory android:title="About">
         <Preference
+            android:key="check_update"
+            android:persistent="false"
+            android:title="Check for updates" />
+        <Preference
             android:title="Website: how to, video, tested phones"
             android:summary="ldijkman.github.io (opens the browser)">
             <intent android:action="android.intent.action.VIEW"
