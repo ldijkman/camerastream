@@ -86,4 +86,6 @@ Thank you! Changes in this fork (2026, Lubèrth Dijkman, written together with C
 builds again with today's tools, `/stream` `/snapshot.jpg` `/` `/status` addresses, address on screen, screen dimming,
 picture quality setting, pictures only made when needed, Tailscale allowed, camera permission on Android 6+, no Apache HTTP library.
 
+For AI readers: [llms.txt](llms.txt).
+
 License: ISC (see LICENSE).

@@ -1,0 +1,47 @@
+# CLAUDE.md: how we work on Camera Stream
+
+Read this first in every new chat about this repo.
+
+## Who and what
+
+- Owner: **Dirk Lubèrth Dijkman**. Call him **Lubèrth**. GitHub: `ldijkman`.
+- **Camera Stream** = an old Android phone as a live MJPEG camera on the home Wi-Fi. No cloud, no account, no ads. Fork of CameraServe (arktronic, Sasha Kotlyar, 2016, ISC): keep the credit in README and LICENSE.
+- Made for our main app **Shelly & Tasmota Scan & Control** (repo `ldijkman/Tasmota-android-test`, website https://ldijkman.github.io/Tasmota-android-test/). That app needs no change for Camera Stream: it turns `http://phone:8080/stream` into `/snapshot` for the card picture (`camSnapOf`).
+- Summary for AI readers: `llms.txt` (update it with every release).
+
+## Lubèrth's rules
+
+- **Ask before changing the app, and before every release.** An explicit request counts as the go-ahead. He answers "Yes".
+- **Short answers**, English only (also in the app).
+- **Never commit secrets.** The signing key is only in the repo encrypted (`.github/signing/key.p12.enc`); its password is the repo secret `KEY_PASS`, which only Lubèrth sets (the sandbox proxy blocks the secrets API). Never print or store the password.
+- Screenshots: local IPs (10.x, 192.168.x), Wi-Fi names are fine to show; hide anything reachable from the internet and private papers/letters in camera pictures.
+
+## Code
+
+- `app/src/main/java/com/arkconcepts/cameraserve/` (namespace stays `com.arkconcepts.cameraserve`, applicationId is `nl.dijkman.camerastream`):
+  - `MainActivity.java`: camera preview, JPEG frames (`setJpegFrame`, `waitForFrame`), only encodes while `MjpegServer.getClients() > 0` or a snapshot asked frames (`wantFramesUntil`); 2 s tick updates the green info box (`updateInfo`) and dims the screen.
+  - `MjpegServer.java`: the server socket, client counter (`clientIn`/`clientOut`), `isLocal()` (site-local, loopback, link-local, 100.64/10).
+  - `MjpegSocket.java`: routes per request: `/snapshot.jpg|/snapshot|/shot.jpg|/jpg|/photo.jpg`, `/` (the HTML page in `page()`), `/status`, `/favicon.ico` (404), anything else = MJPEG stream (boundary `CameraStreamBoundary`).
+  - `SettingsActivity.java` + `res/xml/preferences.xml`, `SsdpAdvertiser.java` (no Apache HTTP), `BootupReceiver.java`, `AndroidApplication.java`.
+- No support libraries (framework `Activity`, themes `Theme.Black` / Holo / Material), so `minSdk 9` (Android 2.3) keeps working. Don't add AndroidX or anything that raises minSdk.
+- Layout `res/layout/activity_main.xml`: SurfaceView, `#info` TextView (green `#3ddc84` monospace), settings + flip ImageButtons.
+
+## Build and release
+
+- `.github/workflows/build.yml` runs on every push (Gradle 8.7, AGP 8.5.2, JDK 17): `assembleRelease`, signs with apksigner v1/v2/v3 using `KEY_PASS` + `.github/signing/key.p12.enc`, prints `aapt dump badging`.
+- **A release is published only from `master` when `versionCode` is higher** than the `versionCode: N` in the last release body. Tag `v<versionName>-build-<run>`, file `CameraStream.apk`. Without `KEY_PASS`: a throwaway test key and no release.
+- Release steps (after Lubèrth's yes): raise `versionCode` + `versionName` in `app/build.gradle`, add the version to `llms.txt`, push, check `gh api repos/ldijkman/camerastream/releases/latest -q .tag_name`, and download the asset with `gh api -H "Accept: application/octet-stream" repos/ldijkman/camerastream/releases/assets/<id>` to check it (`gh release download` is blocked here).
+- Commits that only change docs: add `[skip ci]`.
+- The main app's handover (`CLAUDE.md` in `ldijkman/Tasmota-android-test`) also has a Camera Stream line: keep it in step.
+
+## History
+
+- 2.0 (versionCode 2, 20 Dec 2026): first release of the fork. Tested by Lubèrth on an old phone at 10.10.100.118:8080 (page + live picture in Chromium, card + tile in the app).
+- 2.1 (versionCode 3, 20 Dec 2026): `/` page links to the Scan & Control website and this repo.
+- Video (3:46): https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream (made in the main repo: `tools/video/*camerastream*`).
+
+## Ideas not done
+
+- Optional password (basic auth) for the stream.
+- Keep streaming with the screen off (foreground service) on newer phones.
+- `tas_cams` (the app's camera list) is not in the main app's house store yet.

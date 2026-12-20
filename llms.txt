@@ -1,0 +1,44 @@
+# Camera Stream
+
+> A free Android app that turns an old phone (Android 2.3 and newer, phones from 2010, up to Android 14) into a live camera on your own Wi-Fi. No cloud, no account, no ads. The APK is 54 KB. Made for the free app Shelly & Tasmota Scan & Control. Fork of CameraServe (2016, Sasha Kotlyar, ISC license).
+
+## What it does
+
+- The phone films with its camera and turns each picture into a JPEG. A small web server inside the app sends them as MJPEG (a stream of photos, like a flip book) over the home Wi-Fi. Nothing goes to the internet.
+- Addresses (port 8080 by default):
+  - `http://<phone>:8080/stream`: live picture (MJPEG). Any other unknown path also gives the stream.
+  - `http://<phone>:8080/snapshot.jpg` (also `/snapshot`, `/shot.jpg`, `/jpg`, `/photo.jpg`): one JPEG photo. A frame older than 1 s means it waits up to 2.5 s for a new one; 503 when there is none.
+  - `http://<phone>:8080/`: small page with the live picture, the two addresses and (since 2.1) links to the Scan & Control website and this GitHub repo.
+  - `http://<phone>:8080/status`: JSON for apps.
+- The phone screen shows its own addresses in a green box, plus how many are watching.
+- Pictures are only made while somebody watches the stream or just asked a snapshot: less heat and power on old phones.
+- The screen dims after 30 s (setting: 0, 30 or 120 s); the first tap only wakes it.
+- Settings: port, camera (front/back), resolution, picture quality (40/60/75/90, default 60), rotation, dim, run on startup (older Android only), SSDP discovery.
+- Who can watch: only the home network (private addresses) and Tailscale (100.64.0.0/10). "Allow access from all IPs" exists but is not safe: there is no password. Never forward the port on the router.
+- The camera works while the app is open on the screen. Keep the phone on the charger, out of the sun; old batteries can swell.
+
+## Works with
+
+- Shelly & Tasmota Scan & Control: ☰ › 📷 Cameras › ➕ Add a camera by its address › `http://<phone>:8080/stream`. The camera gets a card with a fresh photo every 15 s (from `/snapshot`), a live view, a tile in Tiles, and can go in a group.
+- Any browser, VLC, Home Assistant (MJPEG IP camera), Frigate, Motion.
+
+## Download
+
+- Latest APK: https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk
+- All versions: https://github.com/ldijkman/camerastream/releases
+- Install: allow "install unknown apps" (Android 8+) or "Unknown sources" (older Android). A new version installs over the old one.
+
+## Versions
+
+- 2.1 (versionCode 3, 20 Dec 2026): the camera page at `/` links to the Scan & Control website and to this GitHub repo.
+- 2.0 (versionCode 2, 20 Dec 2026): first release of the fork. Builds again with today's tools (Gradle 8.7, Android Gradle Plugin 8.5, JDK 17), no support libraries so minSdk 9 still works, targetSdk 34, package `nl.dijkman.camerastream`; `/stream`, `/snapshot.jpg`, `/` and `/status`; addresses and watcher count on the screen; screen dimming; picture quality setting; photos only made when needed; Tailscale allowed; camera permission asked on Android 6+; Apache HTTP library removed. Tested on Lubèrth's old phone (20 Dec 2026).
+
+## Links
+
+- [Video: Camera Stream, an old phone as a live camera (4 min)](https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream)
+- [Old phone as camera: how-to (nerd page)](https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam)
+- [Shelly & Tasmota Scan & Control website](https://ldijkman.github.io/Tasmota-android-test/) · [live demo](https://ldijkman.github.io/Tasmota-android-test/demo/) · [its llms.txt](https://ldijkman.github.io/Tasmota-android-test/llms.txt)
+- [ESP32-S3 camera for about 10 euro, also no cloud](https://ldijkman.github.io/Tasmota-android-test/nerd.html#esp32-cam)
+- [Original CameraServe by Sasha Kotlyar](https://github.com/arktronic/cameraserve)
+
+Made by Lubèrth Dijkman, written together with Claude by Anthropic.
