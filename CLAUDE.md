@@ -39,6 +39,7 @@ Read this first in every new chat about this repo.
 - 2.0 (versionCode 2, 20 Dec 2026): first release of the fork. Tested by Lubèrth on an old phone at 10.10.100.118:8080 (page + live picture in Chromium, card + tile in the app).
 - 2.1 (versionCode 3, 20 Dec 2026): `/` page links to the Scan & Control website and this repo.
 - 2.2 (versionCode 4, 20 Dec 2026): Settings › Harder to exit: Back twice to stop, hide the bottom buttons (immersive, 4.4+), come back after 1 minute when left with Home/Recents (Android 9 and older), optional screen pinning (5+). Settings › About: website, GitHub, "Like this app? I like coffee" (PayPal).
+- 2.3 (versionCode 5, 20 Dec 2026): Settings › About › Check for updates (`Updater.java`: GitHub API latest release, versionCode from the release body, downloads the .apk from this repo's releases only, checks package name + signing key, installer via `ApkProvider` (API 24+) or a world-readable file (older); TLS 1.2 switched on for Android 4.1–4.4; Android 2.3 cannot reach GitHub: dialog with the manual way).
 - Video (3:46): https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream (made in the main repo: `tools/video/*camerastream*`).
 
 ## Ideas not done
