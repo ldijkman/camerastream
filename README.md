@@ -17,10 +17,41 @@ Works in any browser, VLC, Motion, Frigate, Home Assistant (MJPEG IP camera), an
 type `http://<phone>:8080/stream`. The card then shows a fresh picture every 15 seconds (from `/snapshot`), tap it for live video.
 Away from home: Tailscale (100.x addresses are allowed, like the home network).
 
+Used in our free app: Shelly & Tasmota Scan & Control
+-----------------------------------------------------
+
+Camera Stream is made for **[Shelly & Tasmota Scan & Control](https://ldijkman.github.io/Tasmota-android-test/)**,
+a free Android app (also for PC) that finds and switches Tasmota, Shelly, Philips Hue, IKEA DIRIGERA, WiZ and OpenBeken
+devices on your own Wi-Fi. No cloud, no account, no ads. ✓ Tested OK on Lubèrth's old phone (20 Dec 2026).
+
+The old phone's camera shows up next to the switches: as a card with a fresh picture, as a tile, and live on the Cameras screen.
+
+<p>
+<img src="docs/img/app-tile.jpg" alt="The old phone camera as a tile in the app, between WiZ, IKEA and Hue" width="300">
+&nbsp;
+<img src="docs/img/app-cameras.jpg" alt="Cameras screen: two ESP32-S3 cameras and the old phone stream" width="240">
+</p>
+
+<p><img src="docs/img/app-cards.jpg" alt="Camera cards in a group in the app" width="260"></p>
+
+* 🌐 Website: <https://ldijkman.github.io/Tasmota-android-test/>
+* 📲 Download the app (APK): <https://github.com/ldijkman/Tasmota-android-test/releases/latest>
+* ▶️ Try it in your browser, live demo: <https://ldijkman.github.io/Tasmota-android-test/demo/>
+* 🦴 Old phone as camera, how to: <https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam>
+* 📷 ESP32-S3 camera for about €10, no cloud: <https://ldijkman.github.io/Tasmota-android-test/nerd.html#esp32-cam>
+* 🔧 Flash an ESP32-S3 camera from your browser: <https://ldijkman.github.io/Tasmota-android-test/cam-flash.html>
+* 🎬 Video, cameras in the app (6 min): <https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera>
+* 💻 App source code: <https://github.com/ldijkman/Tasmota-android-test>
+* 💬 Questions: [Telegram t.me/Tasmota_Shelly](https://t.me/Tasmota_Shelly) · [Discussions](https://github.com/ldijkman/Tasmota-android-test/discussions)
+* 📺 YouTube: <https://youtube.com/@luberthdijkman>
+
+**In the app:** ☰ › 📷 Cameras › ➕ Add a camera by its address › `http://<phone>:8080/stream`.
+Drag the card into a group (e.g. "Garden"); the group then counts it, and Tiles shows it in that group too.
+
 Download
 --------
 
-Latest APK: **[Releases](https://github.com/ldijkman/camerastream/releases/latest)** › `CameraStream.apk`.
+📥 **[Download CameraStream.apk (54 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** · all versions: [Releases](https://github.com/ldijkman/camerastream/releases).
 On the old phone allow "install unknown apps" (Android 8+) or "Unknown sources" (older Android).
 
 Tips
