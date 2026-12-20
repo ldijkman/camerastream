@@ -119,7 +119,9 @@ public class MjpegSocket implements Runnable {
                 "img{max-width:100%;max-height:85vh;display:block;margin:0 auto;background:#000}a{color:#f5a623}p{margin:10px}</style></head><body>" +
                 "<img src=\"/stream\" alt=\"Live camera\">" +
                 "<p>Live: <a href=\"/stream\">/stream</a> &middot; Picture: <a href=\"/snapshot.jpg\">/snapshot.jpg</a></p>" +
-                "<p style=\"opacity:.7\">Camera Stream " + BuildConfig.VERSION_NAME + " &middot; an old phone as camera, no cloud</p></body></html>";
+                "<p style=\"opacity:.7\">Camera Stream " + BuildConfig.VERSION_NAME + " &middot; an old phone as camera, no cloud</p>" +
+                "<p>Watch it in our free app: <a href=\"https://ldijkman.github.io/Tasmota-android-test/\" target=\"_blank\" rel=\"noopener\">Shelly &amp; Tasmota Scan &amp; Control</a>" +
+                " &middot; <a href=\"https://github.com/ldijkman/camerastream\" target=\"_blank\" rel=\"noopener\">Camera Stream on GitHub</a></p></body></html>";
         byte[] b = html.getBytes("UTF-8");
         out.write(("HTTP/1.0 200 OK\r\n" + server() + NO_CACHE +
                 "Content-Type: text/html; charset=utf-8\r\nContent-Length: " + b.length + "\r\n\r\n").getBytes());
