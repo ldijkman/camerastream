@@ -70,9 +70,10 @@
             android:summary="Android 5 and newer: the phone asks to pin this app. To leave, hold Back and Recents together. If nothing happens, turn on App pinning in the phone's Settings (Security)." />
     </PreferenceCategory>
     <CheckBoxPreference
-        android:defaultValue="false"
+        android:defaultValue="true"
         android:key="discoverable"
-        android:title="Discoverable with SSDP" />
+        android:title="Discoverable with SSDP"
+        android:summary="Our Scan &amp; Control app (Cameras › Find cameras) finds this phone by itself. Only answers on your own network." />
     <EditTextPreference
         android:key="ssdp_id"
         android:title="SSDP service identifier"

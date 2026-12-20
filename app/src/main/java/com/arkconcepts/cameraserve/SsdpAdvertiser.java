@@ -166,7 +166,7 @@ public class SsdpAdvertiser implements Runnable {
         Context ctx = AndroidApplication.getInstance().getApplicationContext();
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(ctx);
 
-        return preferences.getBoolean("discoverable", false);
+        return preferences.getBoolean("discoverable", true);
     }
 
     private String getServiceId() {
