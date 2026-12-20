@@ -47,6 +47,28 @@
         android:key="above_lock_screen"
         android:title="Appear above the lock screen"
         android:summary="This also helps to keep the app running after the screen turns off" />
+    <PreferenceCategory android:title="Harder to exit">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="back_twice"
+            android:title="Press Back twice to stop"
+            android:summary="One Back press only shows a hint. Press it again within 3 seconds to stop the camera." />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="hide_bars"
+            android:title="Hide the buttons at the bottom"
+            android:summary="Android 4.4 and newer: full screen. Swipe from the bottom edge to see the buttons for a moment." />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="come_back"
+            android:title="Come back after 1 minute"
+            android:summary="Left with Home or Recents? The camera opens again by itself after a minute. Works up to Android 9; newer Android does not allow it." />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="pin_screen"
+            android:title="Pin the screen (strongest)"
+            android:summary="Android 5 and newer: the phone asks to pin this app. To leave, hold Back and Recents together. If nothing happens, turn on App pinning in the phone's Settings (Security)." />
+    </PreferenceCategory>
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="discoverable"

@@ -2,6 +2,7 @@ package com.arkconcepts.cameraserve;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -44,6 +45,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private int jpegQuality = 60;
     private int dimAfterSec = 30;
     private boolean aboveLockScreen = true;
+    // "Harder to exit" settings
+    private boolean backTwice = true, hideBars = true, comeBack = true, pinScreen = false;
+    private long lastBack = 0;
+    private boolean toSettings = false, pinAsked = false;
     // cached once per preview start (getParameters() on every frame is slow on old phones)
     private int previewWidth, previewHeight, previewFormat;
 
@@ -161,6 +166,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         findViewById(R.id.settingsButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                toSettings = true;   // not "left the app": no come-back timer
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class));
             }
         });
@@ -213,6 +219,85 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         setDimmed(false);
         handler.removeCallbacks(tick);
         handler.post(tick);
+
+        applyBars();
+        applyPin();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        handler.removeCallbacks(comeBackRun);
+        toSettings = false;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // left with Home or Recents: come back by itself after a minute (Android 9 and older allow this)
+        if (comeBack && !toSettings && !isFinishing()) {
+            handler.removeCallbacks(comeBackRun);
+            handler.postDelayed(comeBackRun, 60000);
+        }
+    }
+
+    private final Runnable comeBackRun = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                startActivity(new Intent(getApplicationContext(), MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+            } catch (Exception e) {
+                // newer Android blocks it: nothing to do
+            }
+        }
+    };
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyBars();
+    }
+
+    // Hide the status bar and the 3 buttons at the bottom (Android 4.4+): a swipe from the edge shows them for a moment
+    private void applyBars() {
+        View d = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 19 && hideBars) {
+            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        } else if (Build.VERSION.SDK_INT >= 14) {
+            d.setSystemUiVisibility(hideBars ? View.SYSTEM_UI_FLAG_LOW_PROFILE : 0);
+        }
+    }
+
+    // App pinning (Android 5+): the phone asks once; to leave, hold Back + Recents together
+    private boolean pinned() {
+        if (Build.VERSION.SDK_INT < 21) return false;
+        try {
+            ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            if (Build.VERSION.SDK_INT >= 23) return am.getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
+            return am.isInLockTaskMode();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void applyPin() {
+        if (Build.VERSION.SDK_INT < 21) return;
+        try {
+            if (pinScreen && !pinAsked && !pinned()) {
+                pinAsked = true;   // once per start, so leaving the pin is not undone straight away
+                startLockTask();
+            } else if (!pinScreen && pinned()) {
+                stopLockTask();
+            }
+        } catch (Exception e) {
+            // not allowed on this phone
+        }
     }
 
     @Override
@@ -285,6 +370,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     @Override
     public void onBackPressed() {
+        long now = System.currentTimeMillis();
+        if (backTwice && now - lastBack > 3000) {
+            lastBack = now;
+            Toast.makeText(this, "Press Back again to stop the camera", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        handler.removeCallbacks(comeBackRun);
         super.onBackPressed();
 
         this.finish();
@@ -311,6 +403,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         MjpegServer.setPort(parse(preferences.getString("port", "8080"), 8080));
         aboveLockScreen = preferences.getBoolean("above_lock_screen", aboveLockScreen);
         MjpegServer.setAllIpsAllowed(preferences.getBoolean("allow_all_ips", false));
+        backTwice = preferences.getBoolean("back_twice", true);
+        hideBars = preferences.getBoolean("hide_bars", true);
+        comeBack = preferences.getBoolean("come_back", true);
+        pinScreen = preferences.getBoolean("pin_screen", false);
     }
 
     private static int parse(String s, int def) {
