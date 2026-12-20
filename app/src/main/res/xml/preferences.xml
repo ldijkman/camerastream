@@ -79,6 +79,26 @@
         android:enabled="false"
         android:selectable="false"
         android:shouldDisableView="false" />
+    <PreferenceCategory android:title="About">
+        <Preference
+            android:title="Website: how to, video, tested phones"
+            android:summary="ldijkman.github.io (opens the browser)">
+            <intent android:action="android.intent.action.VIEW"
+                android:data="https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam" />
+        </Preference>
+        <Preference
+            android:title="Source code and downloads on GitHub"
+            android:summary="github.com/ldijkman/camerastream">
+            <intent android:action="android.intent.action.VIEW"
+                android:data="https://github.com/ldijkman/camerastream" />
+        </Preference>
+        <Preference
+            android:title="Like this app? I like coffee"
+            android:summary="paypal.me/ldijkman. Camera Stream stays free, no ads.">
+            <intent android:action="android.intent.action.VIEW"
+                android:data="https://paypal.me/ldijkman" />
+        </Preference>
+    </PreferenceCategory>
     <EditTextPreference
         android:key="app_version"
         android:title="App version"
