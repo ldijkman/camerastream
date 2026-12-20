@@ -40,6 +40,7 @@ jobs:
             if [ ! -f .github/signing/key.p12.enc ]; then
               keytool -genkeypair -keystore "$W/key.p12" -storetype PKCS12 -storepass:env KEY_PASS -keypass:env KEY_PASS \
                 -alias camerastream -keyalg RSA -keysize 3072 -validity 18250 -dname "CN=Camera Stream, O=ldijkman"
+              mkdir -p .github/signing
               openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in "$W/key.p12" -out .github/signing/key.p12.enc -pass env:KEY_PASS
               git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
               git add .github/signing/key.p12.enc
