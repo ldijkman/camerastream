@@ -354,6 +354,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
             if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
         }
+        sb.append("\nCamera Stream ").append(Updater.myName(this));
         info.setText(sb.toString());
     }
 
