@@ -17,6 +17,13 @@ Works in any browser, VLC, Motion, Frigate, Home Assistant (MJPEG IP camera), an
 type `http://<phone>:8080/stream`. The card then shows a fresh picture every 15 seconds (from `/snapshot`), tap it for live video.
 Away from home: Tailscale (100.x addresses are allowed, like the home network).
 
+🎬 Video: how it works (4 min)
+------------------------------
+
+<a href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream"><img src="docs/img/video-poster.jpg" alt="Video: Camera Stream, an old phone as a live camera" width="300"></a>
+
+**[▶ Watch the video](https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream)**: how the old phone sends its picture over your own Wi-Fi, the addresses, our app, and why it is careful with old phones.
+
 Used in our free app: Shelly & Tasmota Scan & Control
 -----------------------------------------------------
 
