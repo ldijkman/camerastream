@@ -223,11 +223,15 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         qPref.setSummary(qPref.getEntry());
 
         ListPreference stPref = (ListPreference) findPreference("stamp_pos");
-        stPref.setSummary(stPref.getEntry() + "\nIn the stream and on this screen");
+        boolean tOff = "off".equals(stPref.getValue());
+        stPref.setSummary(tOff ? "Off: no date and time in the picture" : stPref.getEntry() + ": where the date and time show in the picture");
         ListPreference dfPref = (ListPreference) findPreference("date_fmt");
         dfPref.setSummary(dfPref.getEntry());
         ListPreference npPref = (ListPreference) findPreference("name_pos");
-        npPref.setSummary(npPref.getEntry() + ("off".equals(npPref.getValue()) ? "" : "\nSame place as the time = one line"));
+        String np = npPref.getValue();
+        npPref.setSummary("off".equals(np) ? "Off: no camera name in the picture"
+                : np != null && np.equals(stPref.getValue()) ? npPref.getEntry() + ": together with the time, on one line"
+                : npPref.getEntry() + ": where the camera name shows in the picture");
         EditTextPreference nmPref = (EditTextPreference) findPreference("cam_name");
         String nm = nmPref.getText();
         nmPref.setSummary(nm == null || nm.trim().length() == 0 ? android.os.Build.MODEL + " (phone name, used when empty)" : nm);

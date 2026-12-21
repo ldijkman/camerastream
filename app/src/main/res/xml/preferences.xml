@@ -37,7 +37,7 @@
         android:entryValues="@array/Pos"
         android:key="stamp_pos"
         android:dialogTitle="Where should the date and time go?"
-        android:title="Time stamp" />
+        android:title="Time position" />
     <ListPreference
         android:defaultValue="dmy"
         android:entries="@array/DateText"
@@ -50,7 +50,7 @@
         android:entryValues="@array/Pos"
         android:key="name_pos"
         android:dialogTitle="Where should the camera name go?"
-        android:title="Camera name in the picture" />
+        android:title="Camera name position" />
     <EditTextPreference
         android:defaultValue=""
         android:key="cam_name"
