@@ -8,6 +8,8 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.YuvImage;
 import android.hardware.Camera;
 import android.net.wifi.WifiManager;
@@ -36,6 +38,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 public class MainActivity extends Activity implements SurfaceHolder.Callback, Camera.PreviewCallback {
 
     private static final int REQ_CAMERA = 1;
+    private static final int REQ_MIC = 2;
 
     private SurfaceHolder holder;
     private Camera camera;
@@ -67,7 +70,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     // 2.8: QR code of the stream address (small in the corner, tap = big)
     private ImageView qrSmall, qrAway;
     private View qrHomeBox, qrAwayBox;
-    private TextView tsBtn;
+    private TextView tsBtn, mbSound, mbQr;   // 2.16: menu bar items
+    private View menuBar;
+    private boolean soundPref = false, micAsked = false;
     private String awayUrl;
     private Bitmap awayBmp;
     private boolean bigAway = false, tsInst = false;
@@ -195,6 +200,38 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             public void onClick(View view) { showQrBig(false); }
         });
 
+        // 2.16: menu bar
+        menuBar = findViewById(R.id.menuBar);
+        mbSound = (TextView) findViewById(R.id.mbSound);
+        mbQr = (TextView) findViewById(R.id.mbQr);
+        barIcon(mbSound, getResources().getDrawable(android.R.drawable.ic_btn_speak_now));
+        barIcon(tsBtn, getResources().getDrawable(android.R.drawable.ic_menu_mapmode));
+        barIcon(mbQr, getResources().getDrawable(android.R.drawable.ic_menu_view));
+        barIcon((TextView) findViewById(R.id.flipButton), getResources().getDrawable(android.R.drawable.ic_menu_rotate));
+        barIcon((TextView) findViewById(R.id.settingsButton), getResources().getDrawable(android.R.drawable.ic_menu_preferences));
+        mbSound.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                boolean want = !soundPref;
+                PreferenceManager.getDefaultSharedPreferences(MainActivity.this).edit().putBoolean("sound", want).commit();
+                soundPref = want;
+                if (want && !hasMicPermission()) {
+                    if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    return;
+                }
+                applySound();
+                Toast.makeText(MainActivity.this, want ? "Sound ON: listen at /audio.wav (or the page /)" : "Sound OFF: the microphone is closed", Toast.LENGTH_SHORT).show();
+            }
+        });
+        mbQr.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (qrBmp == null) { Toast.makeText(MainActivity.this, "No Wi-Fi address yet", Toast.LENGTH_SHORT).show(); return; }
+                bigAway = false;
+                showQrBig(qrBox.getVisibility() != View.VISIBLE);
+            }
+        });
+
         findViewById(R.id.flipButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -238,6 +275,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQ_MIC) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (!ok) {
+                soundPref = false;
+                PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean("sound", false).commit();
+                Toast.makeText(this, "Sound needs the microphone. It stays off.", Toast.LENGTH_LONG).show();
+            }
+            applySound();
+            return;
+        }
         if (requestCode != REQ_CAMERA) return;
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             cacheResolutions();
@@ -277,6 +324,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
         applyBars();
         applyPin();
+        handler.removeCallbacks(soundTick);
+        handler.post(soundTick);
     }
 
     @Override
@@ -289,6 +338,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     @Override
     protected void onStop() {
         super.onStop();
+        Mic.setOn(false);   // 2.16: never listen while the camera screen is not open (onResume switches it on again)
         // left with Home or Recents: come back by itself after a minute (Android 9 and older allow this)
         if (comeBack && !toSettings && !isFinishing()) {
             handler.removeCallbacks(comeBackRun);
@@ -360,6 +410,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         super.onPause();
         handler.removeCallbacks(tick);
         handler.removeCallbacks(stampTick);
+        handler.removeCallbacks(soundTick);
     }
 
     // Every 2 s: the address on screen, and dim the screen when nobody touched it for a while
@@ -394,10 +445,56 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         if (dim) showQrBig(false);
         if (qrUrl != null) qrHomeBox.setVisibility(vis);
         if (awayUrl != null) qrAwayBox.setVisibility(vis);
-        if (tsInst) tsBtn.setVisibility(vis);
-        findViewById(R.id.flipButton).setVisibility(vis);
-        findViewById(R.id.settingsButton).setVisibility(vis);
+        menuBar.setVisibility(vis);
     }
+
+    // 2.16: Android's own icon above the text, 26dp
+    private void barIcon(TextView t, Drawable d) {
+        int px = (int) (26 * getResources().getDisplayMetrics().density);
+        d.setBounds(0, 0, px, px);
+        t.setCompoundDrawables(null, d, null, null);
+    }
+
+    private boolean hasMicPermission() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void applySound() {
+        Mic.setOn(soundPref && hasMicPermission());
+        showSound();
+    }
+
+    private static String meter(int level) {
+        int n = Math.round(Math.max(0, level) / 20f);   // 0..5 blocks
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 5; i++) b.append(i < n ? '\u25A0' : '\u25A1');
+        return b.toString();
+    }
+
+    // the Sound item: OFF grey, ON with a loudness meter (green, orange when some sound, red when loud)
+    private void showSound() {
+        if (mbSound == null) return;
+        if (Mic.isOn()) {
+            int l = Mic.getLevel();
+            mbSound.setText("Sound " + meter(l));
+            mbSound.setTextColor(l > 70 ? 0xffff6b6b : l > 40 ? 0xfff5a623 : 0xff3ddc84);
+        } else if (soundPref && Mic.getError() != null) {
+            mbSound.setText("Sound: no mic");
+            mbSound.setTextColor(0xffff6b6b);
+        } else {
+            mbSound.setText("Sound OFF");
+            mbSound.setTextColor(0xffaaaaaa);
+        }
+    }
+
+    private final Runnable soundTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!dimmed) showSound();
+            handler.postDelayed(this, 250);
+        }
+    };
 
     private void updateInfo() {
         String ip = getIp();
@@ -413,19 +510,21 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             sb.append("Live:     ").append(base).append("/stream\n");
             sb.append("Picture:  ").append(base).append("/snapshot.jpg\n");
             if (ts != null) sb.append("Away:     http://").append(ts).append(":").append(port).append("/stream\n");
-            int n = MjpegServer.getClients();
+            if (Mic.isOn()) sb.append("Sound:    ").append(base).append("/audio.wav\n");
+            int n = MjpegServer.getClients(), m = Mic.getListeners();
             sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
+            if (Mic.isOn()) sb.append(m == 0 ? ", nobody listening" : m == 1 ? ", 1 listening" : ", " + m + " listening");
             if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
         }
         sb.append("\nCamera Stream ").append(Updater.myName(this));
         info.setText(sb.toString());
         setQr(started && ip != null ? "http://" + ip + ":" + port + "/stream" : null);
         setAway(started && ts != null ? "http://" + ts + ":" + port + "/stream" : null);
-        // 2.15: the Tailscale button
+        // 2.15: the Tailscale button (2.16: in the menu bar)
         if (tsInst) {
-            tsBtn.setText(ts != null ? "\u25CF Tailscale ON" : "\u25CB Tailscale OFF");
+            tsBtn.setText(ts != null ? "Tailscale ON" : "Tailscale OFF");
             tsBtn.setTextColor(ts != null ? 0xff3ddc84 : 0xffff6b6b);
-            tsBtn.setVisibility(dimmed ? View.INVISIBLE : View.VISIBLE);
+            tsBtn.setVisibility(View.VISIBLE);
         } else tsBtn.setVisibility(View.GONE);
     }
 
@@ -435,6 +534,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         qrUrl = url;
         qrBmp = url == null ? null : qrBitmap(url);
         qrSmall.setImageBitmap(qrBmp);
+        barIcon(mbQr, qrBmp != null ? new BitmapDrawable(getResources(), qrBmp)
+                : getResources().getDrawable(android.R.drawable.ic_menu_view));   // 2.16: the bar shows the real QR
         qrHomeBox.setVisibility(qrBmp != null && !dimmed ? View.VISIBLE : View.GONE);
         if (qrBmp == null && !bigAway) showQrBig(false);
         else if (qrBox.getVisibility() == View.VISIBLE && !bigAway) showQrBig(true);
@@ -534,6 +635,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         hideBars = preferences.getBoolean("hide_bars", true);
         comeBack = preferences.getBoolean("come_back", true);
         pinScreen = preferences.getBoolean("pin_screen", false);
+        // 2.16: sound (off by default); ask for the microphone once per start if it was switched on in Settings
+        soundPref = preferences.getBoolean("sound", false);
+        if (soundPref && !hasMicPermission() && !micAsked && Build.VERSION.SDK_INT >= 23) {
+            micAsked = true;
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+        }
+        applySound();
         // 2.11: places per label; settings of 2.10 (one "stamp" style) are carried over once
         if (!preferences.contains("stamp_pos") && preferences.contains("stamp")) {
             String s = preferences.getString("stamp", "a"), tp = "bl", np = "off", lk = "outline";

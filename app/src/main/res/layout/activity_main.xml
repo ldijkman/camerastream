@@ -42,24 +42,9 @@
         android:typeface="monospace"
         android:visibility="gone" />
 
-        <!-- 2.15: Tailscale on / off right on the camera screen (only when the Tailscale app is installed) -->
-        <TextView
-        android:id="@+id/tsBtn"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="#aa000000"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
     </LinearLayout>
 
-    <!-- 2.11: time / camera name on the phone screen too, in the places chosen in Settings (bottom ones above the buttons) -->
+    <!-- 2.11: time / camera name on the phone screen too, in the places chosen in Settings (bottom ones above the menu bar; bottom middle above the QR codes) -->
     <TextView
         android:id="@+id/scr_tc"
         android:layout_width="wrap_content"
@@ -92,7 +77,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
         android:layout_marginLeft="10dp"
-        android:layout_marginBottom="100dp"
+        android:layout_marginBottom="64dp"
         android:padding="4dp"
         android:textColor="#ffffff"
         android:textSize="15sp"
@@ -105,7 +90,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="100dp"
+        android:layout_marginBottom="160dp"
         android:padding="4dp"
         android:textColor="#ffffff"
         android:textSize="15sp"
@@ -119,7 +104,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginRight="10dp"
-        android:layout_marginBottom="100dp"
+        android:layout_marginBottom="64dp"
         android:padding="4dp"
         android:textColor="#ffffff"
         android:textSize="15sp"
@@ -127,14 +112,14 @@
         android:typeface="monospace"
         android:visibility="gone" />
 
-    <!-- 2.8: small QR code of the stream address (bottom middle, between the two buttons); tap = big, so another phone can scan it.
+    <!-- 2.8: small QR code of the stream address (bottom middle, above the menu bar); tap = big, so another phone can scan it.
          2.15: a second one for the Tailscale (Away) address while Tailscale is on -->
     <LinearLayout
         android:id="@+id/qrRow"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="64dp"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -230,24 +215,97 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <ImageButton
-        android:id="@+id/settingsButton"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:layout_gravity="bottom|start"
-        android:layout_margin="@dimen/fab_margin"
-        android:background="#aa000000"
-        android:contentDescription="Settings"
-        android:src="@android:drawable/ic_menu_preferences" />
-
-    <ImageButton
-        android:id="@+id/flipButton"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/fab_margin"
-        android:background="#aa000000"
-        android:contentDescription="Switch camera"
-        android:src="@android:drawable/ic_menu_rotate" />
+    <!-- 2.16: menu bar at the bottom: Sound, Tailscale (only when the app is installed), QR, Flip, Settings.
+         Icons are set in MainActivity (Android's own icons, so it stays tiny) -->
+    <LinearLayout
+        android:id="@+id/menuBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#b3000000"
+        android:orientation="horizontal"
+        android:paddingLeft="48dp"
+        android:paddingRight="48dp">
+        <TextView
+            android:id="@+id/mbSound"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:drawable/list_selector_background"
+            android:clickable="true"
+            android:contentDescription="Sound on or off"
+            android:drawablePadding="2dp"
+            android:gravity="center"
+            android:paddingBottom="4dp"
+            android:paddingTop="4dp"
+            android:singleLine="true"
+            android:text="Sound OFF"
+            android:textColor="#ffffff"
+            android:textSize="12sp" />
+        <TextView
+            android:id="@+id/tsBtn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:drawable/list_selector_background"
+            android:clickable="true"
+            android:contentDescription="Tailscale on or off"
+            android:drawablePadding="2dp"
+            android:gravity="center"
+            android:paddingBottom="4dp"
+            android:paddingTop="4dp"
+            android:singleLine="true"
+            android:text="Tailscale"
+            android:textColor="#ffffff"
+            android:textSize="12sp" />
+        <TextView
+            android:id="@+id/mbQr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:drawable/list_selector_background"
+            android:clickable="true"
+            android:contentDescription="Show the QR code big"
+            android:drawablePadding="2dp"
+            android:gravity="center"
+            android:paddingBottom="4dp"
+            android:paddingTop="4dp"
+            android:singleLine="true"
+            android:text="QR"
+            android:textColor="#ffffff"
+            android:textSize="12sp" />
+        <TextView
+            android:id="@+id/flipButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:drawable/list_selector_background"
+            android:clickable="true"
+            android:contentDescription="Switch camera"
+            android:drawablePadding="2dp"
+            android:gravity="center"
+            android:paddingBottom="4dp"
+            android:paddingTop="4dp"
+            android:singleLine="true"
+            android:text="Flip"
+            android:textColor="#ffffff"
+            android:textSize="12sp" />
+        <TextView
+            android:id="@+id/settingsButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:drawable/list_selector_background"
+            android:clickable="true"
+            android:contentDescription="Settings"
+            android:drawablePadding="2dp"
+            android:gravity="center"
+            android:paddingBottom="4dp"
+            android:paddingTop="4dp"
+            android:singleLine="true"
+            android:text="Settings"
+            android:textColor="#ffffff"
+            android:textSize="12sp" />
+    </LinearLayout>
 
 </FrameLayout>
