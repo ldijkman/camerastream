@@ -82,6 +82,7 @@ Tips
 ----
 
 * New in 2.11 (2.12, 2.13): date and time (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Date format) and the camera name in the picture and on the phone screen. Settings › Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
+* New in 2.15: on the camera screen a Tailscale ON/OFF button, and a second QR code "Away" for watching from anywhere.
 * New in 2.14: Settings › Away from home (Tailscale): switch Tailscale on or off from here, or let it switch on when the camera starts. The camera screen then also shows the "Away" address (100.x) to watch from anywhere. Needs the free Tailscale app (Android 8+).
 * New in 2.8: a small QR code of the live address at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
 
