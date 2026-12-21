@@ -42,6 +42,21 @@
         android:typeface="monospace"
         android:visibility="gone" />
 
+        <!-- 2.15: Tailscale on / off right on the camera screen (only when the Tailscale app is installed) -->
+        <TextView
+        android:id="@+id/tsBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#aa000000"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     </LinearLayout>
 
     <!-- 2.11: time / camera name on the phone screen too, in the places chosen in Settings (bottom ones above the buttons) -->
@@ -112,18 +127,67 @@
         android:typeface="monospace"
         android:visibility="gone" />
 
-    <!-- 2.8: small QR code of the stream address (bottom middle, between the two buttons); tap = big, so another phone can scan it -->
-    <ImageView
-        android:id="@+id/qrSmall"
-        android:layout_width="76dp"
-        android:layout_height="76dp"
+    <!-- 2.8: small QR code of the stream address (bottom middle, between the two buttons); tap = big, so another phone can scan it.
+         2.15: a second one for the Tailscale (Away) address while Tailscale is on -->
+    <LinearLayout
+        android:id="@+id/qrRow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="16dp"
-        android:background="#ffffff"
-        android:contentDescription="QR code of the stream address, tap to make it bigger"
-        android:padding="3dp"
-        android:scaleType="fitCenter"
-        android:visibility="gone" />
+        android:layout_marginBottom="10dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/qrHomeBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="70dp"
+                android:layout_height="wrap_content"
+                android:background="#aa000000"
+                android:gravity="center"
+                android:text="Home"
+                android:textColor="#ffffff"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/qrSmall"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:background="#ffffff"
+                android:contentDescription="QR code of the home stream address, tap to make it bigger"
+                android:padding="3dp"
+                android:scaleType="fitCenter" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/qrAwayBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="70dp"
+                android:layout_height="wrap_content"
+                android:background="#aa000000"
+                android:gravity="center"
+                android:text="Away"
+                android:textColor="#3ddc84"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/qrAway"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:background="#ffffff"
+                android:contentDescription="QR code of the Tailscale (away) stream address, tap to make it bigger"
+                android:padding="3dp"
+                android:scaleType="fitCenter" />
+        </LinearLayout>
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/qrBox"

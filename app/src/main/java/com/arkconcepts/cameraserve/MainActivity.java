@@ -65,7 +65,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     private TextView info;
     // 2.8: QR code of the stream address (small in the corner, tap = big)
-    private ImageView qrSmall;
+    private ImageView qrSmall, qrAway;
+    private View qrHomeBox, qrAwayBox;
+    private TextView tsBtn;
+    private String awayUrl;
+    private Bitmap awayBmp;
+    private boolean bigAway = false, tsInst = false;
     private View qrBox;
     private String qrUrl = null;
     private Bitmap qrBmp = null;
@@ -164,7 +169,26 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         qrBox = findViewById(R.id.qrBox);
         qrSmall.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) { showQrBig(true); }
+            public void onClick(View view) { bigAway = false; showQrBig(true); }
+        });
+        qrAway = (ImageView) findViewById(R.id.qrAway);
+        qrHomeBox = findViewById(R.id.qrHomeBox);
+        qrAwayBox = findViewById(R.id.qrAwayBox);
+        qrAway.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) { bigAway = true; showQrBig(true); }
+        });
+        tsBtn = (TextView) findViewById(R.id.tsBtn);
+        tsBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                lastTouch = System.currentTimeMillis();
+                boolean on = Ts.ip() != null;
+                Ts.send(MainActivity.this, !on);
+                tsBtn.setText(on ? "Tailscale: switching off…" : "Tailscale: switching on…");
+                tsBtn.setTextColor(0xffffffff);
+                Toast.makeText(MainActivity.this, on ? "Asking Tailscale to disconnect" : "Asking Tailscale to connect (the first time, open the Tailscale app once)", Toast.LENGTH_LONG).show();
+            }
         });
         qrBox.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -227,6 +251,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     @Override
     protected void onResume() {
         super.onResume();
+        tsInst = Ts.installed(this);   // 2.15: show the Tailscale button only when the app is there
 
         loadPreferences();
 
@@ -367,7 +392,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         info.setVisibility(vis);
         showScreenStamp();
         if (dim) showQrBig(false);
-        if (qrUrl != null) qrSmall.setVisibility(vis);
+        if (qrUrl != null) qrHomeBox.setVisibility(vis);
+        if (awayUrl != null) qrAwayBox.setVisibility(vis);
+        if (tsInst) tsBtn.setVisibility(vis);
         findViewById(R.id.flipButton).setVisibility(vis);
         findViewById(R.id.settingsButton).setVisibility(vis);
     }
@@ -375,6 +402,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private void updateInfo() {
         String ip = getIp();
         int port = MjpegServer.getPort();
+        String ts = Ts.ip();   // 2.14: the Tailscale address too, while Tailscale is on
         StringBuilder sb = new StringBuilder();
         if (!started) {
             sb.append("Allow the camera to start.");
@@ -384,7 +412,6 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             String base = "http://" + ip + ":" + port;
             sb.append("Live:     ").append(base).append("/stream\n");
             sb.append("Picture:  ").append(base).append("/snapshot.jpg\n");
-            String ts = Ts.ip();   // 2.14: the Tailscale address too, while Tailscale is on
             if (ts != null) sb.append("Away:     http://").append(ts).append(":").append(port).append("/stream\n");
             int n = MjpegServer.getClients();
             sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
@@ -393,40 +420,59 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         sb.append("\nCamera Stream ").append(Updater.myName(this));
         info.setText(sb.toString());
         setQr(started && ip != null ? "http://" + ip + ":" + port + "/stream" : null);
+        setAway(started && ts != null ? "http://" + ts + ":" + port + "/stream" : null);
+        // 2.15: the Tailscale button
+        if (tsInst) {
+            tsBtn.setText(ts != null ? "\u25CF Tailscale ON" : "\u25CB Tailscale OFF");
+            tsBtn.setTextColor(ts != null ? 0xff3ddc84 : 0xffff6b6b);
+            tsBtn.setVisibility(dimmed ? View.INVISIBLE : View.VISIBLE);
+        } else tsBtn.setVisibility(View.GONE);
     }
 
     // 2.8: draw the QR code only when the address changes (new Wi-Fi, other port)
     private void setQr(String url) {
         if (url == null ? qrUrl == null : url.equals(qrUrl)) return;
         qrUrl = url;
-        qrBmp = null;
-        if (url != null) {
-            boolean[][] m = Qr.encode(url);
-            if (m != null) {
-                int n = m.length, q = 2, px = 10, side = (n + 2 * q) * px;   // 2 modules white edge, 10 px per module
-                int[] c = new int[side * side];
-                for (int y = 0; y < side; y++)
-                    for (int x = 0; x < side; x++) {
-                        int mx = x / px - q, my = y / px - q;
-                        boolean dark = mx >= 0 && my >= 0 && mx < n && my < n && m[my][mx];
-                        c[y * side + x] = dark ? 0xff000000 : 0xffffffff;
-                    }
-                qrBmp = Bitmap.createBitmap(c, side, side, Bitmap.Config.RGB_565);
-            }
-        }
+        qrBmp = url == null ? null : qrBitmap(url);
         qrSmall.setImageBitmap(qrBmp);
-        qrSmall.setVisibility(qrBmp != null && !dimmed ? View.VISIBLE : View.GONE);
-        if (qrBmp == null) showQrBig(false);
-        else if (qrBox.getVisibility() == View.VISIBLE) showQrBig(true);
+        qrHomeBox.setVisibility(qrBmp != null && !dimmed ? View.VISIBLE : View.GONE);
+        if (qrBmp == null && !bigAway) showQrBig(false);
+        else if (qrBox.getVisibility() == View.VISIBLE && !bigAway) showQrBig(true);
+    }
+
+    // 2.15: the second QR code, for the Tailscale (Away) address
+    private void setAway(String url) {
+        if (url == null ? awayUrl == null : url.equals(awayUrl)) return;
+        awayUrl = url;
+        awayBmp = url == null ? null : qrBitmap(url);
+        qrAway.setImageBitmap(awayBmp);
+        qrAwayBox.setVisibility(awayBmp != null && !dimmed ? View.VISIBLE : View.GONE);
+        if (bigAway && qrBox.getVisibility() == View.VISIBLE) showQrBig(awayBmp != null);
+    }
+
+    private static Bitmap qrBitmap(String url) {
+        boolean[][] m = Qr.encode(url);
+        if (m == null) return null;
+        int n = m.length, q = 2, px = 10, side = (n + 2 * q) * px;   // 2 modules white edge, 10 px per module
+        int[] c = new int[side * side];
+        for (int y = 0; y < side; y++)
+            for (int x = 0; x < side; x++) {
+                int mx = x / px - q, my = y / px - q;
+                boolean dark = mx >= 0 && my >= 0 && mx < n && my < n && m[my][mx];
+                c[y * side + x] = dark ? 0xff000000 : 0xffffffff;
+            }
+        return Bitmap.createBitmap(c, side, side, Bitmap.Config.RGB_565);
     }
 
     private void showQrBig(boolean show) {
-        if (!show || qrBmp == null) { qrBox.setVisibility(View.GONE); return; }
+        Bitmap bmp = bigAway ? awayBmp : qrBmp;
+        String url = bigAway ? awayUrl : qrUrl;
+        if (!show || bmp == null) { qrBox.setVisibility(View.GONE); return; }
         ImageView big = (ImageView) findViewById(R.id.qrBig);
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
         int side = Math.min(w, h) * 3 / 4;   // big enough to scan from a metre away
-        big.setImageBitmap(Bitmap.createScaledBitmap(qrBmp, side, side, false));   // false = sharp edges
-        ((TextView) findViewById(R.id.qrText)).setText(qrUrl);
+        big.setImageBitmap(Bitmap.createScaledBitmap(bmp, side, side, false));   // false = sharp edges
+        ((TextView) findViewById(R.id.qrText)).setText((bigAway ? "Away (Tailscale)\n" : "Home Wi-Fi\n") + url);
         qrBox.setVisibility(View.VISIBLE);
     }
 
