@@ -135,6 +135,7 @@
                 android:data="https://github.com/ldijkman/camerastream" />
         </Preference>
         <Preference
+            android:key="coffee"
             android:title="Like this app? I like coffee"
             android:summary="paypal.me/ldijkman. Camera Stream stays free, no ads.">
             <intent android:action="android.intent.action.VIEW"

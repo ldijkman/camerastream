@@ -55,6 +55,15 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
             if (c != null) c.setOnPreferenceClickListener(close);
         }
 
+        // 2.12: the coffee item in coffee-with-milk colour
+        Preference cof = findPreference("coffee");
+        if (cof != null) {
+            SpannableString ct = new SpannableString("Like this app? I like coffee");
+            ct.setSpan(new ForegroundColorSpan(0xffc8a27a), 0, ct.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ct.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), 0, ct.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            cof.setTitle(ct);
+        }
+
         Preference up = findPreference("check_update");
         if (up != null) {
             // 2.9: green and bold, so it stands out from the other settings
