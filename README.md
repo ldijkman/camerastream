@@ -95,6 +95,12 @@ Tips
 <img src="docs/img/cam-phone-screen-qr.jpg" alt="The old phone's own screen: addresses, date and time, camera name and the QR code at the bottom" width="560"><br>
 <sub>The old phone's own screen: addresses top left, time and name in the same places, QR code at the bottom (tap = big, scan it with the other phone).</sub>
 
+<img src="docs/img/cam-baby-qr.jpg" alt="Camera screen with Sound on: orange Baby address, three QR codes Baby, Stream and Away, menu bar at the bottom" width="560"><br>
+<sub>Sound on: the orange <b>Baby</b> address and three QR codes: Baby (picture + sound), Stream (picture only), Away (Tailscale).</sub>
+
+<img src="docs/img/cam-baby-page.jpg" alt="The Baby page in a browser: live picture, Stop listening button and sound bar" width="360"><br>
+<sub>The Baby page on the other device: live picture, Listen / Stop listening and a sound bar.</sub>
+
 * The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Dim the screen); tap it to light it up.
 * Keep the phone on the charger, out of the sun. Check the battery now and then: a phone that stays on the charger for months can swell.
 * Settings: port, camera (front/back), resolution, picture quality (lower = faster on old phones), rotation.
