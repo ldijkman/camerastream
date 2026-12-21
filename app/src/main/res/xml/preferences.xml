@@ -13,7 +13,8 @@
     <ListPreference
         android:defaultValue="0"
         android:key="cam"
-        android:title="Camera" />
+        android:dialogTitle="Which camera should film?"
+        android:title="Which camera" />
     <ListPreference
         android:defaultValue="640x480"
         android:key="resolution"

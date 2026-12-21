@@ -118,8 +118,9 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         int cams = Camera.getNumberOfCameras();
         List<CharSequence> camEntries = new ArrayList<>(),
                 camEntryValues = new ArrayList<>();
+        String[] names = camNames(cams);
         for (int i = 0; i < cams; i++) {
-            camEntries.add(String.valueOf("Cam " + (i + 1)));
+            camEntries.add(names[i]);
             camEntryValues.add(String.valueOf(i));
         }
         CharSequence[] entries = new CharSequence[camEntries.size()],
@@ -130,6 +131,30 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         camPref.setEntryValues(entryValues);
 
         populateResolutions();
+    }
+
+    /** Child-friendly names: which way each lens looks (Android tells us). */
+    static String[] camNames(int cams) {
+        String[] out = new String[cams];
+        int back = 0, front = 0;
+        for (int i = 0; i < cams; i++) {
+            boolean isFront = false;
+            try {
+                Camera.CameraInfo info = new Camera.CameraInfo();
+                Camera.getCameraInfo(i, info);
+                isFront = info.facing == Camera.CameraInfo.CAMERA_FACING_FRONT;
+            } catch (Exception ignored) {
+            }
+            if (isFront) {
+                front++;
+                out[i] = "Front camera" + (front > 1 ? " " + front : "") + ": looks at you (selfie side)";
+            } else {
+                back++;
+                out[i] = back == 1 ? "Back camera: looks away from you (the main one)"
+                        : "Back camera " + back + ": another lens on the back";
+            }
+        }
+        return out;
     }
 
     private void populateResolutions() {
@@ -160,7 +185,9 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         portPref.setSummary(portPref.getText() + " (on " + getIp() + ")");
 
         ListPreference camPref = (ListPreference) findPreference("cam");
-        camPref.setSummary("Cam " + (Integer.parseInt(camPref.getValue()) + 1));
+        int ci = Integer.parseInt(camPref.getValue());
+        String[] cn = camNames(Camera.getNumberOfCameras());
+        camPref.setSummary(ci < cn.length ? cn[ci] : "Camera " + (ci + 1));
 
         ListPreference resPref = (ListPreference) findPreference("resolution");
         if (resPref.getValue() != null) resPref.setSummary(resPref.getValue().replace("x", " x "));
