@@ -12,7 +12,11 @@ import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceManager;
 import android.app.AlertDialog;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.format.Formatter;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +51,11 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
 
         Preference up = findPreference("check_update");
         if (up != null) {
+            // 2.9: green and bold, so it stands out from the other settings
+            SpannableString t = new SpannableString("Check for updates");
+            t.setSpan(new ForegroundColorSpan(0xff3ddc84), 0, t.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            t.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), 0, t.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            up.setTitle(t);
             up.setSummary("You have version " + Updater.myName(this) + ". Downloads the newest APK from GitHub; your settings stay.");
             up.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
