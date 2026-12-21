@@ -98,6 +98,9 @@ Tips
 <img src="docs/img/cam-baby-qr.jpg" alt="Camera screen with Sound on: orange Baby address, three QR codes Baby, Stream and Away, menu bar at the bottom" width="560"><br>
 <sub>Sound on: the orange <b>Baby</b> address and three QR codes: Baby (picture + sound), Stream (picture only), Away (Tailscale).</sub>
 
+<img src="docs/img/cam-baby-qr3.jpg" alt="Camera screen with Sound on: Baby, Stream and Baby away QR codes, sound meter in the menu bar" width="560"><br>
+<sub>Sound on with Tailscale: Baby (home Wi-Fi), Stream (picture only) and Baby away (from anywhere). The Sound meter in the bar shows how loud it is.</sub>
+
 <img src="docs/img/cam-baby-page.jpg" alt="The Baby page in a browser: live picture, Stop listening button and sound bar" width="360"><br>
 <sub>The Baby page on the other device: live picture, Listen / Stop listening and a sound bar.</sub>
 
