@@ -64,6 +64,26 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
             cof.setTitle(ct);
         }
 
+        // 2.14: Tailscale on / off (asks the Tailscale app), its own app, and "on at start"
+        Preference tsT = findPreference("ts_toggle");
+        if (tsT != null) tsT.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) {
+                if (!Ts.installed(SettingsActivity.this)) { Ts.open(SettingsActivity.this); return true; }
+                boolean on = Ts.ip() != null;
+                Ts.send(SettingsActivity.this, !on);
+                preference.setSummary(on ? "Switching off…" : "Switching on… (the first time, Tailscale may ask to allow a VPN: open the Tailscale app below)");
+                for (int i = 1; i <= 5; i++) tsH.postDelayed(tsRefresh, i * 1500L);
+                return true;
+            }
+        });
+        Preference tsO = findPreference("ts_open");
+        if (tsO != null) tsO.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) { Ts.open(SettingsActivity.this); return true; }
+        });
+        tsSummary();
+
         Preference up = findPreference("check_update");
         if (up != null) {
             // 2.9: green and bold, so it stands out from the other settings
@@ -80,6 +100,39 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
                 }
             });
         }
+    }
+
+    private final android.os.Handler tsH = new android.os.Handler();
+    private final Runnable tsRefresh = new Runnable() { @Override public void run() { tsSummary(); } };
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        tsSummary();
+    }
+
+    @Override
+    protected void onDestroy() {
+        tsH.removeCallbacks(tsRefresh);
+        super.onDestroy();
+    }
+
+    private void tsSummary() {
+        Preference t = findPreference("ts_toggle"), o = findPreference("ts_open");
+        if (t == null) return;
+        boolean inst = Ts.installed(this);
+        String ip = inst ? Ts.ip() : null;
+        if (!inst) {
+            t.setTitle("Tailscale: not installed");
+            t.setSummary("Watch this camera from anywhere, safely, without opening your router. Tap to get the free Tailscale app (Android 8 and newer).");
+        } else {
+            SpannableString s = new SpannableString(ip != null ? "Tailscale: ON" : "Tailscale: OFF");
+            s.setSpan(new ForegroundColorSpan(ip != null ? 0xff3ddc84 : 0xffff6b6b), 11, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            t.setTitle(s);
+            t.setSummary(ip != null ? "Away: http://" + ip + ":" + MjpegServer.getPort() + "/stream\nTap to switch off." : "Tap to switch on. Then watch from away with the 100.x address.");
+        }
+        if (o != null) o.setTitle(inst ? "Open the Tailscale app" : "Get Tailscale (Play Store)");
     }
 
     @Override

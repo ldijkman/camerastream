@@ -117,6 +117,21 @@
         android:enabled="false"
         android:selectable="false"
         android:shouldDisableView="false" />
+    <PreferenceCategory android:title="Away from home (Tailscale)">
+        <Preference
+            android:key="ts_toggle"
+            android:persistent="false"
+            android:title="Tailscale" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="ts_start"
+            android:title="Turn Tailscale on when the camera starts"
+            android:summary="So you can always watch from away, also after a restart or power cut. Needs the Tailscale app on this phone, logged in once." />
+        <Preference
+            android:key="ts_open"
+            android:persistent="false"
+            android:title="Open the Tailscale app" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="About">
         <Preference
             android:key="check_update"

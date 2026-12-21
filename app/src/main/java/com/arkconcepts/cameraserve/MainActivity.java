@@ -384,6 +384,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             String base = "http://" + ip + ":" + port;
             sb.append("Live:     ").append(base).append("/stream\n");
             sb.append("Picture:  ").append(base).append("/snapshot.jpg\n");
+            String ts = Ts.ip();   // 2.14: the Tailscale address too, while Tailscale is on
+            if (ts != null) sb.append("Away:     http://").append(ts).append(":").append(port).append("/stream\n");
             int n = MjpegServer.getClients();
             sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
             if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
@@ -465,6 +467,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         }
     }
 
+    private static boolean tsAsked = false;
+
     private void loadPreferences() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         camId = parse(preferences.getString("cam", "0"), 0);
@@ -472,6 +476,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         rotationSteps = parse(preferences.getString("rotation", "0"), 0) / 90;
         jpegQuality = parse(preferences.getString("quality", "60"), 60);
         dimAfterSec = parse(preferences.getString("dim", "30"), 30);
+        // 2.14: Tailscale on at start (once per app start, so switching it off later is respected)
+        if (!tsAsked && preferences.getBoolean("ts_start", false)) {
+            tsAsked = true;
+            if (Ts.installed(this) && Ts.ip() == null) Ts.send(this, true);
+        }
         MjpegServer.setPort(parse(preferences.getString("port", "8080"), 8080));
         aboveLockScreen = preferences.getBoolean("above_lock_screen", aboveLockScreen);
         MjpegServer.setAllIpsAllowed(preferences.getBoolean("allow_all_ips", false));
