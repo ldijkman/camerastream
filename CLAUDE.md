@@ -43,6 +43,7 @@ Read this first in every new chat about this repo.
 - 2.4 (versionCode 6, 20 Dec 2026): the version shows on the camera screen (under the addresses); first release to test Settings › Check for updates from 2.3.
 - 2.5 (versionCode 7, 20 Dec 2026): Settings › Discoverable with SSDP on by default (an untouched setting counts as on), with a line that the Scan & Control app (29.05+, Cameras › Find cameras, and PC 1.34) finds the phone by the SSDP answer `X-Stream-Location: http://<phone>:8080/stream`.
 - 2.6 (versionCode 8, 20 Dec 2026): Settings has "× Close settings" (back to the camera) as the first and the last item (`close_top`, `close_bottom` → `finish()`).
+- 2.7 (versionCode 9, 21 Dec 2026): Settings › "Which camera" (dialog "Which camera should film?") names the lenses so a child understands: "Back camera: looks away from you (the main one)", "Front camera: looks at you (selfie side)", "Back camera 2: another lens on the back" (`SettingsActivity.camNames`, from Camera.CameraInfo.facing); was "Cam 1/2/3".
 - Video (3:46): https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream (made in the main repo: `tools/video/*camerastream*`).
 
 ## Ideas not done
