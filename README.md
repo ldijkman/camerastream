@@ -81,12 +81,12 @@ or "Unknown sources" (older Android).
 Tips
 ----
 
-* New in 2.11 (2.12, 2.13): date and time (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Date format) and the camera name in the picture and on the phone screen. Settings › Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
-* New in 2.15: on the camera screen a Tailscale ON/OFF button, and a second QR code "Away" for watching from anywhere.
-* New in 2.14: Settings › Away from home (Tailscale): switch Tailscale on or off from here, or let it switch on when the camera starts. The camera screen then also shows the "Away" address (100.x) to watch from anywhere. Needs the free Tailscale app (Android 8+).
-* New in 2.8: a small QR code of the live address at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
+* QR code: at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
+* Date, time and camera name in the picture and on the phone screen (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Date format). Settings › Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
+* Watch from anywhere with Tailscale (the free Tailscale app, Android 8+): the camera screen has a Tailscale ON/OFF button and a second QR code "Away" (100.x address). In Settings › Away from home (Tailscale) you can also let it switch on when the camera starts.
+* Keep the app up to date: Settings › About › Check for updates.
 
-<img src="docs/img/cam-stamp-garden.jpg" alt="The stream with the date and time top right and the camera name Garden at the bottom (Camera Stream 2.11)" width="360"><br>
+<img src="docs/img/cam-stamp-garden.jpg" alt="The stream with the date and time top right and the camera name Garden at the bottom" width="360"><br>
 <sub>The stream in a browser: date and time top right, camera name “Garden” bottom middle.</sub>
 
 <img src="docs/img/cam-phone-screen-qr.jpg" alt="The old phone's own screen: addresses, date and time, camera name and the QR code at the bottom" width="560"><br>
