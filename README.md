@@ -81,6 +81,7 @@ or "Unknown sources" (older Android).
 Tips
 ----
 
+* New in 2.10: date and time in the picture (Settings › Time stamp: off or 4 styles, e.g. 21/12/2026 12:28:05).
 * New in 2.8: a small QR code of the live address at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
 * The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Dim the screen); tap it to light it up.
 * Keep the phone on the charger, out of the sun. Check the battery now and then: a phone that stays on the charger for months can swell.
