@@ -32,17 +32,30 @@
         android:key="rotation"
         android:title="Rotation" />
     <ListPreference
-        android:defaultValue="a"
-        android:entries="@array/StampText"
-        android:entryValues="@array/Stamp"
-        android:key="stamp"
-        android:dialogTitle="Date and time in the picture"
-        android:title="Time stamp" />
+        android:defaultValue="bl"
+        android:entries="@array/PosText"
+        android:entryValues="@array/Pos"
+        android:key="stamp_pos"
+        android:dialogTitle="Where should the date and time go?"
+        android:title="Time stamp (d/m/yyyy)" />
+    <ListPreference
+        android:defaultValue="off"
+        android:entries="@array/PosText"
+        android:entryValues="@array/Pos"
+        android:key="name_pos"
+        android:dialogTitle="Where should the camera name go?"
+        android:title="Camera name in the picture" />
     <EditTextPreference
         android:defaultValue=""
         android:key="cam_name"
         android:title="Camera name"
-        android:dialogTitle="Camera name (for the top bar time stamp)" />
+        android:dialogTitle="Camera name" />
+    <ListPreference
+        android:defaultValue="outline"
+        android:entries="@array/LookText"
+        android:entryValues="@array/Look"
+        android:key="stamp_look"
+        android:title="Text look" />
     <ListPreference
         android:defaultValue="30"
         android:entries="@array/DimText"

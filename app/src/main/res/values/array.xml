@@ -24,19 +24,31 @@
         <item>Good</item>
         <item>High (more Wi-Fi traffic)</item>
     </string-array>
-    <string-array name="Stamp">
+    <string-array name="Pos">
         <item>off</item>
-        <item>a</item>
-        <item>b</item>
-        <item>c</item>
-        <item>d</item>
+        <item>tl</item>
+        <item>tc</item>
+        <item>tr</item>
+        <item>bl</item>
+        <item>bc</item>
+        <item>br</item>
     </string-array>
-    <string-array name="StampText">
+    <string-array name="PosText">
         <item>Off</item>
-        <item>Bottom left, white with outline</item>
-        <item>Top left, in a black box</item>
-        <item>Bottom right, small (minutes)</item>
-        <item>Top bar with the camera name</item>
+        <item>Top left</item>
+        <item>Top middle</item>
+        <item>Top right</item>
+        <item>Bottom left</item>
+        <item>Bottom middle</item>
+        <item>Bottom right</item>
+    </string-array>
+    <string-array name="Look">
+        <item>outline</item>
+        <item>box</item>
+    </string-array>
+    <string-array name="LookText">
+        <item>White with a black edge</item>
+        <item>White on a black box</item>
     </string-array>
     <string-array name="Dim">
         <item>0</item>

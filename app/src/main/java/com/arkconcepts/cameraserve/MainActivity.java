@@ -54,6 +54,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     // cached once per preview start (getParameters() on every frame is slow on old phones)
     private int previewWidth, previewHeight, previewFormat;
     private final Stamp stamp = new Stamp();   // 2.10: date + time in the picture
+    private final TextView[] scr = new TextView[6];   // 2.11: the same labels on the phone screen (Stamp.POS order)
+    private final Runnable stampTick = new Runnable() {
+        @Override
+        public void run() {
+            showScreenStamp();
+            handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000 + 20);
+        }
+    };
 
     private TextView info;
     // 2.8: QR code of the stream address (small in the corner, tap = big)
@@ -150,6 +158,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         setContentView(R.layout.activity_main);
 
         info = (TextView) findViewById(R.id.info);
+        int[] ids = {R.id.scr_tl, R.id.scr_tc, R.id.scr_tr, R.id.scr_bl, R.id.scr_bc, R.id.scr_br};
+        for (int i = 0; i < ids.length; i++) scr[i] = (TextView) findViewById(ids[i]);
         qrSmall = (ImageView) findViewById(R.id.qrSmall);
         qrBox = findViewById(R.id.qrBox);
         qrSmall.setOnClickListener(new View.OnClickListener() {
@@ -237,6 +247,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         setDimmed(false);
         handler.removeCallbacks(tick);
         handler.post(tick);
+        handler.removeCallbacks(stampTick);
+        handler.post(stampTick);
 
         applyBars();
         applyPin();
@@ -322,6 +334,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     protected void onPause() {
         super.onPause();
         handler.removeCallbacks(tick);
+        handler.removeCallbacks(stampTick);
     }
 
     // Every 2 s: the address on screen, and dim the screen when nobody touched it for a while
@@ -352,6 +365,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         getWindow().setAttributes(lp);
         int vis = dim ? View.INVISIBLE : View.VISIBLE;
         info.setVisibility(vis);
+        showScreenStamp();
         if (dim) showQrBig(false);
         if (qrUrl != null) qrSmall.setVisibility(vis);
         findViewById(R.id.flipButton).setVisibility(vis);
@@ -465,7 +479,36 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         hideBars = preferences.getBoolean("hide_bars", true);
         comeBack = preferences.getBoolean("come_back", true);
         pinScreen = preferences.getBoolean("pin_screen", false);
-        stamp.set(preferences.getString("stamp", "a"), preferences.getString("cam_name", ""));
+        // 2.11: places per label; settings of 2.10 (one "stamp" style) are carried over once
+        if (!preferences.contains("stamp_pos") && preferences.contains("stamp")) {
+            String s = preferences.getString("stamp", "a"), tp = "bl", np = "off", lk = "outline";
+            if ("off".equals(s)) tp = "off";
+            else if ("b".equals(s)) { tp = "tl"; lk = "box"; }
+            else if ("c".equals(s)) { tp = "br"; lk = "box"; }
+            else if ("d".equals(s)) { tp = "tr"; np = "tl"; lk = "box"; }
+            preferences.edit().putString("stamp_pos", tp).putString("name_pos", np).putString("stamp_look", lk).commit();
+        }
+        boolean box = "box".equals(preferences.getString("stamp_look", "outline"));
+        stamp.set(preferences.getString("stamp_pos", "bl"), preferences.getString("name_pos", "off"),
+                preferences.getString("cam_name", ""), box);
+        for (TextView t : scr) {
+            if (t == null) continue;
+            if (box) { t.setBackgroundColor(0xa6000000); t.setShadowLayer(0, 0, 0, 0); }
+            else { t.setBackgroundColor(0); t.setShadowLayer(4, 0, 0, 0xff000000); }
+        }
+        showScreenStamp();
+    }
+
+    // 2.11: time and camera name on the phone screen, in the same places as in the picture
+    private void showScreenStamp() {
+        java.util.Map<String, String> m = stamp.texts(System.currentTimeMillis());
+        for (int i = 0; i < scr.length; i++) {
+            if (scr[i] == null) continue;
+            String t = m.get(Stamp.POS[i]);
+            if (t == null) { scr[i].setVisibility(View.GONE); continue; }
+            scr[i].setText(t);
+            scr[i].setVisibility(dimmed ? View.INVISIBLE : View.VISIBLE);
+        }
     }
 
     private static int parse(String s, int def) {

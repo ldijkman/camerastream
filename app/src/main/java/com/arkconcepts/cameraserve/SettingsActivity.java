@@ -207,11 +207,15 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         ListPreference qPref = (ListPreference) findPreference("quality");
         qPref.setSummary(qPref.getEntry());
 
-        ListPreference stPref = (ListPreference) findPreference("stamp");
-        stPref.setSummary(stPref.getEntry() + (("off".equals(stPref.getValue())) ? "" : " · e.g. 21/12/2026 12:28:05"));
+        ListPreference stPref = (ListPreference) findPreference("stamp_pos");
+        stPref.setSummary(stPref.getEntry() + ("off".equals(stPref.getValue()) ? "" : " · e.g. 21/12/2026 17:09:05") + "\nIn the stream and on this screen");
+        ListPreference npPref = (ListPreference) findPreference("name_pos");
+        npPref.setSummary(npPref.getEntry() + ("off".equals(npPref.getValue()) ? "" : "\nSame place as the time = one line"));
         EditTextPreference nmPref = (EditTextPreference) findPreference("cam_name");
         String nm = nmPref.getText();
-        nmPref.setSummary((nm == null || nm.trim().length() == 0 ? android.os.Build.MODEL + " (phone name)" : nm) + " · shown in the top bar time stamp");
+        nmPref.setSummary(nm == null || nm.trim().length() == 0 ? android.os.Build.MODEL + " (phone name, used when empty)" : nm);
+        ListPreference lkPref = (ListPreference) findPreference("stamp_look");
+        lkPref.setSummary(lkPref.getEntry());
 
         EditTextPreference idPref = (EditTextPreference) findPreference("ssdp_id");
         idPref.setSummary(idPref.getText());
