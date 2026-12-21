@@ -164,7 +164,8 @@ public class MjpegSocket implements Runnable {
                           "document.getElementById('lt').textContent=j.sound?(l>70?'loud':l>40?'some sound':'quiet'):'sound is off';}).catch(function(){})}" +
                           "u();setInterval(u,1000)</script>"
                         : "<p style=\"opacity:.7\">Sound is off (switch it on on the camera phone: Sound in the bar at the bottom).</p>") +
-                "<p>Live: <a href=\"/stream\">/stream</a> &middot; Picture: <a href=\"/snapshot.jpg\">/snapshot.jpg</a></p>" +
+                "<p>Live: <a href=\"/stream\">/stream</a> &middot; Picture: <a href=\"/snapshot.jpg\">/snapshot.jpg</a>" +
+                (Mic.isOn() ? " &middot; Sound: <a href=\"/audio.wav\">/audio.wav</a>" : "") + "</p>" +
                 "<p style=\"opacity:.7\">Camera Stream " + BuildConfig.VERSION_NAME + " &middot; an old phone as camera, no cloud</p>" +
                 "<p>Watch it in our free app: <a href=\"https://ldijkman.github.io/Tasmota-android-test/\" target=\"_blank\" rel=\"noopener\">Shelly &amp; Tasmota Scan &amp; Control</a>" +
                 " &middot; <a href=\"https://github.com/ldijkman/camerastream\" target=\"_blank\" rel=\"noopener\">Camera Stream on GitHub</a></p></body></html>";

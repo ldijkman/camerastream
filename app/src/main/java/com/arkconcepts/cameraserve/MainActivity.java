@@ -17,7 +17,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
+import android.graphics.Typeface;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.format.Formatter;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.Surface;
@@ -473,6 +478,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private void applySound() {
         Mic.setOn(soundPref && hasMicPermission());
         showSound();
+        updateInfo();   // 2.18: Baby line + QR change at once
     }
 
     private static String meter(int level) {
@@ -510,26 +516,36 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         String ip = getIp();
         int port = MjpegServer.getPort();
         String ts = Ts.ip();   // 2.14: the Tailscale address too, while Tailscale is on
-        StringBuilder sb = new StringBuilder();
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        boolean baby = Mic.isOn();   // 2.18: Sound ON = baby camera: show the page with picture + sound first
         if (!started) {
             sb.append("Allow the camera to start.");
         } else if (ip == null) {
             sb.append("No Wi-Fi. Connect to your home Wi-Fi.");
         } else {
             String base = "http://" + ip + ":" + port;
+            if (baby) {
+                int a = sb.length();
+                sb.append("Baby:     ").append(base).append("/  picture + sound\n");
+                sb.setSpan(new ForegroundColorSpan(0xfff5a623), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new StyleSpan(Typeface.BOLD), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
             sb.append("Live:     ").append(base).append("/stream\n");
             sb.append("Picture:  ").append(base).append("/snapshot.jpg\n");
-            if (ts != null) sb.append("Away:     http://").append(ts).append(":").append(port).append("/stream\n");
-            if (Mic.isOn()) sb.append("Sound:    ").append(base).append("/audio.wav\n");
+            if (ts != null) sb.append("Away:     http://").append(ts).append(":").append(String.valueOf(port)).append(baby ? "/\n" : "/stream\n");
             int n = MjpegServer.getClients(), m = Mic.getListeners();
             sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
             if (Mic.isOn()) sb.append(m == 0 ? ", nobody listening" : m == 1 ? ", 1 listening" : ", " + m + " listening");
             if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
         }
         sb.append("\nCamera Stream ").append(Updater.myName(this));
-        info.setText(sb.toString());
-        setQr(started && ip != null ? "http://" + ip + ":" + port + "/stream" : null);
-        setAway(started && ts != null ? "http://" + ts + ":" + port + "/stream" : null);
+        info.setText(sb);
+        // 2.18: while Sound is ON the QR codes open the baby page (picture + Listen button) instead of the bare stream
+        String end = baby ? "/" : "/stream";
+        setQr(started && ip != null ? "http://" + ip + ":" + port + end : null);
+        setAway(started && ts != null ? "http://" + ts + ":" + port + end : null);
+        ((TextView) findViewById(R.id.qrHomeLbl)).setText(baby ? "Baby" : "Home");
+        ((TextView) findViewById(R.id.qrHomeLbl)).setTextColor(baby ? 0xfff5a623 : 0xffffffff);
         // 2.15: the Tailscale button (2.16: in the menu bar)
         if (tsInst) {
             tsBtn.setText(ts != null ? "Tailscale ON" : "Tailscale OFF");
@@ -583,7 +599,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
         int side = Math.min(w, h) * 3 / 4;   // big enough to scan from a metre away
         big.setImageBitmap(Bitmap.createScaledBitmap(bmp, side, side, false));   // false = sharp edges
-        ((TextView) findViewById(R.id.qrText)).setText((bigAway ? "Away (Tailscale)\n" : "Home Wi-Fi\n") + url);
+        boolean baby = url != null && url.endsWith("/");
+        ((TextView) findViewById(R.id.qrText)).setText((bigAway ? "Away (Tailscale)" : "Home Wi-Fi") + (baby ? ": picture + sound\n" : "\n") + url);
+        ((TextView) findViewById(R.id.qrHint)).setText(baby
+                ? "Scan it with the camera of the other phone.\nThe page shows the picture: tap Listen for the sound.\nTap anywhere to close."
+                : "Scan it with the camera of the other phone.\nIn Scan & Control: Cameras \u203A Add, paste the address.\nTap anywhere to close.");
         qrBox.setVisibility(View.VISIBLE);
     }
 

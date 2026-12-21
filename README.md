@@ -83,7 +83,8 @@ or "Unknown sources" (older Android).
 Tips
 ----
 
-* QR code: at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
+* QR code: at the bottom of the camera screen (QR in the bar shows or hides it). Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
+* Baby camera with sound: tap Sound in the bar at the bottom. The camera screen then shows an orange **Baby** address and QR code: open it on the other phone for the picture, and tap Listen for the sound. Keep that phone out of the baby's room, or you hear an echo.
 * Date, time and camera name in the picture and on the phone screen (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Date format). Settings › Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
 * Watch from anywhere with Tailscale (the free Tailscale app, Android 8+): the camera screen has a Tailscale ON/OFF button and a second QR code "Away" (100.x address). In Settings › Away from home (Tailscale) you can also let it switch on when the camera starts.
 * Keep the app up to date: Settings › About › Check for updates.

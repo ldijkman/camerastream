@@ -133,6 +133,7 @@
                 android:layout_height="wrap_content"
                 android:background="#aa000000"
                 android:gravity="center"
+                android:id="@+id/qrHomeLbl"
                 android:text="Home"
                 android:textColor="#ffffff"
                 android:textSize="11sp"
@@ -159,6 +160,7 @@
                 android:layout_height="wrap_content"
                 android:background="#aa000000"
                 android:gravity="center"
+                android:id="@+id/qrAwayLbl"
                 android:text="Away"
                 android:textColor="#3ddc84"
                 android:textSize="11sp"
@@ -210,6 +212,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
+            android:id="@+id/qrHint"
             android:text="Scan it with the camera of the other phone.\nIn Scan &amp; Control: Cameras › Add, paste the address.\nTap anywhere to close."
             android:textColor="#cccccc"
             android:textSize="14sp" />
