@@ -556,6 +556,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         setStream(started && ip != null && baby ? "http://" + ip + ":" + port + "/stream" : null);
         ((TextView) findViewById(R.id.qrHomeLbl)).setText(baby ? "Baby" : "Home");
         ((TextView) findViewById(R.id.qrHomeLbl)).setTextColor(baby ? 0xfff5a623 : 0xffffffff);
+        ((TextView) findViewById(R.id.qrAwayLbl)).setText(baby ? "Baby away" : "Away");   // 2.20
+        ((TextView) findViewById(R.id.qrAwayLbl)).setTextColor(baby ? 0xfff5a623 : 0xff3ddc84);
         // 2.15: the Tailscale button (2.16: in the menu bar)
         if (tsInst) {
             tsBtn.setText(ts != null ? "Tailscale ON" : "Tailscale OFF");
@@ -620,7 +622,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         int side = Math.min(w, h) * 3 / 4;   // big enough to scan from a metre away
         big.setImageBitmap(Bitmap.createScaledBitmap(bmp, side, side, false));   // false = sharp edges
         boolean baby = url != null && url.endsWith("/");
-        ((TextView) findViewById(R.id.qrText)).setText((bigStream ? "Stream: live picture, no sound" : bigAway ? "Away (Tailscale)" : "Home Wi-Fi") + (baby ? ": picture + sound\n" : "\n") + url);
+        ((TextView) findViewById(R.id.qrText)).setText((bigStream ? "Stream: live picture, no sound" : bigAway ? (url != null && url.endsWith("/") ? "Baby away (Tailscale)" : "Away (Tailscale)") : "Home Wi-Fi") + (baby ? ": picture + sound\n" : "\n") + url);
         ((TextView) findViewById(R.id.qrHint)).setText(baby
                 ? "Scan it with the camera of the other phone.\nThe page shows the picture: tap Listen for the sound.\nTap anywhere to close."
                 : "Scan it with the camera of the other phone.\nIn Scan & Control: Cameras \u203A Add, paste the address.\nTap anywhere to close.");
