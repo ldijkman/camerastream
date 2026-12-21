@@ -73,6 +73,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private TextView tsBtn, mbSound, mbQr;   // 2.16: menu bar items
     private View menuBar;
     private boolean soundPref = false, micAsked = false;
+    private boolean qrShow = true;   // 2.17: the QR button in the bar shows / hides the small QR codes
     private String awayUrl;
     private Bitmap awayBmp;
     private boolean bigAway = false, tsInst = false;
@@ -226,9 +227,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         mbQr.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (qrBmp == null) { Toast.makeText(MainActivity.this, "No Wi-Fi address yet", Toast.LENGTH_SHORT).show(); return; }
-                bigAway = false;
-                showQrBig(qrBox.getVisibility() != View.VISIBLE);
+                qrShow = !qrShow;
+                PreferenceManager.getDefaultSharedPreferences(MainActivity.this).edit().putBoolean("qr_show", qrShow).commit();
+                showQrRow();
+                Toast.makeText(MainActivity.this, qrShow ? "QR codes shown (tap one to make it big)" : "QR codes hidden", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -455,6 +457,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         t.setCompoundDrawables(null, d, null, null);
     }
 
+    // 2.17: small QR codes on or off; the bar item says which
+    private void showQrRow() {
+        findViewById(R.id.qrRow).setVisibility(qrShow ? View.VISIBLE : View.GONE);
+        if (!qrShow) showQrBig(false);
+        mbQr.setText(qrShow ? "QR" : "QR hidden");
+        mbQr.setTextColor(qrShow ? 0xffffffff : 0xffaaaaaa);
+    }
+
     private boolean hasMicPermission() {
         if (Build.VERSION.SDK_INT < 23) return true;
         return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
@@ -637,6 +647,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         pinScreen = preferences.getBoolean("pin_screen", false);
         // 2.16: sound (off by default); ask for the microphone once per start if it was switched on in Settings
         soundPref = preferences.getBoolean("sound", false);
+        qrShow = preferences.getBoolean("qr_show", true);
+        showQrRow();
         if (soundPref && !hasMicPermission() && !micAsked && Build.VERSION.SDK_INT >= 23) {
             micAsked = true;
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);

@@ -265,7 +265,7 @@
             android:layout_weight="1"
             android:background="@android:drawable/list_selector_background"
             android:clickable="true"
-            android:contentDescription="Show the QR code big"
+            android:contentDescription="Show or hide the QR codes"
             android:drawablePadding="2dp"
             android:gravity="center"
             android:paddingBottom="4dp"
