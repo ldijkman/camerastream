@@ -3,7 +3,7 @@ Camera Stream
 
 **An old Android phone (Android 2.3 and newer, 2010 era) as a live camera on your own Wi-Fi. No cloud, no account, no ads.**
 
-📥 **[Download CameraStream.apk (61 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (65 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
@@ -73,7 +73,7 @@ Got it running on another phone? Tell us which one (and its Android version) in 
 Download
 --------
 
-📥 **[Download CameraStream.apk (61 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (65 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
@@ -81,6 +81,7 @@ or "Unknown sources" (older Android).
 Tips
 ----
 
+* New in 2.8: a small QR code of the live address at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
 * The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Dim the screen); tap it to light it up.
 * Keep the phone on the charger, out of the sun. Check the battery now and then: a phone that stays on the charger for months can swell.
 * Settings: port, camera (front/back), resolution, picture quality (lower = faster on old phones), rotation.
@@ -107,7 +108,7 @@ For AI readers: [llms.txt](llms.txt).
 
 License: ISC (see LICENSE).
 
-📥 **[Download CameraStream.apk (61 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (65 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
