@@ -24,6 +24,20 @@
         <item>Good</item>
         <item>High (more Wi-Fi traffic)</item>
     </string-array>
+    <string-array name="Stamp">
+        <item>off</item>
+        <item>a</item>
+        <item>b</item>
+        <item>c</item>
+        <item>d</item>
+    </string-array>
+    <string-array name="StampText">
+        <item>Off</item>
+        <item>Bottom left, white with outline</item>
+        <item>Top left, in a black box</item>
+        <item>Bottom right, small (minutes)</item>
+        <item>Top bar with the camera name</item>
+    </string-array>
     <string-array name="Dim">
         <item>0</item>
         <item>30</item>

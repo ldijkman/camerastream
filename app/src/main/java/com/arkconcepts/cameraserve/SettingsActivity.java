@@ -207,6 +207,12 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         ListPreference qPref = (ListPreference) findPreference("quality");
         qPref.setSummary(qPref.getEntry());
 
+        ListPreference stPref = (ListPreference) findPreference("stamp");
+        stPref.setSummary(stPref.getEntry() + (("off".equals(stPref.getValue())) ? "" : " · e.g. 21/12/2026 12:28:05"));
+        EditTextPreference nmPref = (EditTextPreference) findPreference("cam_name");
+        String nm = nmPref.getText();
+        nmPref.setSummary((nm == null || nm.trim().length() == 0 ? android.os.Build.MODEL + " (phone name)" : nm) + " · shown in the top bar time stamp");
+
         EditTextPreference idPref = (EditTextPreference) findPreference("ssdp_id");
         idPref.setSummary(idPref.getText());
 

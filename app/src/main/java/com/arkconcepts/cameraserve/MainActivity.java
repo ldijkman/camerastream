@@ -53,6 +53,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private boolean toSettings = false, pinAsked = false;
     // cached once per preview start (getParameters() on every frame is slow on old phones)
     private int previewWidth, previewHeight, previewFormat;
+    private final Stamp stamp = new Stamp();   // 2.10: date + time in the picture
 
     private TextView info;
     // 2.8: QR code of the stream address (small in the corner, tap = big)
@@ -464,6 +465,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         hideBars = preferences.getBoolean("hide_bars", true);
         comeBack = preferences.getBoolean("come_back", true);
         pinScreen = preferences.getBoolean("pin_screen", false);
+        stamp.set(preferences.getString("stamp", "a"), preferences.getString("cam_name", ""));
     }
 
     private static int parse(String s, int def) {
@@ -573,6 +575,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             h = w;
             w = tmp;
         }
+
+        if (previewFormat == android.graphics.ImageFormat.NV21) stamp.apply(bytes, w, h);
 
         new YuvImage(bytes, previewFormat, w, h, null)
                 .compressToJpeg(new Rect(0, 0, w, h), jpegQuality, previewStream);
