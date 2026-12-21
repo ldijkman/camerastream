@@ -83,6 +83,13 @@ Tips
 
 * New in 2.11: date and time (e.g. 21/12/2026 17:09:05) and the camera name in the picture and on the phone screen. Settings › Time stamp / Camera name in the picture: pick one of 6 places (top or bottom: left, middle, right) or off.
 * New in 2.8: a small QR code of the live address at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
+
+<img src="docs/img/cam-stamp-garden.jpg" alt="The stream with the date and time top right and the camera name Garden at the bottom (Camera Stream 2.11)" width="360"><br>
+<sub>The stream in a browser: date and time top right, camera name “Garden” bottom middle.</sub>
+
+<img src="docs/img/cam-phone-screen-qr.jpg" alt="The old phone's own screen: addresses, date and time, camera name and the QR code at the bottom" width="560"><br>
+<sub>The old phone's own screen: addresses top left, time and name in the same places, QR code at the bottom (tap = big, scan it with the other phone).</sub>
+
 * The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Dim the screen); tap it to light it up.
 * Keep the phone on the charger, out of the sun. Check the battery now and then: a phone that stays on the charger for months can swell.
 * Settings: port, camera (front/back), resolution, picture quality (lower = faster on old phones), rotation.
