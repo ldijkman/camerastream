@@ -73,15 +73,17 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     private TextView info;
     // 2.8: QR code of the stream address (small in the corner, tap = big)
-    private ImageView qrSmall, qrAway;
-    private View qrHomeBox, qrAwayBox;
+    private ImageView qrSmall, qrAway, qrStream;
+    private View qrHomeBox, qrAwayBox, qrStreamBox;
     private TextView tsBtn, mbSound, mbQr;   // 2.16: menu bar items
     private View menuBar;
     private boolean soundPref = false, micAsked = false;
     private boolean qrShow = true;   // 2.17: the QR button in the bar shows / hides the small QR codes
     private String awayUrl;
     private Bitmap awayBmp;
-    private boolean bigAway = false, tsInst = false;
+    private boolean bigAway = false, bigStream = false, tsInst = false;
+    private String streamUrl;   // 2.19: third QR (live picture) while Sound is ON
+    private Bitmap streamBmp;
     private View qrBox;
     private String qrUrl = null;
     private Bitmap qrBmp = null;
@@ -180,14 +182,20 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         qrBox = findViewById(R.id.qrBox);
         qrSmall.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) { bigAway = false; showQrBig(true); }
+            public void onClick(View view) { bigAway = false; bigStream = false; showQrBig(true); }
         });
         qrAway = (ImageView) findViewById(R.id.qrAway);
         qrHomeBox = findViewById(R.id.qrHomeBox);
         qrAwayBox = findViewById(R.id.qrAwayBox);
         qrAway.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) { bigAway = true; showQrBig(true); }
+            public void onClick(View view) { bigAway = true; bigStream = false; showQrBig(true); }
+        });
+        qrStream = (ImageView) findViewById(R.id.qrStream);
+        qrStreamBox = findViewById(R.id.qrStreamBox);
+        qrStream.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) { bigAway = false; bigStream = true; showQrBig(true); }
         });
         tsBtn = (TextView) findViewById(R.id.tsBtn);
         tsBtn.setOnClickListener(new View.OnClickListener() {
@@ -452,6 +460,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         if (dim) showQrBig(false);
         if (qrUrl != null) qrHomeBox.setVisibility(vis);
         if (awayUrl != null) qrAwayBox.setVisibility(vis);
+        if (streamUrl != null) qrStreamBox.setVisibility(vis);
         menuBar.setVisibility(vis);
     }
 
@@ -544,6 +553,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         String end = baby ? "/" : "/stream";
         setQr(started && ip != null ? "http://" + ip + ":" + port + end : null);
         setAway(started && ts != null ? "http://" + ts + ":" + port + end : null);
+        setStream(started && ip != null && baby ? "http://" + ip + ":" + port + "/stream" : null);
         ((TextView) findViewById(R.id.qrHomeLbl)).setText(baby ? "Baby" : "Home");
         ((TextView) findViewById(R.id.qrHomeLbl)).setTextColor(baby ? 0xfff5a623 : 0xffffffff);
         // 2.15: the Tailscale button (2.16: in the menu bar)
@@ -563,8 +573,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         barIcon(mbQr, qrBmp != null ? new BitmapDrawable(getResources(), qrBmp)
                 : getResources().getDrawable(android.R.drawable.ic_menu_view));   // 2.16: the bar shows the real QR
         qrHomeBox.setVisibility(qrBmp != null && !dimmed ? View.VISIBLE : View.GONE);
-        if (qrBmp == null && !bigAway) showQrBig(false);
-        else if (qrBox.getVisibility() == View.VISIBLE && !bigAway) showQrBig(true);
+        if (qrBmp == null && !bigAway && !bigStream) showQrBig(false);
+        else if (qrBox.getVisibility() == View.VISIBLE && !bigAway && !bigStream) showQrBig(true);
     }
 
     // 2.15: the second QR code, for the Tailscale (Away) address
@@ -575,6 +585,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         qrAway.setImageBitmap(awayBmp);
         qrAwayBox.setVisibility(awayBmp != null && !dimmed ? View.VISIBLE : View.GONE);
         if (bigAway && qrBox.getVisibility() == View.VISIBLE) showQrBig(awayBmp != null);
+    }
+
+    // 2.19: the third QR code, the bare live picture, in the middle while Sound is ON
+    private void setStream(String url) {
+        if (url == null ? streamUrl == null : url.equals(streamUrl)) return;
+        streamUrl = url;
+        streamBmp = url == null ? null : qrBitmap(url);
+        qrStream.setImageBitmap(streamBmp);
+        qrStreamBox.setVisibility(streamBmp != null && !dimmed ? View.VISIBLE : View.GONE);
+        if (bigStream && qrBox.getVisibility() == View.VISIBLE) showQrBig(streamBmp != null);
     }
 
     private static Bitmap qrBitmap(String url) {
@@ -592,15 +612,15 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     }
 
     private void showQrBig(boolean show) {
-        Bitmap bmp = bigAway ? awayBmp : qrBmp;
-        String url = bigAway ? awayUrl : qrUrl;
+        Bitmap bmp = bigStream ? streamBmp : bigAway ? awayBmp : qrBmp;
+        String url = bigStream ? streamUrl : bigAway ? awayUrl : qrUrl;
         if (!show || bmp == null) { qrBox.setVisibility(View.GONE); return; }
         ImageView big = (ImageView) findViewById(R.id.qrBig);
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
         int side = Math.min(w, h) * 3 / 4;   // big enough to scan from a metre away
         big.setImageBitmap(Bitmap.createScaledBitmap(bmp, side, side, false));   // false = sharp edges
         boolean baby = url != null && url.endsWith("/");
-        ((TextView) findViewById(R.id.qrText)).setText((bigAway ? "Away (Tailscale)" : "Home Wi-Fi") + (baby ? ": picture + sound\n" : "\n") + url);
+        ((TextView) findViewById(R.id.qrText)).setText((bigStream ? "Stream: live picture, no sound" : bigAway ? "Away (Tailscale)" : "Home Wi-Fi") + (baby ? ": picture + sound\n" : "\n") + url);
         ((TextView) findViewById(R.id.qrHint)).setText(baby
                 ? "Scan it with the camera of the other phone.\nThe page shows the picture: tap Listen for the sound.\nTap anywhere to close."
                 : "Scan it with the camera of the other phone.\nIn Scan & Control: Cameras \u203A Add, paste the address.\nTap anywhere to close.");

@@ -148,6 +148,33 @@
                 android:scaleType="fitCenter" />
         </LinearLayout>
 
+        <!-- 2.19: Stream QR in the middle (only while Sound is ON: then Home = Baby page, this one = the bare live picture) -->
+        <LinearLayout
+            android:id="@+id/qrStreamBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="70dp"
+                android:layout_height="wrap_content"
+                android:background="#aa000000"
+                android:gravity="center"
+                android:text="Stream"
+                android:textColor="#ffffff"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/qrStream"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:background="#ffffff"
+                android:contentDescription="QR code of the live picture address, tap to make it bigger"
+                android:padding="3dp"
+                android:scaleType="fitCenter" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/qrAwayBox"
             android:layout_width="wrap_content"
