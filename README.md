@@ -81,7 +81,7 @@ or "Unknown sources" (older Android).
 Tips
 ----
 
-* New in 2.11: date and time (e.g. 21/12/2026 17:09:05) and the camera name in the picture and on the phone screen. Settings › Time stamp / Camera name in the picture: pick one of 6 places (top or bottom: left, middle, right) or off.
+* New in 2.11/2.12: date and time (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Date format) and the camera name in the picture and on the phone screen. Settings › Time stamp / Camera name in the picture: pick one of 6 places (top or bottom: left, middle, right) or off.
 * New in 2.8: a small QR code of the live address at the bottom of the camera screen. Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
 
 <img src="docs/img/cam-stamp-garden.jpg" alt="The stream with the date and time top right and the camera name Garden at the bottom (Camera Stream 2.11)" width="360"><br>
