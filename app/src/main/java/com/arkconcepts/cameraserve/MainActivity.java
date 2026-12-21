@@ -6,6 +6,7 @@ import android.app.ActivityManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.graphics.YuvImage;
 import android.hardware.Camera;
@@ -22,6 +23,7 @@ import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -53,6 +55,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private int previewWidth, previewHeight, previewFormat;
 
     private TextView info;
+    // 2.8: QR code of the stream address (small in the corner, tap = big)
+    private ImageView qrSmall;
+    private View qrBox;
+    private String qrUrl = null;
+    private Bitmap qrBmp = null;
     private final Handler handler = new Handler();
     private boolean dimmed = false;
     private long lastTouch = System.currentTimeMillis();
@@ -142,6 +149,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         setContentView(R.layout.activity_main);
 
         info = (TextView) findViewById(R.id.info);
+        qrSmall = (ImageView) findViewById(R.id.qrSmall);
+        qrBox = findViewById(R.id.qrBox);
+        qrSmall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) { showQrBig(true); }
+        });
+        qrBox.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) { showQrBig(false); }
+        });
 
         findViewById(R.id.flipButton).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -334,6 +351,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         getWindow().setAttributes(lp);
         int vis = dim ? View.INVISIBLE : View.VISIBLE;
         info.setVisibility(vis);
+        if (dim) showQrBig(false);
+        if (qrUrl != null) qrSmall.setVisibility(vis);
         findViewById(R.id.flipButton).setVisibility(vis);
         findViewById(R.id.settingsButton).setVisibility(vis);
     }
@@ -356,6 +375,42 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         }
         sb.append("\nCamera Stream ").append(Updater.myName(this));
         info.setText(sb.toString());
+        setQr(started && ip != null ? "http://" + ip + ":" + port + "/stream" : null);
+    }
+
+    // 2.8: draw the QR code only when the address changes (new Wi-Fi, other port)
+    private void setQr(String url) {
+        if (url == null ? qrUrl == null : url.equals(qrUrl)) return;
+        qrUrl = url;
+        qrBmp = null;
+        if (url != null) {
+            boolean[][] m = Qr.encode(url);
+            if (m != null) {
+                int n = m.length, q = 2, px = 10, side = (n + 2 * q) * px;   // 2 modules white edge, 10 px per module
+                int[] c = new int[side * side];
+                for (int y = 0; y < side; y++)
+                    for (int x = 0; x < side; x++) {
+                        int mx = x / px - q, my = y / px - q;
+                        boolean dark = mx >= 0 && my >= 0 && mx < n && my < n && m[my][mx];
+                        c[y * side + x] = dark ? 0xff000000 : 0xffffffff;
+                    }
+                qrBmp = Bitmap.createBitmap(c, side, side, Bitmap.Config.RGB_565);
+            }
+        }
+        qrSmall.setImageBitmap(qrBmp);
+        qrSmall.setVisibility(qrBmp != null && !dimmed ? View.VISIBLE : View.GONE);
+        if (qrBmp == null) showQrBig(false);
+        else if (qrBox.getVisibility() == View.VISIBLE) showQrBig(true);
+    }
+
+    private void showQrBig(boolean show) {
+        if (!show || qrBmp == null) { qrBox.setVisibility(View.GONE); return; }
+        ImageView big = (ImageView) findViewById(R.id.qrBig);
+        int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
+        int side = Math.min(w, h) * 3 / 4;   // big enough to scan from a metre away
+        big.setImageBitmap(Bitmap.createScaledBitmap(qrBmp, side, side, false));   // false = sharp edges
+        ((TextView) findViewById(R.id.qrText)).setText(qrUrl);
+        qrBox.setVisibility(View.VISIBLE);
     }
 
     private String getIp() {
@@ -371,6 +426,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     @Override
     public void onBackPressed() {
+        if (qrBox.getVisibility() == View.VISIBLE) { showQrBig(false); return; }   // Back closes the big QR first
         long now = System.currentTimeMillis();
         if (backTwice && now - lastBack > 3000) {
             lastBack = now;

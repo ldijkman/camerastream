@@ -23,6 +23,60 @@
         android:textSize="15sp"
         android:typeface="monospace" />
 
+    <!-- 2.8: small QR code of the stream address (bottom middle, between the two buttons); tap = big, so another phone can scan it -->
+    <ImageView
+        android:id="@+id/qrSmall"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="#ffffff"
+        android:contentDescription="QR code of the stream address, tap to make it bigger"
+        android:padding="3dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/qrBox"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#ee000000"
+        android:clickable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/qrBig"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:background="#ffffff"
+            android:contentDescription="Big QR code of the stream address"
+            android:padding="12dp"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/qrText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:textColor="#3ddc84"
+            android:textSize="17sp"
+            android:typeface="monospace" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Scan it with the camera of the other phone.\nIn Scan &amp; Control: Cameras › Add, paste the address.\nTap anywhere to close."
+            android:textColor="#cccccc"
+            android:textSize="14sp" />
+    </LinearLayout>
+
     <ImageButton
         android:id="@+id/settingsButton"
         android:layout_width="56dp"
