@@ -3,7 +3,7 @@ Camera Stream
 
 **An old Android phone (Android 2.3 and newer, 2010 era) as a live camera on your own Wi-Fi. No cloud, no account, no ads.**
 
-📥 **[Download CameraStream.apk (65 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (73 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
@@ -73,7 +73,7 @@ Got it running on another phone? Tell us which one (and its Android version) in 
 Download
 --------
 
-📥 **[Download CameraStream.apk (65 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (73 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
@@ -109,7 +109,7 @@ For AI readers: [llms.txt](llms.txt).
 
 License: ISC (see LICENSE).
 
-📥 **[Download CameraStream.apk (65 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (73 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
