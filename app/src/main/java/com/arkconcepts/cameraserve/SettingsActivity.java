@@ -27,6 +27,12 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         addPreferencesFromResource(R.xml.preferences);
+        // 2.12: keep the checkboxes away from the right edge, where the 3 Android buttons sit in landscape
+        float dp = getResources().getDisplayMetrics().density;
+        android.widget.ListView lv = getListView();
+        lv.setPadding((int) (12 * dp), lv.getPaddingTop(), (int) (88 * dp), lv.getPaddingBottom());
+        lv.setClipToPadding(false);
+        lv.setScrollBarStyle(android.view.View.SCROLLBARS_OUTSIDE_OVERLAY);
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
 
         populateCameras();
@@ -208,7 +214,9 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         qPref.setSummary(qPref.getEntry());
 
         ListPreference stPref = (ListPreference) findPreference("stamp_pos");
-        stPref.setSummary(stPref.getEntry() + ("off".equals(stPref.getValue()) ? "" : " · e.g. 21/12/2026 17:09:05") + "\nIn the stream and on this screen");
+        stPref.setSummary(stPref.getEntry() + "\nIn the stream and on this screen");
+        ListPreference dfPref = (ListPreference) findPreference("date_fmt");
+        dfPref.setSummary(dfPref.getEntry());
         ListPreference npPref = (ListPreference) findPreference("name_pos");
         npPref.setSummary(npPref.getEntry() + ("off".equals(npPref.getValue()) ? "" : "\nSame place as the time = one line"));
         EditTextPreference nmPref = (EditTextPreference) findPreference("cam_name");

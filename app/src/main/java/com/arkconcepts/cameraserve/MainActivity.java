@@ -489,6 +489,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             preferences.edit().putString("stamp_pos", tp).putString("name_pos", np).putString("stamp_look", lk).commit();
         }
         boolean box = "box".equals(preferences.getString("stamp_look", "outline"));
+        stamp.setDate(preferences.getString("date_fmt", "dmy"));
         stamp.set(preferences.getString("stamp_pos", "bl"), preferences.getString("name_pos", "off"),
                 preferences.getString("cam_name", ""), box);
         for (TextView t : scr) {

@@ -30,11 +30,20 @@ final class Stamp {
     private long shown = -1;
     private int fw, fh;
     private final List<Label> labels = new ArrayList<Label>();
-    private final SimpleDateFormat fmt = new SimpleDateFormat("d/M/yyyy HH:mm:ss", Locale.US);
+    private SimpleDateFormat fmt = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US);   // 2.12: dd/mm/yyyy (default) or mm/dd/yyyy
 
     private static final class Label {
         int mx, my, mw, mh;
         byte[] lum, alpha;
+    }
+
+    static String pattern(String dateFmt) {
+        return "mdy".equals(dateFmt) ? "MM/dd/yyyy HH:mm:ss" : "dd/MM/yyyy HH:mm:ss";
+    }
+
+    synchronized void setDate(String dateFmt) {
+        fmt = new SimpleDateFormat(pattern(dateFmt), Locale.US);
+        shown = -1;
     }
 
     synchronized void set(String timePos, String namePos, String camName, boolean useBox) {

@@ -42,6 +42,14 @@
         <item>Bottom middle</item>
         <item>Bottom right</item>
     </string-array>
+    <string-array name="Date">
+        <item>dmy</item>
+        <item>mdy</item>
+    </string-array>
+    <string-array name="DateText">
+        <item>dd/mm/yyyy (21/12/2026)</item>
+        <item>mm/dd/yyyy (12/21/2026)</item>
+    </string-array>
     <string-array name="Look">
         <item>outline</item>
         <item>box</item>

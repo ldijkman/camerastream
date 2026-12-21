@@ -37,7 +37,13 @@
         android:entryValues="@array/Pos"
         android:key="stamp_pos"
         android:dialogTitle="Where should the date and time go?"
-        android:title="Time stamp (d/m/yyyy)" />
+        android:title="Time stamp" />
+    <ListPreference
+        android:defaultValue="dmy"
+        android:entries="@array/DateText"
+        android:entryValues="@array/Date"
+        android:key="date_fmt"
+        android:title="Date format" />
     <ListPreference
         android:defaultValue="off"
         android:entries="@array/PosText"
