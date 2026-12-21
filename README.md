@@ -95,6 +95,9 @@ Tips
 <img src="docs/img/cam-phone-screen-qr.jpg" alt="The old phone's own screen: addresses, date and time, camera name and the QR code at the bottom" width="560"><br>
 <sub>The old phone's own screen: addresses top left, time and name in the same places, QR code at the bottom (tap = big, scan it with the other phone).</sub>
 
+<a href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-baby-camera"><img src="docs/img/poster-baby-camera.jpg" alt="Video: an old phone as baby camera, picture + sound" width="300"></a><br>
+<sub>🎬 Video (5 min): the old phone as baby camera, step by step. Tap the picture to watch it on our website.</sub>
+
 <img src="docs/img/cam-baby-qr.jpg" alt="Camera screen with Sound on: orange Baby address, three QR codes Baby, Stream and Away, menu bar at the bottom" width="560"><br>
 <sub>Sound on: the orange <b>Baby</b> address and three QR codes: Baby (picture + sound), Stream (picture only), Away (Tailscale).</sub>
 
