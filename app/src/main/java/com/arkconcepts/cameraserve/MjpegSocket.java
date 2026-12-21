@@ -11,6 +11,7 @@ import java.net.Socket;
  *   /snapshot.jpg (also /snapshot, /shot.jpg)       one picture
  *   /                                               a small page with the live picture
  *   /status                                         JSON for apps
+ *   /audio.wav (also /audio, /sound.wav)            2.16: live sound, when Sound is ON on the phone
  */
 public class MjpegSocket implements Runnable {
     private final Socket socket;
@@ -58,6 +59,8 @@ public class MjpegSocket implements Runnable {
                 page(out);
             } else if (path.equals("/status") || path.equals("/status.json")) {
                 status(out);
+            } else if (path.equals("/audio.wav") || path.equals("/audio") || path.equals("/sound.wav")) {
+                audio(out);
             } else if (path.equals("/favicon.ico")) {
                 out.write(("HTTP/1.0 404 Not Found\r\n" + server() + "Connection: close\r\n\r\n").getBytes());
             } else {
@@ -113,11 +116,53 @@ public class MjpegSocket implements Runnable {
         }
     }
 
+    // 2.16: endless WAV (16-bit mono). Browsers, VLC and most players start playing straight away.
+    private void audio(OutputStream out) throws Exception {
+        if (!Mic.isOn() || Mic.getRate() == 0) {
+            // the microphone may just be starting: wait a moment
+            for (int i = 0; i < 15 && Mic.isOn() && Mic.getRate() == 0; i++) Thread.sleep(100);
+        }
+        if (!Mic.isOn() || Mic.getRate() == 0) {
+            byte[] msg = ("Sound is off. Switch it on on the camera phone: Sound in the bar at the bottom." +
+                    (Mic.getError() != null ? " (" + Mic.getError() + ")" : "")).getBytes("UTF-8");
+            out.write(("HTTP/1.0 503 Service Unavailable\r\n" + server() + NO_CACHE +
+                    "Content-Type: text/plain; charset=utf-8\r\nContent-Length: " + msg.length + "\r\n\r\n").getBytes());
+            out.write(msg);
+            return;
+        }
+        out.write(("HTTP/1.0 200 OK\r\n" + server() + NO_CACHE + "Content-Type: audio/wav\r\n\r\n").getBytes());
+        out.write(Mic.wavHeader(Mic.getRate()));
+        out.flush();
+        Mic.listenerIn();
+        try {
+            long[] last = {Mic.now()};
+            while (true) {
+                byte[] b = Mic.next(last);
+                if (b == null) break;   // sound switched off
+                out.write(b);
+                out.flush();
+            }
+        } finally {
+            Mic.listenerOut();
+        }
+    }
+
     private void page(OutputStream out) throws Exception {
         String html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
                 "<title>Camera Stream</title><style>body{margin:0;background:#0b1220;color:#ddd;font:15px sans-serif;text-align:center}" +
                 "img{max-width:100%;max-height:85vh;display:block;margin:0 auto;background:#000}a{color:#f5a623}p{margin:10px}</style></head><body>" +
                 "<img src=\"/stream\" alt=\"Live camera\">" +
+                (Mic.isOn()
+                        ? "<p><audio controls preload=\"none\" src=\"/audio.wav\" style=\"vertical-align:middle;max-width:90%\"></audio></p>" +
+                          "<p>Sound <span id=\"lv\" style=\"display:inline-block;width:160px;height:12px;background:#333;border-radius:6px;vertical-align:middle;overflow:hidden\">" +
+                          "<span id=\"lb\" style=\"display:block;height:100%;width:0;background:#3ddc84\"></span></span> <span id=\"lt\"></span></p>" +
+                          "<p style=\"opacity:.7;font-size:13px\">Tap play to listen (a second or two behind the picture).</p>" +
+                          "<script>function u(){fetch('/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){" +
+                          "var l=j.level<0?0:j.level,b=document.getElementById('lb');b.style.width=l+'%';" +
+                          "b.style.background=l>70?'#ff6b6b':l>40?'#f5a623':'#3ddc84';" +
+                          "document.getElementById('lt').textContent=j.sound?(l>70?'loud':l>40?'some sound':'quiet'):'sound is off';}).catch(function(){})}" +
+                          "u();setInterval(u,1000)</script>"
+                        : "<p style=\"opacity:.7\">Sound is off (switch it on on the camera phone: Sound in the bar at the bottom).</p>") +
                 "<p>Live: <a href=\"/stream\">/stream</a> &middot; Picture: <a href=\"/snapshot.jpg\">/snapshot.jpg</a></p>" +
                 "<p style=\"opacity:.7\">Camera Stream " + BuildConfig.VERSION_NAME + " &middot; an old phone as camera, no cloud</p>" +
                 "<p>Watch it in our free app: <a href=\"https://ldijkman.github.io/Tasmota-android-test/\" target=\"_blank\" rel=\"noopener\">Shelly &amp; Tasmota Scan &amp; Control</a>" +
@@ -130,7 +175,8 @@ public class MjpegSocket implements Runnable {
 
     private void status(OutputStream out) throws Exception {
         String json = "{\"name\":\"Camera Stream\",\"version\":\"" + BuildConfig.VERSION_NAME + "\"," +
-                "\"stream\":\"/stream\",\"snapshot\":\"/snapshot.jpg\",\"clients\":" + MjpegServer.getClients() + "}";
+                "\"stream\":\"/stream\",\"snapshot\":\"/snapshot.jpg\",\"clients\":" + MjpegServer.getClients() + "," +
+                "\"sound\":" + Mic.isOn() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"listeners\":" + Mic.getListeners() + "}";
         byte[] b = json.getBytes("UTF-8");
         out.write(("HTTP/1.0 200 OK\r\n" + server() + NO_CACHE +
                 "Content-Type: application/json\r\nContent-Length: " + b.length + "\r\n\r\n").getBytes());

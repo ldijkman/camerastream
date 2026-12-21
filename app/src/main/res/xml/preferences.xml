@@ -117,6 +117,14 @@
         android:enabled="false"
         android:selectable="false"
         android:shouldDisableView="false" />
+    <PreferenceCategory android:title="Sound (baby camera)">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="sound"
+            android:title="Sound"
+            android:summaryOn="ON: the microphone listens while the camera screen is open. Listen at /audio.wav or on the page /. Also the Sound button in the bar."
+            android:summaryOff="OFF: the microphone is closed. Switch it on here or with Sound in the bar at the bottom." />
+    </PreferenceCategory>
     <PreferenceCategory android:title="Away from home (Tailscale)">
         <Preference
             android:key="ts_toggle"
