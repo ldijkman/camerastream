@@ -557,7 +557,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         ((TextView) findViewById(R.id.qrHomeLbl)).setText(baby ? "Baby" : "Home");
         ((TextView) findViewById(R.id.qrHomeLbl)).setTextColor(baby ? 0xfff5a623 : 0xffffffff);
         ((TextView) findViewById(R.id.qrAwayLbl)).setText(baby ? "Baby away" : "Away");   // 2.20
-        ((TextView) findViewById(R.id.qrAwayLbl)).setTextColor(baby ? 0xfff5a623 : 0xff3ddc84);
+        ((TextView) findViewById(R.id.qrAwayLbl)).setTextColor(0xff3ddc84);   // 2.21: green, also as Baby away
         // 2.15: the Tailscale button (2.16: in the menu bar)
         if (tsInst) {
             tsBtn.setText(ts != null ? "Tailscale ON" : "Tailscale OFF");

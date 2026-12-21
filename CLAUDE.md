@@ -58,6 +58,7 @@ Read this first in every new chat about this repo.
 - 2.18 (versionCode 20, 21 Dec 2026): Lubèrth: "there is no babylink on screen". While Sound is ON the info box starts with an orange bold line `Baby:     http://<phone>:8080/  picture + sound` (SpannableStringBuilder; the 2.16 "Sound: …/audio.wav" line is gone), the Home QR becomes the **Baby** QR (label "Baby" in orange, encodes the page `/` instead of `/stream`), the Away QR and Away line point to `/` too, the big QR says "…: picture + sound" with the hint "tap Listen for the sound" (`qrHomeLbl`, `qrHint` ids); `applySound` calls `updateInfo` so it changes at once. Page `/` links `/audio.wav` (for VLC) while Sound is on. Sound OFF = everything as before (`/stream`).
 - 2.19 (versionCode 21, 21 Dec 2026): while Sound is ON a third small QR **Stream** sits in the middle (Baby · Stream · Away) = the bare live picture `http://<phone>:8080/stream` (for the Scan & Control app, VLC); tap = big "Stream: live picture, no sound" (`qrStreamBox`, `setStream`, `bigStream`). Sound OFF = Home (+ Away) as before.
 - 2.20 (versionCode 22, 21 Dec 2026): while Sound is ON the Away QR label says **Baby away** (orange) and the big QR "Baby away (Tailscale): picture + sound" (it already opened the Baby page `/` since 2.18).
+- 2.21 (versionCode 23, 21 Dec 2026): the "Baby away" QR label is green (#3ddc84, like Away), not orange (Lubèrth).
 - Video (3:46): https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream (made in the main repo: `tools/video/*camerastream*`).
 
 ## Ideas not done
