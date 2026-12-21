@@ -18,6 +18,7 @@ import java.util.Map;
  * Date/time stamp and camera name in the video picture (stream + snapshots).
  * 2.10: first version (4 styles). 2.11: time and name each get their own place, one of 6:
  * tl tc tr (top left/middle/right) or bl bc br (bottom), or off; same place = one line "name  time".
+ * 2.22: a third label, the viewers ("2 watching, 1 listening"), in its own place (cPos) or off.
  * Look: outline (white with a black edge) or box (white on a black box).
  * The text is drawn once per second on small bitmaps; each frame only blends those small
  * areas into the NV21 picture, so old phones stay fast.
@@ -25,7 +26,7 @@ import java.util.Map;
 final class Stamp {
     static final String[] POS = {"tl", "tc", "tr", "bl", "bc", "br"};
 
-    private String tPos = "bl", nPos = "off", name = "";
+    private String tPos = "bl", nPos = "off", cPos = "off", name = "";
     private boolean box = false;
     private long shown = -1;
     private int fw, fh;
@@ -54,6 +55,19 @@ final class Stamp {
         shown = -1;   // draw again
     }
 
+    synchronized void setCount(String countPos) {
+        cPos = countPos == null ? "off" : countPos;
+        shown = -1;
+    }
+
+    /** 2.22: who is there right now, e.g. "2 watching, 1 listening" (listening only while Sound is on). */
+    static String viewers() {
+        int n = MjpegServer.getClients(), m = Mic.getListeners();
+        String s = n == 0 ? "nobody watching" : n == 1 ? "1 watching" : n + " watching";
+        if (Mic.isOn()) s += m == 0 ? ", nobody listening" : m == 1 ? ", 1 listening" : ", " + m + " listening";
+        return s;
+    }
+
     synchronized boolean boxLook() { return box; }
 
     /** The texts per place right now, e.g. {"bl": "21/12/2026 17:09:05"}; also used for the phone screen. */
@@ -61,18 +75,21 @@ final class Stamp {
         Map<String, String> m = new LinkedHashMap<String, String>();
         String t = fmt.format(new Date(now));
         String n = name.length() > 0 ? name : android.os.Build.MODEL;
-        boolean tOn = !"off".equals(tPos), nOn = !"off".equals(nPos);
-        if (tOn && nOn && tPos.equals(nPos)) m.put(tPos, n + "  " + t);
-        else {
-            if (nOn) m.put(nPos, n);
-            if (tOn) m.put(tPos, t);
-        }
+        add(m, nPos, n);                                   // same place = one line "name  time  viewers"
+        add(m, tPos, t);
+        if (!"off".equals(cPos)) add(m, cPos, viewers());
         return m;
+    }
+
+    private static void add(Map<String, String> m, String pos, String text) {
+        if (pos == null || "off".equals(pos)) return;
+        String old = m.get(pos);
+        m.put(pos, old == null ? text : old + "  " + text);
     }
 
     /** Draws the stamp into an NV21 picture of w x h (in place). */
     synchronized void apply(byte[] nv21, int w, int h) {
-        if (("off".equals(tPos) && "off".equals(nPos)) || nv21 == null || nv21.length < w * h * 3 / 2) return;
+        if (("off".equals(tPos) && "off".equals(nPos) && "off".equals(cPos)) || nv21 == null || nv21.length < w * h * 3 / 2) return;
         long now = System.currentTimeMillis();
         if (now / 1000 != shown || w != fw || h != fh) build(w, h, now);
         int uv0 = w * h;

@@ -51,6 +51,13 @@
         android:key="name_pos"
         android:dialogTitle="Where should the camera name go?"
         android:title="Camera name position" />
+    <ListPreference
+        android:defaultValue="off"
+        android:entries="@array/PosText"
+        android:entryValues="@array/Pos"
+        android:key="count_pos"
+        android:dialogTitle="Where should the number of viewers go?"
+        android:title="Viewers position" />
     <EditTextPreference
         android:defaultValue=""
         android:key="cam_name"

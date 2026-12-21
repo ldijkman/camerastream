@@ -709,6 +709,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         stamp.setDate(preferences.getString("date_fmt", "dmy"));
         stamp.set(preferences.getString("stamp_pos", "bl"), preferences.getString("name_pos", "off"),
                 preferences.getString("cam_name", ""), box);
+        stamp.setCount(preferences.getString("count_pos", "off"));   // 2.22: viewers in the picture
         for (TextView t : scr) {
             if (t == null) continue;
             if (box) { t.setBackgroundColor(0xa6000000); t.setShadowLayer(0, 0, 0, 0); }

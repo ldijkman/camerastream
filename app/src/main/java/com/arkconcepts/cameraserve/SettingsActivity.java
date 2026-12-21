@@ -285,6 +285,11 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         npPref.setSummary("off".equals(np) ? "Off: no camera name in the picture"
                 : np != null && np.equals(stPref.getValue()) ? npPref.getEntry() + ": together with the time, on one line"
                 : npPref.getEntry() + ": where the camera name shows in the picture");
+        ListPreference cpPref = (ListPreference) findPreference("count_pos");   // 2.22
+        String cp = cpPref.getValue();
+        cpPref.setSummary("off".equals(cp) ? "Off: not in the picture (the baby page shows it anyway)"
+                : cp != null && (cp.equals(stPref.getValue()) || cp.equals(np)) ? cpPref.getEntry() + ": on one line with the time or name"
+                : cpPref.getEntry() + ": how many are watching and listening");
         EditTextPreference nmPref = (EditTextPreference) findPreference("cam_name");
         String nm = nmPref.getText();
         nmPref.setSummary(nm == null || nm.trim().length() == 0 ? android.os.Build.MODEL + " (phone name, used when empty)" : nm);
