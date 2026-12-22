@@ -77,7 +77,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private ImageView qrSmall, qrAway, qrStream;
     private View qrHomeBox, qrAwayBox, qrStreamBox;
     private boolean wifiHidden;   // 2.25
-    private TextView tsBtn, mbSound, mbQr;   // 2.16: menu bar items
+    private TextView tsBtn, mbSound, mbQr, mbWifi;   // 2.26: mbWifi
+    private int wifiBars = -2;   // 2.26: which icon is drawn now   // 2.16: menu bar items
     private View menuBar;
     private boolean soundPref = false, micAsked = false;
     private boolean qrShow = true;   // 2.17: the QR button in the bar shows / hides the small QR codes
@@ -289,6 +290,23 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
                 Toast.makeText(MainActivity.this, want ? "Sound ON: listen at /audio.wav (or the page /)" : "Sound OFF: the microphone is closed", Toast.LENGTH_SHORT).show();
             }
         });
+        // 2.26: Wi-Fi in the menu bar: tap = Android's Wi-Fi switcher (pop-up on Android 10+, else Wi-Fi settings)
+        mbWifi = (TextView) findViewById(R.id.mbWifi);
+        mbWifi.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                try {
+                    if (Build.VERSION.SDK_INT >= 29) startActivity(new Intent(android.provider.Settings.Panel.ACTION_WIFI));
+                    else {
+                        toSettings = true;   // no come-back timer while choosing a network
+                        startActivity(new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS));
+                    }
+                } catch (Exception e) {
+                    try { toSettings = true; startActivity(new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)); } catch (Exception e2) { }
+                }
+            }
+        });
+        setWifiItem(Wifi.now());
         mbQr.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -521,6 +539,39 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         menuBar.setVisibility(vis);
     }
 
+    // 2.26: the Wi-Fi item: network name (or Wi-Fi / No Wi-Fi), and a drawn Wi-Fi icon with the signal in it
+    private void setWifiItem(Wifi w) {
+        if (mbWifi == null) return;
+        boolean on = w.signal.length() > 0;
+        mbWifi.setText(!on ? "No Wi-Fi" : w.name != null ? w.name : "Wi-Fi");
+        mbWifi.setTextColor(on ? 0xffffffff : 0xffff6b6b);
+        int bars = !on ? 0 : "good".equals(w.signal) ? 3 : "ok".equals(w.signal) ? 2 : 1;
+        if (bars == wifiBars) return;
+        wifiBars = bars;
+        barIcon(mbWifi, new BitmapDrawable(getResources(), wifiIcon(bars)));
+    }
+
+    // Three arcs and a dot; the arcs that the signal reaches are white, the rest grey (red dot = no Wi-Fi)
+    private Bitmap wifiIcon(int bars) {
+        int n = (int) (26 * getResources().getDisplayMetrics().density);
+        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(b);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(android.graphics.Paint.Style.STROKE);
+        p.setStrokeWidth(n * 0.11f);
+        p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+        float cx = n / 2f, cy = n * 0.84f;
+        for (int i = 1; i <= 3; i++) {
+            float r = n * (0.14f + 0.215f * i);
+            p.setColor(i <= bars ? 0xffffffff : 0x66ffffff);
+            c.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), 225, 90, false, p);
+        }
+        p.setStyle(android.graphics.Paint.Style.FILL);
+        p.setColor(bars == 0 ? 0xffff6b6b : 0xffffffff);
+        c.drawCircle(cx, cy, n * 0.085f, p);
+        return b;
+    }
+
     // 2.16: Android's own icon above the text, 26dp
     private void barIcon(TextView t, Drawable d) {
         int px = (int) (26 * getResources().getDisplayMetrics().density);
@@ -579,6 +630,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     };
 
     private void updateInfo() {
+        setWifiItem(Wifi.now());   // 2.26: also "No Wi-Fi" when there is no address
         String ip = getIp();
         int port = MjpegServer.getPort();
         String ts = Ts.ip();   // 2.14: the Tailscale address too, while Tailscale is on

@@ -245,7 +245,7 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- 2.16: menu bar at the bottom: Sound, Tailscale (only when the app is installed), QR, Flip, Settings.
+    <!-- 2.16: menu bar at the bottom (2.26: Wi-Fi first): Sound, Tailscale (only when the app is installed), QR, Flip, Settings.
          Icons are set in MainActivity (Android's own icons, so it stays tiny) -->
     <LinearLayout
         android:id="@+id/menuBar"
@@ -256,6 +256,23 @@
         android:orientation="horizontal"
         android:paddingLeft="48dp"
         android:paddingRight="48dp">
+        <TextView
+            android:id="@+id/mbWifi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:drawable/list_selector_background"
+            android:clickable="true"
+            android:contentDescription="Switch Wi-Fi"
+            android:drawablePadding="2dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:paddingBottom="4dp"
+            android:paddingTop="4dp"
+            android:singleLine="true"
+            android:text="Wi-Fi"
+            android:textColor="#ffffff"
+            android:textSize="12sp" />
         <TextView
             android:id="@+id/mbSound"
             android:layout_width="0dp"
