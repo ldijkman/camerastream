@@ -149,8 +149,9 @@ public class MjpegSocket implements Runnable {
 
     private void page(OutputStream out) throws Exception {
         String html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-                "<title>Camera Stream</title><style>body{margin:0;background:#0b1220;color:#ddd;font:15px sans-serif;text-align:center}" +
+                "<title>" + esc(camName()) + " \u00B7 Camera Stream</title><style>body{margin:0;background:#0b1220;color:#ddd;font:15px sans-serif;text-align:center}" +
                 "img{max-width:100%;max-height:85vh;display:block;margin:0 auto;background:#000}a{color:#f5a623}p{margin:10px}</style></head><body>" +
+                "<h1 style=\"margin:8px 10px 6px;font-size:19px;color:#3ddc84\">" + esc(camName()) + "</h1>" +
                 "<img src=\"/stream\" alt=\"Live camera\">" +
                 "<p id=\"wf\" style=\"margin:8px 10px 0;font-size:14px\">" + wifiHtml(Wifi.now()) + "</p>" +
                 "<p style=\"margin:2px 10px;font-size:14px;opacity:.8\">You: " + esc(you()) + " &middot; " + esc(Wifi.via(socket.getInetAddress())) + "</p>" +
@@ -189,6 +190,16 @@ public class MjpegSocket implements Runnable {
         return "<span style=\"color:" + c + "\">\uD83D\uDCF6 Camera Wi-Fi: " + esc(l) + "</span>";
     }
 
+    // 2.27: Settings › Camera name, empty = the phone model (same as the name in the picture)
+    static String camName() {
+        try {
+            android.content.Context c = AndroidApplication.getInstance().getApplicationContext();
+            String n = android.preference.PreferenceManager.getDefaultSharedPreferences(c).getString("cam_name", "");
+            if (n != null && n.trim().length() > 0) return n.trim();
+        } catch (Exception e) { }
+        return android.os.Build.MODEL;
+    }
+
     private String you() {
         return socket.getInetAddress() == null ? "?" : socket.getInetAddress().getHostAddress();
     }
@@ -200,7 +211,7 @@ public class MjpegSocket implements Runnable {
     private void status(OutputStream out) throws Exception {
         Wifi w = Wifi.now();   // 2.24
         String you = socket.getInetAddress() == null ? null : socket.getInetAddress().getHostAddress();
-        String json = "{\"name\":\"Camera Stream\",\"version\":\"" + BuildConfig.VERSION_NAME + "\"," +
+        String json = "{\"name\":\"Camera Stream\",\"camera\":" + Wifi.json(camName()) + ",\"version\":\"" + BuildConfig.VERSION_NAME + "\"," +
                 "\"stream\":\"/stream\",\"snapshot\":\"/snapshot.jpg\",\"clients\":" + MjpegServer.getClients() + "," +
                 "\"sound\":" + Mic.isOn() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"listeners\":" + Mic.getListeners() +
                 ",\"wifi\":{\"name\":" + Wifi.json(w.name) + ",\"ghz\":" + Wifi.json(w.ghz) + ",\"rssi\":" + w.rssi + ",\"signal\":" + Wifi.json(w.signal) + "}" +
