@@ -558,17 +558,17 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         android.graphics.Canvas c = new android.graphics.Canvas(b);
         android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         p.setStyle(android.graphics.Paint.Style.STROKE);
-        p.setStrokeWidth(n * 0.11f);
+        p.setStrokeWidth(n * 0.10f);
         p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-        float cx = n / 2f, cy = n * 0.84f;
+        float cx = n / 2f, cy = n * 0.80f;
         for (int i = 1; i <= 3; i++) {
-            float r = n * (0.14f + 0.215f * i);
+            float r = n * (0.08f + 0.18f * i);
             p.setColor(i <= bars ? 0xffffffff : 0x66ffffff);
             c.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), 225, 90, false, p);
         }
         p.setStyle(android.graphics.Paint.Style.FILL);
         p.setColor(bars == 0 ? 0xffff6b6b : 0xffffffff);
-        c.drawCircle(cx, cy, n * 0.085f, p);
+        c.drawCircle(cx, cy, n * 0.08f, p);
         return b;
     }
 
