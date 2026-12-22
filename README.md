@@ -4,7 +4,7 @@ Camera Stream
 **An old Android phone (Android 2.3 and newer, 2010 era) as a live camera on your own Wi-Fi. No cloud, no account, no ads.**
 
 📥 **[Download CameraStream.apk (85 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
-📱 **On the old phone, open the simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/)** (GitHub itself is hard to use on old phones).<br>
+📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
@@ -79,7 +79,7 @@ Download
 --------
 
 📥 **[Download CameraStream.apk (85 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
-📱 **On the old phone, open the simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/)** (GitHub itself is hard to use on old phones).<br>
+📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
@@ -140,7 +140,7 @@ For AI readers: [llms.txt](llms.txt).
 License: ISC (see LICENSE).
 
 📥 **[Download CameraStream.apk (85 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
-📱 **On the old phone, open the simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/)** (GitHub itself is hard to use on old phones).<br>
+📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
