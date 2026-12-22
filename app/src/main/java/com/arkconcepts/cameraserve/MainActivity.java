@@ -44,6 +44,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     private static final int REQ_CAMERA = 1;
     private static final int REQ_MIC = 2;
+    private static final int REQ_LOC = 3;   // 2.25: location, only so Android tells the Wi-Fi name
 
     private SurfaceHolder holder;
     private Camera camera;
@@ -75,6 +76,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     // 2.8: QR code of the stream address (small in the corner, tap = big)
     private ImageView qrSmall, qrAway, qrStream;
     private View qrHomeBox, qrAwayBox, qrStreamBox;
+    private boolean wifiHidden;   // 2.25
     private TextView tsBtn, mbSound, mbQr;   // 2.16: menu bar items
     private View menuBar;
     private boolean soundPref = false, micAsked = false;
@@ -165,6 +167,50 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         }
     }
 
+    // 2.25: Android 8.1+ only tells the Wi-Fi name to apps with location permission (and Location switched on)
+    static boolean needsLocForWifi() {
+        return Build.VERSION.SDK_INT >= 27;
+    }
+
+    private boolean hasLocation() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean locationOn() {
+        try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+                return lm == null || lm.isLocationEnabled();
+            }
+            return android.provider.Settings.Secure.getInt(getContentResolver(), android.provider.Settings.Secure.LOCATION_MODE) != 0;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /** Ask once at start; tap = ask again (or open the app's Android settings when Android won't ask any more). */
+    private void askLocation(boolean tap) {
+        if (!needsLocForWifi() || hasLocation()) {
+            if (tap && !locationOn()) {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)); } catch (Exception e) { }
+            }
+            return;
+        }
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        boolean asked = sp.getBoolean("loc_asked", false);
+        if (asked && !tap) return;
+        if (tap && asked && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName())));
+                Toast.makeText(this, "Permissions › Location › Allow, to show the Wi-Fi name", Toast.LENGTH_LONG).show();
+            } catch (Exception e) { }
+            return;
+        }
+        sp.edit().putBoolean("loc_asked", true).commit();
+        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+    }
+
     private boolean hasCameraPermission() {
         if (Build.VERSION.SDK_INT < 23) return true;   // older Android: granted at install
         return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
@@ -176,6 +222,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         setContentView(R.layout.activity_main);
 
         info = (TextView) findViewById(R.id.info);
+        info.setOnClickListener(new View.OnClickListener() {   // 2.25: tap the box = ask for the Wi-Fi name
+            @Override
+            public void onClick(View view) {
+                if (wifiHidden) askLocation(true);
+            }
+        });
         int[] ids = {R.id.scr_tl, R.id.scr_tc, R.id.scr_tr, R.id.scr_bl, R.id.scr_bc, R.id.scr_br};
         for (int i = 0; i < ids.length; i++) scr[i] = (TextView) findViewById(ids[i]);
         qrSmall = (ImageView) findViewById(R.id.qrSmall);
@@ -242,8 +294,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             public void onClick(View view) {
                 qrShow = !qrShow;
                 PreferenceManager.getDefaultSharedPreferences(MainActivity.this).edit().putBoolean("qr_show", qrShow).commit();
-                showQrRow();
-                Toast.makeText(MainActivity.this, qrShow ? "QR codes shown (tap one to make it big)" : "QR codes hidden", Toast.LENGTH_SHORT).show();
+                showQrRow();   // 2.25: no pop-up, the label already says QR / QR hidden
             }
         });
 
@@ -283,6 +334,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         if (hasCameraPermission()) {
             cacheResolutions();
             started = true;
+            askLocation(false);
         } else if (Build.VERSION.SDK_INT >= 23) {
             requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
         }
@@ -300,11 +352,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             applySound();
             return;
         }
+        if (requestCode == REQ_LOC) {
+            updateInfo();
+            return;
+        }
         if (requestCode != REQ_CAMERA) return;
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             cacheResolutions();
             started = true;
             openCamAndPreview();
+            askLocation(false);
         } else {
             Toast.makeText(this, "Camera Stream needs the camera to work.", Toast.LENGTH_LONG).show();
         }
@@ -546,7 +603,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             String wl = w.line();
             if (wl != null) {
                 int a = sb.length();
-                sb.append("Wi-Fi:    ").append(wl).append("\n");
+                sb.append("Wi-Fi:    ").append(wl);
+                wifiHidden = w.name == null && needsLocForWifi();
+                if (wifiHidden) sb.append(!hasLocation() ? "  (tap: show name)" : !locationOn() ? "  (tap: Location on for the name)" : "");
+                sb.append("\n");
                 if ("weak".equals(w.signal)) sb.setSpan(new ForegroundColorSpan(0xffff6b6b), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             int n = MjpegServer.getClients(), m = Mic.getListeners();
