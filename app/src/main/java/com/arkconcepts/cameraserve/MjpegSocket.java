@@ -152,6 +152,12 @@ public class MjpegSocket implements Runnable {
                 "<title>Camera Stream</title><style>body{margin:0;background:#0b1220;color:#ddd;font:15px sans-serif;text-align:center}" +
                 "img{max-width:100%;max-height:85vh;display:block;margin:0 auto;background:#000}a{color:#f5a623}p{margin:10px}</style></head><body>" +
                 "<img src=\"/stream\" alt=\"Live camera\">" +
+                "<p id=\"wf\" style=\"margin:8px 10px 0;font-size:14px\">" + wifiHtml(Wifi.now()) + "</p>" +
+                "<p style=\"margin:2px 10px;font-size:14px;opacity:.8\">You: " + esc(you()) + " &middot; " + esc(Wifi.via(socket.getInetAddress())) + "</p>" +
+                "<script>function wf(){if(!window.fetch)return;fetch('/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var w=j.wifi||{},e=document.getElementById('wf');" +
+                "if(!w.signal){e.textContent='\uD83D\uDCF6 Camera: not on Wi-Fi';e.style.color='#ff6b6b';return}" +
+                "e.textContent='\uD83D\uDCF6 Camera Wi-Fi: '+(w.name?w.name+' \u00B7 ':'')+(w.ghz?w.ghz+' GHz \u00B7 ':'')+'signal '+w.signal;" +
+                "e.style.color=w.signal=='weak'?'#ff6b6b':w.signal=='ok'?'#f5a623':'#3ddc84'}).catch(function(){})}setInterval(wf,5000)</script>" +
                 (Mic.isOn()
                         ? "<p><button id=\"lsn\" type=\"button\" style=\"font-size:20px;font-weight:bold;padding:12px 26px;border:0;border-radius:26px;background:#3ddc84;color:#062b14;cursor:pointer\">\uD83D\uDD0A Listen</button></p>" +
                           "<script>var on=false,ctx=null,rd=null,nt=0,b=document.getElementById('lsn');function show(){b.textContent=on?'\u23F9 Stop listening':'\uD83D\uDD0A Listen';b.style.background=on?'#ff6b6b':'#3ddc84'}function stop(){on=false;try{if(rd)rd.cancel()}catch(e){}rd=null;try{if(ctx)ctx.close()}catch(e){}ctx=null;show()}function retry(){if(!on)return;stop();start()}function start(){var AC=window.AudioContext||window.webkitAudioContext;if(!AC||!window.fetch||!window.ReadableStream){location.href='/audio.wav';return}on=true;show();ctx=new AC();if(ctx.resume)ctx.resume();nt=0;fetch('/audio.wav?'+Date.now(),{cache:'no-store'}).then(function(r){rd=r.body.getReader();var h=new Uint8Array(0),rate=16000,left=null,hd=true;function pump(){return rd.read().then(function(x){if(!on)return;if(x.done){setTimeout(retry,1500);return}var d=x.value;if(hd){var t=new Uint8Array(h.length+d.length);t.set(h);t.set(d,h.length);h=t;if(h.length<44)return pump();rate=h[24]|h[25]<<8|h[26]<<16|h[27]<<24;d=h.subarray(44);hd=false}if(left){var u=new Uint8Array(left.length+d.length);u.set(left);u.set(d,left.length);d=u;left=null}if(d.length&1){left=new Uint8Array(d.subarray(d.length-1));d=d.subarray(0,d.length-1)}var n=d.length>>1,now=ctx.currentTime;if(n&&nt<=now+1){var buf=ctx.createBuffer(1,n,rate),f=buf.getChannelData(0),v=new DataView(d.buffer,d.byteOffset,d.length);for(var i=0;i<n;i++)f[i]=v.getInt16(2*i,true)/32768;if(nt<now+0.05)nt=now+0.25;var sn=ctx.createBufferSource();sn.buffer=buf;sn.connect(ctx.destination);sn.start(nt);nt+=buf.duration;window.__played=(window.__played||0)+n}return pump()})}return pump()}).catch(function(){if(on)setTimeout(retry,1500)})}b.onclick=function(){if(on)stop();else start()};</script>" +
@@ -175,10 +181,30 @@ public class MjpegSocket implements Runnable {
         out.write(b);
     }
 
+    // 2.24: first draw of the camera's Wi-Fi line (the page refreshes it every 5 s from /status)
+    private static String wifiHtml(Wifi w) {
+        String l = w.line();
+        if (l == null) return "<span style=\"color:#ff6b6b\">\uD83D\uDCF6 Camera: not on Wi-Fi</span>";
+        String c = "weak".equals(w.signal) ? "#ff6b6b" : "ok".equals(w.signal) ? "#f5a623" : "#3ddc84";
+        return "<span style=\"color:" + c + "\">\uD83D\uDCF6 Camera Wi-Fi: " + esc(l) + "</span>";
+    }
+
+    private String you() {
+        return socket.getInetAddress() == null ? "?" : socket.getInetAddress().getHostAddress();
+    }
+
+    private static String esc(String s) {
+        return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
     private void status(OutputStream out) throws Exception {
+        Wifi w = Wifi.now();   // 2.24
+        String you = socket.getInetAddress() == null ? null : socket.getInetAddress().getHostAddress();
         String json = "{\"name\":\"Camera Stream\",\"version\":\"" + BuildConfig.VERSION_NAME + "\"," +
                 "\"stream\":\"/stream\",\"snapshot\":\"/snapshot.jpg\",\"clients\":" + MjpegServer.getClients() + "," +
-                "\"sound\":" + Mic.isOn() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"listeners\":" + Mic.getListeners() + "}";
+                "\"sound\":" + Mic.isOn() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"listeners\":" + Mic.getListeners() +
+                ",\"wifi\":{\"name\":" + Wifi.json(w.name) + ",\"ghz\":" + Wifi.json(w.ghz) + ",\"rssi\":" + w.rssi + ",\"signal\":" + Wifi.json(w.signal) + "}" +
+                ",\"you\":" + Wifi.json(you) + ",\"via\":" + Wifi.json(Wifi.via(socket.getInetAddress())) + "}";
         byte[] b = json.getBytes("UTF-8");
         out.write(("HTTP/1.0 200 OK\r\n" + server() + NO_CACHE +
                 "Content-Type: application/json\r\nContent-Length: " + b.length + "\r\n\r\n").getBytes());

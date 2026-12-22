@@ -542,6 +542,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             sb.append("Live:     ").append(base).append("/stream\n");
             sb.append("Picture:  ").append(base).append("/snapshot.jpg\n");
             if (ts != null) sb.append("Away:     http://").append(ts).append(":").append(String.valueOf(port)).append(baby ? "/\n" : "/stream\n");
+            Wifi w = Wifi.now();   // 2.24: which Wi-Fi + signal, so you can pick a good spot
+            String wl = w.line();
+            if (wl != null) {
+                int a = sb.length();
+                sb.append("Wi-Fi:    ").append(wl).append("\n");
+                if ("weak".equals(w.signal)) sb.setSpan(new ForegroundColorSpan(0xffff6b6b), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
             int n = MjpegServer.getClients(), m = Mic.getListeners();
             sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
             if (Mic.isOn()) sb.append(m == 0 ? ", nobody listening" : m == 1 ? ", 1 listening" : ", " + m + " listening");

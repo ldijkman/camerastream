@@ -61,6 +61,7 @@ Read this first in every new chat about this repo.
 - 2.21 (versionCode 23, 21 Dec 2026): the "Baby away" QR label is green (#3ddc84, like Away), not orange (Lubèrth).
 - 2.22 (versionCode 24, 22 Dec 2026): who is there. Settings › Viewers position (`count_pos`, off by default, 6 places like the time): "2 watching, 1 listening" burnt into the picture (`Stamp.viewers()`, third label; same place = one line with name/time; also on the phone screen labels). The page `/` shows a label over the picture top right ("👀 2 watching · 1 listening", from `/status` clients + listeners; sound off = watching only).
 - 2.23 (versionCode 25, 22 Dec 2026): the "👀 N watching" label over the picture on the page `/` is gone again (Lubèrth); the count only shows burnt into the picture (Settings › Viewers position).
+- 2.24 (versionCode 26, 22 Dec 2026): which Wi-Fi (`Wifi.java`). Camera screen line `Wi-Fi:    <name> · 5 GHz · signal good|ok|weak` (red when weak; name left out on Android 8.1+ without location permission, no permission asked). `/status` adds `wifi` {name, ghz, rssi, signal}, `you` (viewer address) and `via` (home Wi-Fi / away (Tailscale) / this phone / internet). Page `/`: "📶 Camera Wi-Fi: …" under the picture (green/orange/red, refreshed every 5 s) + "You: 10.10.100.23 · home Wi-Fi" (a browser can't tell the viewer's Wi-Fi name).
 - Video (3:46): https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-camera-stream (made in the main repo: `tools/video/*camerastream*`).
 
 ## Ideas not done
