@@ -3,8 +3,10 @@ Camera Stream
 
 **An old Android phone (Android 2.3 and newer, 2010 era) as a live camera on your own Wi-Fi. No cloud, no account, no ads.**
 
-📥 **[Download CameraStream.apk (81 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (85 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open the simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/)** (GitHub itself is hard to use on old phones).<br>
+<img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
+📷 Scan with the old phone to download the newest CameraStream.apk.<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
@@ -48,7 +50,9 @@ The old phone's camera shows up next to the switches: as a card with a fresh pic
 <p><img src="docs/img/app-cards.jpg" alt="Camera cards in a group in the app" width="260"></p>
 
 * 🌐 Website: <https://ldijkman.github.io/Tasmota-android-test/>
-* 📲 Download the app (APK): <https://github.com/ldijkman/Tasmota-android-test/releases/latest>
+* 📲 Download the app (APK): <https://github.com/ldijkman/Tasmota-android-test/releases/latest><br>
+  <img src="docs/img/qr-scancontrol-apk.png" alt="QR code: download the Scan &amp; Control APK" width="140"><br>
+  📷 Scan with the phone you watch on to download it.
 * ▶️ Try it in your browser, live demo: <https://ldijkman.github.io/Tasmota-android-test/demo/>
 * 🦴 Old phone as camera, how to: <https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam>
 * 📷 ESP32-S3 camera for about €10, no cloud: <https://ldijkman.github.io/Tasmota-android-test/nerd.html#esp32-cam>
@@ -74,8 +78,10 @@ Got it running on another phone? Tell us which one (and its Android version) in 
 Download
 --------
 
-📥 **[Download CameraStream.apk (81 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (85 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open the simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/)** (GitHub itself is hard to use on old phones).<br>
+<img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
+📷 Scan with the old phone to download the newest CameraStream.apk.<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
@@ -133,8 +139,10 @@ For AI readers: [llms.txt](llms.txt).
 
 License: ISC (see LICENSE).
 
-📥 **[Download CameraStream.apk (81 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (85 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open the simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/)** (GitHub itself is hard to use on old phones).<br>
+<img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
+📷 Scan with the old phone to download the newest CameraStream.apk.<br>
 all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
