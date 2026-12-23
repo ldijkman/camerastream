@@ -336,6 +336,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             }
         });
 
+        // 2.29: Watch in the menu bar = Camera Watch (the parent's phone), one tap
+        barIcon((TextView) findViewById(R.id.mbWatch), getResources().getDrawable(android.R.drawable.ic_menu_camera));
+        findViewById(R.id.mbWatch).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                toSettings = true;   // not "left the app": no come-back timer
+                startActivity(new Intent(MainActivity.this, WatchActivity.class));
+            }
+        });
+
         findViewById(R.id.settingsButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

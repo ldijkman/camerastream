@@ -52,7 +52,9 @@ import java.util.regex.Pattern;
 
 /**
  * 2.28: Watch mode = the parent's phone. Shows another Camera Stream phone (live picture),
- * plays its sound (Listen) and sends this phone's microphone to it while you hold Talk (POST /talk).
+ * plays its sound (Listen) and sends this phone's microphone to it while you talk (POST /talk).
+ * 2.29: a menu bar like the camera screen (Listen with a sound meter, Talk = tap to start / tap to stop or hold,
+ * Cameras, Close); opens the last camera straight away and remembers Listen.
  * A real app may use the microphone without https; a web page on http:// may not.
  * No libraries: works on Android 2.3 too.
  */
@@ -66,10 +68,12 @@ public class WatchActivity extends Activity {
     private TextView state, title;
     private EditText addr;
     private LinearLayout pick, found, bar;
-    private Button listenBtn, talkBtn;
+    private TextView listenBtn, talkBtn;
 
     private volatile String base = null;   // http://host:port
-    private volatile int videoGen = 0, listenGen = 0;
+    private volatile int videoGen = 0, listenGen = 0, statGen = 0, talkGen = 0;
+    private volatile boolean camSound = true, camTalk = true, camOld = false, camBusy = false;
+    private volatile int camLevel = 0;
     private volatile boolean listening = false, talking = false;
     private volatile AudioTrack listenTrack = null;
     private Thread talkThread = null;
@@ -83,8 +87,8 @@ public class WatchActivity extends Activity {
         build();
         String last = prefs.getString("watch_url", "");
         addr.setText(last.length() > 0 ? last : "http://");
-        showPick();
-        find();
+        if (last.length() > 0) go(last);   // 2.29: the last camera straight away (Cameras in the bar = pick another)
+        else { showPick(); find(); }
     }
 
     // ---------- screen (built in code: one small file, no layouts) ----------
@@ -102,6 +106,31 @@ public class WatchActivity extends Activity {
         x.setBackgroundDrawable(d);
         x.setPadding(dp(18), dp(10), dp(18), dp(10));
         return x;
+    }
+
+    /** 2.29: a menu bar item like the camera screen's: icon above a short label */
+    private TextView item(String label, int icon) {
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(12);
+        t.setGravity(Gravity.CENTER);
+        t.setMinLines(2);
+        t.setPadding(0, dp(6), 0, dp(6));
+        t.setBackgroundResource(android.R.drawable.list_selector_background);
+        t.setClickable(true);
+        android.graphics.drawable.Drawable d = getResources().getDrawable(icon);
+        d.setBounds(0, 0, dp(28), dp(28));
+        t.setCompoundDrawables(null, d, null, null);
+        t.setCompoundDrawablePadding(dp(2));
+        return t;
+    }
+
+    private static String meter(int level) {   // same 5 blocks as the camera screen
+        int n = Math.round(Math.max(0, level) / 20f);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 5; i++) b.append(i < n ? '\u25A0' : '\u25A1');
+        return b.toString();
     }
 
     private void build() {
@@ -135,7 +164,7 @@ public class WatchActivity extends Activity {
         h.setTextSize(24);
         pick.addView(h);
         TextView sub = new TextView(this);
-        sub.setText("Another phone with Camera Stream, on the same Wi-Fi (or via Tailscale). You can watch, listen and talk.");
+        sub.setText("Another phone with Camera Stream, on the same Wi-Fi (or via Tailscale). You can watch, listen and talk. Next time this camera opens straight away.");
         sub.setTextColor(0xffcccccc);
         sub.setTextSize(15);
         sub.setPadding(0, dp(6), 0, dp(14));
@@ -176,29 +205,39 @@ public class WatchActivity extends Activity {
         pick.addView(cam, lp);
         root.addView(sv, new FrameLayout.LayoutParams(-1, -1));
 
-        // while watching: Listen, Talk (hold), Back
+        // 2.29: while watching, a menu bar like the camera screen: Listen (+ sound meter), Talk, Cameras, Close
         bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER);
-        bar.setPadding(dp(8), dp(8), dp(8), dp(14));
-        listenBtn = btn("\uD83D\uDD0A Listen", 0xff3ddc84, 0xff062b14);
-        listenBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { setListen(!listening); } });
-        talkBtn = btn("\uD83C\uDFA4 Hold to talk", 0xfff5a623, 0xff2b1a00);
-        talkBtn.setOnTouchListener(new View.OnTouchListener() {
+        bar.setBackgroundColor(0xb3000000);
+        bar.setPadding(dp(16), 0, dp(16), dp(4));
+        listenBtn = item("Listen\n" + meter(0), android.R.drawable.ic_lock_silent_mode_off);
+        listenBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            if (!camSound && !listening) { Toast.makeText(WatchActivity.this, "Sound is off on the camera phone: tap Sound in its bar at the bottom", Toast.LENGTH_LONG).show(); return; }
+            setListen(!listening, true); } });
+        talkBtn = item("Talk\ntap or hold", android.R.drawable.ic_btn_speak_now);
+        talkBtn.setOnTouchListener(new View.OnTouchListener() {   // tap = start, tap again = stop; or hold while you talk (walkie-talkie)
+            long down = 0;
+            boolean mine = false;
             @Override public boolean onTouch(View v, MotionEvent e) {
                 int a = e.getAction();
-                if (a == MotionEvent.ACTION_DOWN) startTalk();
-                else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) stopTalk();
+                if (a == MotionEvent.ACTION_DOWN) {
+                    v.setPressed(true);
+                    if (talking) { stopTalk(); mine = false; }
+                    else { down = System.currentTimeMillis(); mine = startTalk(); }
+                } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    v.setPressed(false);
+                    if (mine && talking && System.currentTimeMillis() - down > 700) stopTalk();   // was held: let go = stop
+                    mine = false;
+                }
                 return true;
             }
         });
-        Button back = btn("\u2715", 0xcc2a3448, Color.WHITE);
-        back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showPick(); } });
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
-        bp.leftMargin = bp.rightMargin = dp(6);
-        bar.addView(listenBtn, bp);
-        bar.addView(talkBtn, new LinearLayout.LayoutParams(bp));
-        bar.addView(back, new LinearLayout.LayoutParams(bp));
+        TextView cams = item("Cameras\n", android.R.drawable.ic_menu_camera);
+        cams.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showPick(); find(); } });
+        TextView close = item("Close\n", android.R.drawable.ic_menu_close_clear_cancel);
+        close.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
+        for (TextView t : new TextView[]{listenBtn, talkBtn, cams, close})
+            bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
 
         state = new TextView(this);
@@ -207,7 +246,7 @@ public class WatchActivity extends Activity {
         state.setShadowLayer(4, 0, 0, Color.BLACK);
         state.setPadding(dp(12), dp(4), dp(12), dp(4));
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        sp.bottomMargin = dp(76);
+        sp.bottomMargin = dp(84);
         root.addView(state, sp);
 
         setContentView(root);
@@ -316,22 +355,53 @@ public class WatchActivity extends Activity {
         title.setText(a);
         state.setText("Connecting\u2026");
         startVideo();
-        new Thread(new Runnable() {   // the camera's name + whether it has sound / talk back
+        startStatus();
+        if (prefs.getBoolean("watch_listen", false)) setListen(true, false);   // 2.29: Listen stays on for next time
+    }
+
+    /** 2.29: every second the camera's /status: name, sound meter, sound / talk back on, someone else talking */
+    private void startStatus() {
+        final int g = ++statGen;
+        final String b = base;
+        if (b == null) return;
+        new Thread(new Runnable() {
             @Override public void run() {
-                try {
-                    final JSONObject j = new JSONObject(get(base + "/status", 4000));
-                    ui.post(new Runnable() {
-                        @Override public void run() {
-                            String n = j.optString("camera", "");
-                            if (n.length() > 0 && base != null) title.setText(n + " \u00B7 " + base.substring(7));
-                            if (!j.optBoolean("sound", false)) listenBtn.setText("\uD83D\uDD07 Sound off");
-                            if (j.has("talk") && !j.optBoolean("talk", true)) talkBtn.setText("\uD83C\uDFA4 Talk off");
-                            else if (!j.has("talk")) talkBtn.setText("\uD83C\uDFA4 Update camera");
-                        }
-                    });
-                } catch (Exception e) { }
+                boolean named = false;
+                while (g == statGen && b.equals(base)) {
+                    try {
+                        final JSONObject j = new JSONObject(get(b + "/status", 3000));
+                        camSound = j.optBoolean("sound", false);
+                        camLevel = j.optInt("level", 0);
+                        camOld = !j.has("talk");
+                        camTalk = j.optBoolean("talk", true);
+                        camBusy = j.optBoolean("talking", false);
+                        final String n = named ? null : j.optString("camera", "");
+                        named = true;
+                        ui.post(new Runnable() { @Override public void run() {
+                            if (g != statGen) return;
+                            if (n != null && n.length() > 0 && base != null) title.setText(n + " \u00B7 " + base.substring(7));
+                            showItems();
+                        } });
+                    } catch (Exception e) { }
+                    try { Thread.sleep(1000); } catch (InterruptedException ie) { return; }
+                }
             }
         }).start();
+    }
+
+    /** Listen and Talk labels from the camera's state */
+    private void showItems() {
+        if (!camSound && !listening) { listenBtn.setText("Sound off\non camera"); listenBtn.setTextColor(0xffaaaaaa); }
+        else {
+            listenBtn.setText((listening ? "Listening" : "Listen") + "\n" + meter(camLevel));
+            listenBtn.setTextColor(camLevel >= 70 ? 0xffff6b6b : camLevel >= 40 ? 0xfff5a623 : listening ? 0xff3ddc84 : Color.WHITE);
+        }
+        if (talking) return;
+        talkBtn.setBackgroundResource(android.R.drawable.list_selector_background);
+        if (camOld) { talkBtn.setText("Talk\nupdate camera"); talkBtn.setTextColor(0xffaaaaaa); }
+        else if (!camTalk) { talkBtn.setText("Talk\noff on camera"); talkBtn.setTextColor(0xffaaaaaa); }
+        else if (camBusy) { talkBtn.setText("Talk\nsomeone talks"); talkBtn.setTextColor(0xffaaaaaa); }
+        else { talkBtn.setText("Talk\ntap or hold"); talkBtn.setTextColor(Color.WHITE); }
     }
 
     private void startVideo() {
@@ -373,7 +443,7 @@ public class WatchActivity extends Activity {
                             });
                         }
                     } catch (Exception e) {
-                        say(g, "No picture: " + (e.getMessage() == null ? e.toString() : e.getMessage()) + ". Trying again\u2026");
+                        say(g, "No picture: " + (e.getMessage() == null ? e.toString() : e.getMessage()) + ". Trying again\u2026 (Cameras: pick another)");
                         try { Thread.sleep(2000); } catch (InterruptedException ie) { return; }
                     } finally {
                         if (s != null) try { s.close(); } catch (Exception e) { }
@@ -399,9 +469,10 @@ public class WatchActivity extends Activity {
     }
 
     // ---------- listen (the camera's /audio.wav) ----------
-    private void setListen(boolean on) {
+    private void setListen(boolean on, boolean save) {
         listening = on;
-        listenBtn.setText(on ? "\u23F9 Stop" : "\uD83D\uDD0A Listen");
+        if (save) prefs.edit().putBoolean("watch_listen", on).commit();
+        showItems();
         final int g = ++listenGen;
         if (!on) { AudioTrack t = listenTrack; if (t != null) try { t.pause(); t.flush(); } catch (Exception e) { } return; }
         final String b = base;
@@ -424,7 +495,7 @@ public class WatchActivity extends Activity {
                         if (first == null || !first.contains(" 200")) {
                             ui.post(new Runnable() { @Override public void run() {
                                 Toast.makeText(WatchActivity.this, "Sound is off on the camera phone (Sound in its bar at the bottom)", Toast.LENGTH_LONG).show();
-                                if (g == listenGen) setListen(false); } });
+                                if (g == listenGen) setListen(false, false); } });
                             return;
                         }
                         while (line(in).length() > 0) { }
@@ -475,13 +546,20 @@ public class WatchActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         if (code == REQ_MIC && (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED))
             Toast.makeText(this, "Talking needs the microphone", Toast.LENGTH_LONG).show();
-        else if (code == REQ_MIC) Toast.makeText(this, "OK: now hold the button while you talk", Toast.LENGTH_LONG).show();
+        else if (code == REQ_MIC) Toast.makeText(this, "OK: now tap Talk (or hold it) to talk", Toast.LENGTH_LONG).show();
     }
 
-    private void startTalk() {
-        if (base == null || talking || !micOk()) return;
+    private boolean startTalk() {
+        if (base == null || talking) return false;
+        if (camOld || !camTalk) { Toast.makeText(this, camOld ? "Update Camera Stream on the camera phone to talk" : "Talk back is off on the camera phone (its Settings)", Toast.LENGTH_LONG).show(); return false; }   // someone else talking: the camera answers that itself
+        if (!micOk()) return false;
         talking = true;
-        talkBtn.setText("\uD83C\uDFA4 Talking\u2026 let go to stop");
+        talkBtn.setText("Talking\u2026\ntap to stop");
+        talkBtn.setTextColor(Color.WHITE);
+        talkBtn.setBackgroundColor(0xffd32f2f);
+        final int tg = ++talkGen;
+        ui.postDelayed(new Runnable() { @Override public void run() {   // never leave the microphone open by accident
+            if (talking && tg == talkGen) { stopTalk(); Toast.makeText(WatchActivity.this, "Talk stopped after 1 minute", Toast.LENGTH_SHORT).show(); } } }, 60000);
         AudioTrack lt = listenTrack;
         if (lt != null) try { lt.pause(); lt.flush(); } catch (Exception e) { }
         final String b = base;
@@ -542,12 +620,14 @@ public class WatchActivity extends Activity {
             }
         });
         talkThread.start();
+        return true;
     }
 
     private void stopTalk() {
         if (!talking) return;
         talking = false;
-        talkBtn.setText("\uD83C\uDFA4 Hold to talk");
+        talkGen++;
+        showItems();
         ui.postDelayed(new Runnable() {   // the camera's microphone was silent while you talked: listen again
             @Override public void run() { AudioTrack t = listenTrack; if (listening && !talking && t != null) try { t.play(); } catch (Exception e) { } }
         }, 500);
@@ -555,24 +635,26 @@ public class WatchActivity extends Activity {
 
     private void stopAll() {
         videoGen++;
-        talking = false;
-        if (listening) setListen(false);
+        statGen++;
+        stopTalk();
+        if (listening) setListen(false, false);
         listenGen++;
-        if (talkBtn != null) talkBtn.setText("\uD83C\uDFA4 Hold to talk");
-        if (listenBtn != null) listenBtn.setText("\uD83D\uDD0A Listen");
+        camSound = true; camTalk = true; camOld = false; camBusy = false; camLevel = 0;
+        showItems();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (base != null) startVideo();
+        if (base != null) { startVideo(); startStatus(); }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         videoGen++;          // no picture in the background (battery); sound keeps playing if Listen is on
-        talking = false;
+        statGen++;
+        stopTalk();
     }
 
     @Override
@@ -583,7 +665,7 @@ public class WatchActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (base != null) showPick();
+        if (base != null) { showPick(); find(); }
         else super.onBackPressed();
     }
 }
