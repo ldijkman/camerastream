@@ -124,13 +124,23 @@
         android:enabled="false"
         android:selectable="false"
         android:shouldDisableView="false" />
-    <PreferenceCategory android:title="Sound (baby camera)">
+    <PreferenceCategory android:title="Sound and talk (baby camera)">
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="sound"
             android:title="Sound"
             android:summaryOn="ON: the microphone listens while the camera screen is open. Listen at /audio.wav or on the page /. Also the Sound button in the bar."
             android:summaryOff="OFF: the microphone is closed. Switch it on here or with Sound in the bar at the bottom." />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="talk_ok"
+            android:title="Talk back"
+            android:summaryOn="ON: a parent with Camera Watch (on another phone) can talk through this phone's speaker. Turn the media volume up."
+            android:summaryOff="OFF: nobody can talk through this phone's speaker." />
+        <Preference
+            android:key="watch"
+            android:title="👀 Watch another camera"
+            android:summary="Use this phone as the parent's phone: watch, listen and talk to a camera phone. Also the Camera Watch icon." />
     </PreferenceCategory>
     <PreferenceCategory android:title="Away from home (Tailscale)">
         <Preference

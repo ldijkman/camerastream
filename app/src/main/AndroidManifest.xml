@@ -43,6 +43,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 2.28: Watch mode (the parent's phone): its own icon "Camera Watch" -->
+        <activity
+            android:name="com.arkconcepts.cameraserve.WatchActivity"
+            android:exported="true"
+            android:label="Camera Watch"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:theme="@style/AppTheme.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <provider
             android:name="com.arkconcepts.cameraserve.ApkProvider"
             android:authorities="${applicationId}.apk"

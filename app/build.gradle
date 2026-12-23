@@ -12,8 +12,8 @@ android {
         // 2010-era phones: Android 2.3 (Gingerbread) and newer
         minSdk 9
         targetSdk 34
-        versionCode 29
-        versionName '2.27'
+        versionCode 30
+        versionName '2.28'
     }
 
     buildTypes {

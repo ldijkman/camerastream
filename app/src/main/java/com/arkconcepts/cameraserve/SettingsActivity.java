@@ -55,6 +55,16 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
             if (c != null) c.setOnPreferenceClickListener(close);
         }
 
+        // 2.28: Watch mode (the parent's phone)
+        Preference w = findPreference("watch");
+        if (w != null) w.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) {
+                startActivity(new android.content.Intent(SettingsActivity.this, WatchActivity.class));
+                return true;
+            }
+        });
+
         // 2.12: the coffee item in coffee-with-milk colour
         Preference cof = findPreference("coffee");
         if (cof != null) {

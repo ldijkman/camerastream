@@ -1,7 +1,7 @@
 package com.arkconcepts.cameraserve;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
+import java.io.BufferedInputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 
@@ -12,6 +12,7 @@ import java.net.Socket;
  *   /                                               a small page with the live picture
  *   /status                                         JSON for apps
  *   /audio.wav (also /audio, /sound.wav)            2.16: live sound, when Sound is ON on the phone
+ *   POST /talk                                      2.28: talk back from the Watch screen (plays on this phone's speaker)
  */
 public class MjpegSocket implements Runnable {
     private final Socket socket;
@@ -30,18 +31,23 @@ public class MjpegSocket implements Runnable {
     @Override
     public void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-        String path = "/stream";
+        String path = "/stream", method = "GET";
+        int rate = 16000;
+        InputStream in = null;
         try {
             socket.setSoTimeout(5000);
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()), 2048);
-            String line = in.readLine();
+            in = new BufferedInputStream(socket.getInputStream(), 2048);
+            String line = line(in);
             if (line != null) {
                 String[] parts = line.split(" ");
+                method = parts[0];
                 if (parts.length > 1) path = parts[1];
-                // read (and ignore) the headers
+                // the headers: only X-Rate is used (2.28 talk back); the body (sound) stays in 'in'
                 String h;
                 int n = 0;
-                while ((h = in.readLine()) != null && h.length() > 0 && n++ < 100) { }
+                while ((h = line(in)) != null && h.length() > 0 && n++ < 100) {
+                    if (h.toLowerCase().startsWith("x-rate:")) try { rate = Integer.parseInt(h.substring(7).trim()); } catch (Exception e) { }
+                }
             }
             socket.setSoTimeout(0);
         } catch (Exception e) {
@@ -53,7 +59,9 @@ public class MjpegSocket implements Runnable {
 
         try {
             OutputStream out = socket.getOutputStream();
-            if (path.equals("/snapshot.jpg") || path.equals("/snapshot") || path.equals("/shot.jpg") || path.equals("/jpg") || path.equals("/photo.jpg")) {
+            if (path.equals("/talk")) {
+                talk(out, in, method, rate);
+            } else if (path.equals("/snapshot.jpg") || path.equals("/snapshot") || path.equals("/shot.jpg") || path.equals("/jpg") || path.equals("/photo.jpg")) {
                 snapshot(out);
             } else if (path.equals("/") || path.equals("/index.html")) {
                 page(out);
@@ -72,6 +80,45 @@ public class MjpegSocket implements Runnable {
         } finally {
             try { socket.close(); } catch (Exception e) { }
         }
+    }
+
+    /** One header line (bytes up to \n), without the \r\n. Read byte by byte so the body stays in the stream. */
+    private static String line(InputStream in) throws Exception {
+        StringBuilder b = new StringBuilder();
+        int c;
+        while ((c = in.read()) >= 0) {
+            if (c == '\n') break;
+            if (c != '\r') b.append((char) c);
+            if (b.length() > 4000) break;
+        }
+        return c < 0 && b.length() == 0 ? null : b.toString();
+    }
+
+    // 2.28: talk back. Body = plain 16-bit mono sound until the talker lets go. Settings › Talk back can switch it off.
+    private void talk(OutputStream out, InputStream in, String method, int rate) throws Exception {
+        String why = null;
+        if (!"POST".equals(method)) why = "Use POST";
+        else if (in == null) why = "No sound";
+        else if (!talkAllowed()) why = "Talk back is off on the camera phone (Settings \u203A Talk back)";
+        if (why == null) {
+            socket.setSoTimeout(10000);   // a talker that goes quiet for 10 s is gone
+            if (Speaker.play(in, rate, you())) {
+                out.write(("HTTP/1.0 200 OK\r\n" + server() + NO_CACHE + "Content-Length: 0\r\n\r\n").getBytes());
+                return;
+            }
+            why = "Someone else is talking";
+        }
+        byte[] msg = why.getBytes("UTF-8");
+        out.write(("HTTP/1.0 409 Conflict\r\n" + server() + NO_CACHE +
+                "Content-Type: text/plain; charset=utf-8\r\nContent-Length: " + msg.length + "\r\n\r\n").getBytes());
+        out.write(msg);
+    }
+
+    static boolean talkAllowed() {
+        try {
+            android.content.Context c = AndroidApplication.getInstance().getApplicationContext();
+            return android.preference.PreferenceManager.getDefaultSharedPreferences(c).getBoolean("talk_ok", true);
+        } catch (Exception e) { return true; }
     }
 
     private void snapshot(OutputStream out) throws Exception {
@@ -214,6 +261,7 @@ public class MjpegSocket implements Runnable {
         String json = "{\"name\":\"Camera Stream\",\"camera\":" + Wifi.json(camName()) + ",\"version\":\"" + BuildConfig.VERSION_NAME + "\"," +
                 "\"stream\":\"/stream\",\"snapshot\":\"/snapshot.jpg\",\"clients\":" + MjpegServer.getClients() + "," +
                 "\"sound\":" + Mic.isOn() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"listeners\":" + Mic.getListeners() +
+                ",\"talk\":" + talkAllowed() + ",\"talking\":" + (Speaker.talker() != null) +
                 ",\"wifi\":{\"name\":" + Wifi.json(w.name) + ",\"ghz\":" + Wifi.json(w.ghz) + ",\"rssi\":" + w.rssi + ",\"signal\":" + Wifi.json(w.signal) + "}" +
                 ",\"you\":" + Wifi.json(you) + ",\"via\":" + Wifi.json(Wifi.via(socket.getInetAddress())) + "}";
         byte[] b = json.getBytes("UTF-8");

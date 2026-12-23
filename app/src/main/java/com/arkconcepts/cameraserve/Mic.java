@@ -20,6 +20,8 @@ public class Mic implements Runnable {
     private static volatile int listeners = 0;
     private static volatile String error = null;
     private static volatile int gen = 0;   // a newer ON stops an older microphone thread
+    /** 2.28: someone talks through the speaker (Speaker): send silence, so the talker does not hear himself back */
+    static volatile boolean talking = false;
     private final int my;
 
     private Mic(int g) { my = g; }
@@ -91,6 +93,10 @@ public class Mic implements Runnable {
                 int got = rec.read(s, 0, n);
                 if (got <= 0) { Thread.sleep(20); continue; }
                 byte[] b = new byte[got * 2];
+                if (talking) {   // 2.28: silence while the speaker plays a talker (loudness stays as it was)
+                    synchronized (lock) { seq++; ring[(int) (seq % RING)] = b; lock.notifyAll(); }
+                    continue;
+                }
                 long sum = 0;
                 for (int i = 0; i < got; i++) {
                     short v = s[i];

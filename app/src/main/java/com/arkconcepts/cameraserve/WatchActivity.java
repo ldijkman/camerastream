@@ -1,0 +1,589 @@
+package com.arkconcepts.cameraserve;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioRecord;
+import android.media.AudioTrack;
+import android.media.MediaRecorder;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.preference.PreferenceManager;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.DatagramPacket;
+import java.net.InetSocketAddress;
+import java.net.MulticastSocket;
+import java.net.Socket;
+import java.net.URL;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 2.28: Watch mode = the parent's phone. Shows another Camera Stream phone (live picture),
+ * plays its sound (Listen) and sends this phone's microphone to it while you hold Talk (POST /talk).
+ * A real app may use the microphone without https; a web page on http:// may not.
+ * No libraries: works on Android 2.3 too.
+ */
+public class WatchActivity extends Activity {
+    private static final int REQ_MIC = 7;
+    private static final String ST = "urn:arkconcepts-com:service:camera-mjpeg:1";
+
+    private final Handler ui = new Handler();
+    private SharedPreferences prefs;
+    private ImageView pic;
+    private TextView state, title;
+    private EditText addr;
+    private LinearLayout pick, found, bar;
+    private Button listenBtn, talkBtn;
+
+    private volatile String base = null;   // http://host:port
+    private volatile int videoGen = 0, listenGen = 0;
+    private volatile boolean listening = false, talking = false;
+    private volatile AudioTrack listenTrack = null;
+    private Thread talkThread = null;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        build();
+        String last = prefs.getString("watch_url", "");
+        addr.setText(last.length() > 0 ? last : "http://");
+        showPick();
+        find();
+    }
+
+    // ---------- screen (built in code: one small file, no layouts) ----------
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+    private Button btn(String text, int bg, int fg) {
+        Button x = new Button(this);
+        x.setText(text);
+        x.setTextColor(fg);
+        x.setTextSize(17);
+        if (Build.VERSION.SDK_INT >= 14) x.setAllCaps(false);
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(bg);
+        d.setCornerRadius(dp(24));
+        x.setBackgroundDrawable(d);
+        x.setPadding(dp(18), dp(10), dp(18), dp(10));
+        return x;
+    }
+
+    private void build() {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xff0b1220);
+
+        pic = new ImageView(this);
+        pic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        pic.setBackgroundColor(Color.BLACK);
+        pic.setOnClickListener(new View.OnClickListener() {   // tap the picture: hide / show the buttons
+            @Override public void onClick(View v) { if (base != null) bar.setVisibility(bar.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); }
+        });
+        root.addView(pic, new FrameLayout.LayoutParams(-1, -1));
+
+        title = new TextView(this);
+        title.setTextColor(0xff3ddc84);
+        title.setTextSize(16);
+        title.setShadowLayer(4, 0, 0, Color.BLACK);
+        title.setPadding(dp(12), dp(8), dp(12), dp(8));
+        root.addView(title, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
+
+        // choose a camera
+        ScrollView sv = new ScrollView(this);
+        pick = new LinearLayout(this);
+        pick.setOrientation(LinearLayout.VERTICAL);
+        pick.setPadding(dp(18), dp(18), dp(18), dp(18));
+        sv.addView(pick);
+        TextView h = new TextView(this);
+        h.setText("\uD83D\uDC40 Watch a camera");
+        h.setTextColor(0xff3ddc84);
+        h.setTextSize(24);
+        pick.addView(h);
+        TextView sub = new TextView(this);
+        sub.setText("Another phone with Camera Stream, on the same Wi-Fi (or via Tailscale). You can watch, listen and talk.");
+        sub.setTextColor(0xffcccccc);
+        sub.setTextSize(15);
+        sub.setPadding(0, dp(6), 0, dp(14));
+        pick.addView(sub);
+        found = new LinearLayout(this);
+        found.setOrientation(LinearLayout.VERTICAL);
+        pick.addView(found);
+        Button again = btn("\uD83D\uDD0E Search again", 0xff2a3448, Color.WHITE);
+        again.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { find(); } });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = dp(8);
+        pick.addView(again, lp);
+        TextView or = new TextView(this);
+        or.setText("Or type the address the camera phone shows (Home or Away):");
+        or.setTextColor(0xffcccccc);
+        or.setTextSize(15);
+        or.setPadding(0, dp(18), 0, dp(6));
+        pick.addView(or);
+        addr = new EditText(this);
+        addr.setSingleLine(true);
+        addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        addr.setImeOptions(EditorInfo.IME_ACTION_GO);
+        addr.setTextColor(Color.WHITE);
+        addr.setHint("http://10.10.100.118:8080");
+        addr.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            @Override public boolean onEditorAction(TextView v, int a, android.view.KeyEvent e) { go(addr.getText().toString()); return true; }
+        });
+        pick.addView(addr, new LinearLayout.LayoutParams(-1, -2));
+        Button gob = btn("Watch", 0xff3ddc84, 0xff062b14);
+        gob.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { go(addr.getText().toString()); } });
+        lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = dp(8);
+        pick.addView(gob, lp);
+        Button cam = btn("\uD83D\uDCF7 Use this phone as the camera", 0xff2a3448, Color.WHITE);
+        cam.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
+        lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = dp(26);
+        pick.addView(cam, lp);
+        root.addView(sv, new FrameLayout.LayoutParams(-1, -1));
+
+        // while watching: Listen, Talk (hold), Back
+        bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER);
+        bar.setPadding(dp(8), dp(8), dp(8), dp(14));
+        listenBtn = btn("\uD83D\uDD0A Listen", 0xff3ddc84, 0xff062b14);
+        listenBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { setListen(!listening); } });
+        talkBtn = btn("\uD83C\uDFA4 Hold to talk", 0xfff5a623, 0xff2b1a00);
+        talkBtn.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                int a = e.getAction();
+                if (a == MotionEvent.ACTION_DOWN) startTalk();
+                else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) stopTalk();
+                return true;
+            }
+        });
+        Button back = btn("\u2715", 0xcc2a3448, Color.WHITE);
+        back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showPick(); } });
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
+        bp.leftMargin = bp.rightMargin = dp(6);
+        bar.addView(listenBtn, bp);
+        bar.addView(talkBtn, new LinearLayout.LayoutParams(bp));
+        bar.addView(back, new LinearLayout.LayoutParams(bp));
+        root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+
+        state = new TextView(this);
+        state.setTextColor(Color.WHITE);
+        state.setTextSize(14);
+        state.setShadowLayer(4, 0, 0, Color.BLACK);
+        state.setPadding(dp(12), dp(4), dp(12), dp(4));
+        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        sp.bottomMargin = dp(76);
+        root.addView(state, sp);
+
+        setContentView(root);
+    }
+
+    private void showPick() {
+        stopAll();
+        base = null;
+        pic.setImageBitmap(null);
+        title.setText("");
+        state.setText("");
+        bar.setVisibility(View.GONE);
+        ((View) pick.getParent()).setVisibility(View.VISIBLE);
+    }
+
+    // ---------- find cameras: SSDP like our Scan & Control app (Camera Stream answers with X-Stream-Location) ----------
+    private int findGen = 0;
+
+    private void find() {
+        final int g = ++findGen;
+        found.removeAllViews();
+        final TextView t = new TextView(this);
+        t.setText("Searching for cameras on this Wi-Fi\u2026");
+        t.setTextColor(0xffaaaaaa);
+        found.addView(t);
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final Map<String, String> got = new LinkedHashMap<>();   // base → name
+                WifiManager.MulticastLock lock = null;
+                MulticastSocket s = null;
+                try {
+                    WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                    lock = wm.createMulticastLock("watch");
+                    lock.acquire();
+                    s = new MulticastSocket(0);
+                    s.setSoTimeout(500);
+                    byte[] q = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: " + ST + "\r\n\r\n").getBytes();
+                    DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
+                    long end = System.currentTimeMillis() + 3000;
+                    int sent = 0;
+                    while (System.currentTimeMillis() < end) {
+                        if (sent < 3) { s.send(new DatagramPacket(q, q.length, new InetSocketAddress("239.255.255.250", 1900))); sent++; }
+                        try { s.receive(p); } catch (Exception e) { continue; }
+                        Matcher m = Pattern.compile("(?i)X-Stream-Location:\\s*(http://[^\\s/]+)").matcher(new String(p.getData(), 0, p.getLength()));
+                        if (m.find() && !got.containsKey(m.group(1))) got.put(m.group(1), "");
+                    }
+                } catch (Exception e) { }
+                finally {
+                    if (s != null) s.close();
+                    if (lock != null && lock.isHeld()) lock.release();
+                }
+                for (String k : got.keySet()) {   // the camera's own name
+                    try { got.put(k, new JSONObject(get(k + "/status", 3000)).optString("camera", "")); } catch (Exception e) { }
+                }
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        if (g != findGen) return;
+                        found.removeAllViews();
+                        if (got.isEmpty()) {
+                            t.setText("No camera found. Is Camera Stream open on the other phone, with Settings \u203A Discoverable on? You can also type its address below.");
+                            found.addView(t);
+                            return;
+                        }
+                        for (final Map.Entry<String, String> e : got.entrySet()) {
+                            String n = e.getValue().length() > 0 ? e.getValue() : "Camera";
+                            Button x = btn("\uD83D\uDCF7 " + n + "\n" + e.getKey().substring(7), 0xff2a3448, Color.WHITE);
+                            x.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+                            x.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { go(e.getKey()); } });
+                            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                            lp.bottomMargin = dp(8);
+                            found.addView(x, lp);
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private static String get(String url, int ms) throws Exception {
+        java.net.HttpURLConnection h = (java.net.HttpURLConnection) new URL(url).openConnection();
+        h.setConnectTimeout(ms);
+        h.setReadTimeout(ms);
+        InputStream in = h.getInputStream();
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        byte[] buf = new byte[2048];
+        int n;
+        while ((n = in.read(buf)) > 0 && b.size() < 65536) b.write(buf, 0, n);
+        in.close();
+        return b.toString("UTF-8");
+    }
+
+    // ---------- watch ----------
+    /** Accepts http://host:port, host:port, host, or a full /stream or / address from the QR code. */
+    private void go(String a) {
+        a = a.trim();
+        if (a.startsWith("http://")) a = a.substring(7);
+        if (a.startsWith("https://")) { Toast.makeText(this, "Use the http:// address the camera phone shows", Toast.LENGTH_LONG).show(); return; }
+        int sl = a.indexOf('/');
+        if (sl >= 0) a = a.substring(0, sl);
+        if (a.length() == 0) { Toast.makeText(this, "Type the camera's address", Toast.LENGTH_SHORT).show(); return; }
+        if (a.indexOf(':') < 0) a += ":8080";
+        base = "http://" + a;
+        prefs.edit().putString("watch_url", base).commit();
+        ((View) pick.getParent()).setVisibility(View.GONE);
+        bar.setVisibility(View.VISIBLE);
+        title.setText(a);
+        state.setText("Connecting\u2026");
+        startVideo();
+        new Thread(new Runnable() {   // the camera's name + whether it has sound / talk back
+            @Override public void run() {
+                try {
+                    final JSONObject j = new JSONObject(get(base + "/status", 4000));
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            String n = j.optString("camera", "");
+                            if (n.length() > 0 && base != null) title.setText(n + " \u00B7 " + base.substring(7));
+                            if (!j.optBoolean("sound", false)) listenBtn.setText("\uD83D\uDD07 Sound off");
+                            if (j.has("talk") && !j.optBoolean("talk", true)) talkBtn.setText("\uD83C\uDFA4 Talk off");
+                            else if (!j.has("talk")) talkBtn.setText("\uD83C\uDFA4 Update camera");
+                        }
+                    });
+                } catch (Exception e) { }
+            }
+        }).start();
+    }
+
+    private void startVideo() {
+        final int g = ++videoGen;
+        final String b = base;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                while (g == videoGen) {
+                    Socket s = null;
+                    try {
+                        URL u = new URL(b + "/stream");
+                        s = new Socket();
+                        s.connect(new InetSocketAddress(u.getHost(), u.getPort() < 0 ? 80 : u.getPort()), 5000);
+                        s.setSoTimeout(8000);
+                        OutputStream o = s.getOutputStream();
+                        o.write(("GET /stream HTTP/1.0\r\nHost: " + u.getHost() + "\r\n\r\n").getBytes());
+                        o.flush();
+                        InputStream in = new BufferedInputStream(s.getInputStream(), 16384);
+                        String first = line(in);
+                        if (first == null || !first.contains(" 200")) throw new Exception(first == null ? "no answer" : first);
+                        while (line(in).length() > 0) { }   // HTTP headers
+                        say(g, "");
+                        BitmapFactory.Options op = new BitmapFactory.Options();
+                        op.inPreferredConfig = Bitmap.Config.RGB_565;   // half the memory: old phones
+                        while (g == videoGen) {
+                            int len = -1;
+                            String h;
+                            while ((h = line(in)) != null) {   // part headers, then a blank line
+                                if (h.length() == 0) { if (len >= 0) break; else continue; }
+                                if (h.toLowerCase().startsWith("content-length:")) len = Integer.parseInt(h.substring(15).trim());
+                            }
+                            if (h == null || len <= 0 || len > 4000000) throw new Exception("stream ended");
+                            byte[] jpg = new byte[len];
+                            int got = 0;
+                            while (got < len) { int n = in.read(jpg, got, len - got); if (n < 0) throw new Exception("stream ended"); got += n; }
+                            final Bitmap bm = BitmapFactory.decodeByteArray(jpg, 0, len, op);
+                            if (bm != null && g == videoGen) ui.post(new Runnable() {
+                                @Override public void run() { if (g == videoGen) pic.setImageBitmap(bm); }
+                            });
+                        }
+                    } catch (Exception e) {
+                        say(g, "No picture: " + (e.getMessage() == null ? e.toString() : e.getMessage()) + ". Trying again\u2026");
+                        try { Thread.sleep(2000); } catch (InterruptedException ie) { return; }
+                    } finally {
+                        if (s != null) try { s.close(); } catch (Exception e) { }
+                    }
+                }
+            }
+        }).start();
+    }
+
+    private void say(final int g, final String t) {
+        ui.post(new Runnable() { @Override public void run() { if (g == videoGen && base != null) state.setText(t); } });
+    }
+
+    private static String line(InputStream in) throws Exception {
+        StringBuilder b = new StringBuilder();
+        int c;
+        while ((c = in.read()) >= 0) {
+            if (c == '\n') break;
+            if (c != '\r') b.append((char) c);
+            if (b.length() > 4000) break;
+        }
+        return c < 0 && b.length() == 0 ? null : b.toString();
+    }
+
+    // ---------- listen (the camera's /audio.wav) ----------
+    private void setListen(boolean on) {
+        listening = on;
+        listenBtn.setText(on ? "\u23F9 Stop" : "\uD83D\uDD0A Listen");
+        final int g = ++listenGen;
+        if (!on) { AudioTrack t = listenTrack; if (t != null) try { t.pause(); t.flush(); } catch (Exception e) { } return; }
+        final String b = base;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
+                while (g == listenGen && b != null && b.equals(base)) {
+                    Socket s = null;
+                    AudioTrack t = null;
+                    try {
+                        URL u = new URL(b);
+                        s = new Socket();
+                        s.connect(new InetSocketAddress(u.getHost(), u.getPort() < 0 ? 80 : u.getPort()), 5000);
+                        s.setSoTimeout(8000);
+                        OutputStream o = s.getOutputStream();
+                        o.write(("GET /audio.wav HTTP/1.0\r\nHost: " + u.getHost() + "\r\n\r\n").getBytes());
+                        o.flush();
+                        InputStream in = new BufferedInputStream(s.getInputStream(), 8192);
+                        String first = line(in);
+                        if (first == null || !first.contains(" 200")) {
+                            ui.post(new Runnable() { @Override public void run() {
+                                Toast.makeText(WatchActivity.this, "Sound is off on the camera phone (Sound in its bar at the bottom)", Toast.LENGTH_LONG).show();
+                                if (g == listenGen) setListen(false); } });
+                            return;
+                        }
+                        while (line(in).length() > 0) { }
+                        byte[] hd = new byte[44];
+                        int got = 0;
+                        while (got < 44) { int n = in.read(hd, got, 44 - got); if (n < 0) throw new Exception("end"); got += n; }
+                        int rate = (hd[24] & 0xff) | (hd[25] & 0xff) << 8 | (hd[26] & 0xff) << 16 | (hd[27] & 0xff) << 24;
+                        if (rate < 4000 || rate > 48000) rate = 16000;
+                        int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                        t = new AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+                                Math.max(min, rate / 2), AudioTrack.MODE_STREAM);
+                        listenTrack = t;
+                        t.play();
+                        byte[] buf = new byte[rate / 25 * 2];
+                        int keep = -1;
+                        byte[] out = new byte[buf.length + 1];
+                        int n;
+                        while (g == listenGen && (n = in.read(buf)) > 0) {
+                            if (talking) continue;   // your own voice would come back: skip it while you talk
+                            int k = 0;
+                            if (keep >= 0) { out[k++] = (byte) keep; keep = -1; }
+                            System.arraycopy(buf, 0, out, k, n);
+                            k += n;
+                            if ((k & 1) == 1) { keep = out[k - 1] & 0xff; k--; }
+                            if (t.getPlayState() != AudioTrack.PLAYSTATE_PLAYING) t.play();
+                            t.write(out, 0, k);
+                        }
+                    } catch (Exception e) {
+                        try { Thread.sleep(1500); } catch (InterruptedException ie) { return; }
+                    } finally {
+                        if (t != null) { try { t.stop(); } catch (Exception e) { } t.release(); if (listenTrack == t) listenTrack = null; }
+                        if (s != null) try { s.close(); } catch (Exception e) { }
+                    }
+                }
+            }
+        }).start();
+    }
+
+    // ---------- talk (hold the button): this phone's microphone → POST /talk on the camera ----------
+    private boolean micOk() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true;
+        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+        return false;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == REQ_MIC && (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED))
+            Toast.makeText(this, "Talking needs the microphone", Toast.LENGTH_LONG).show();
+        else if (code == REQ_MIC) Toast.makeText(this, "OK: now hold the button while you talk", Toast.LENGTH_LONG).show();
+    }
+
+    private void startTalk() {
+        if (base == null || talking || !micOk()) return;
+        talking = true;
+        talkBtn.setText("\uD83C\uDFA4 Talking\u2026 let go to stop");
+        AudioTrack lt = listenTrack;
+        if (lt != null) try { lt.pause(); lt.flush(); } catch (Exception e) { }
+        final String b = base;
+        talkThread = new Thread(new Runnable() {
+            @Override public void run() {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
+                AudioRecord rec = null;
+                Socket s = null;
+                String err = null;
+                try {
+                    int rate = 0;
+                    for (int r : new int[]{16000, 8000, 11025, 22050, 44100}) {
+                        int min = AudioRecord.getMinBufferSize(r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                        if (min <= 0) continue;
+                        rec = new AudioRecord(MediaRecorder.AudioSource.MIC, r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, r / 4));
+                        if (rec.getState() == AudioRecord.STATE_INITIALIZED) { rate = r; break; }
+                        rec.release();
+                        rec = null;
+                    }
+                    if (rec == null) throw new Exception("no microphone");
+                    URL u = new URL(b);
+                    s = new Socket();
+                    s.connect(new InetSocketAddress(u.getHost(), u.getPort() < 0 ? 80 : u.getPort()), 4000);
+                    s.setTcpNoDelay(true);
+                    OutputStream o = s.getOutputStream();
+                    o.write(("POST /talk HTTP/1.0\r\nHost: " + u.getHost() + "\r\nContent-Type: audio/L16\r\nX-Rate: " + rate + "\r\n\r\n").getBytes());
+                    rec.startRecording();
+                    short[] sh = new short[rate / 50];   // 20 ms
+                    byte[] by = new byte[sh.length * 2];
+                    while (talking) {
+                        int n = rec.read(sh, 0, sh.length);
+                        if (n <= 0) continue;
+                        for (int i = 0; i < n; i++) { by[2 * i] = (byte) sh[i]; by[2 * i + 1] = (byte) (sh[i] >> 8); }
+                        o.write(by, 0, n * 2);
+                        o.flush();
+                    }
+                    s.shutdownOutput();   // done talking: the camera answers 200 or 409 (someone else / talk back off)
+                    s.setSoTimeout(3000);
+                    InputStream in = s.getInputStream();
+                    String first = line(in);
+                    if (first != null && !first.contains(" 200")) {
+                        while (line(in).length() > 0) { }
+                        ByteArrayOutputStream m = new ByteArrayOutputStream();
+                        byte[] buf = new byte[512];
+                        int k;
+                        while ((k = in.read(buf)) > 0 && m.size() < 2000) m.write(buf, 0, k);
+                        err = m.toString("UTF-8");
+                        if (err.length() == 0) err = first;
+                    }
+                } catch (Exception e) {
+                    err = "Could not talk: " + (e.getMessage() == null ? e.toString() : e.getMessage());
+                } finally {
+                    if (rec != null) { try { rec.stop(); } catch (Exception e) { } rec.release(); }
+                    if (s != null) try { s.close(); } catch (Exception e) { }
+                }
+                final String m = err;
+                if (m != null) ui.post(new Runnable() { @Override public void run() { Toast.makeText(WatchActivity.this, m, Toast.LENGTH_LONG).show(); } });
+            }
+        });
+        talkThread.start();
+    }
+
+    private void stopTalk() {
+        if (!talking) return;
+        talking = false;
+        talkBtn.setText("\uD83C\uDFA4 Hold to talk");
+        ui.postDelayed(new Runnable() {   // the camera's microphone was silent while you talked: listen again
+            @Override public void run() { AudioTrack t = listenTrack; if (listening && !talking && t != null) try { t.play(); } catch (Exception e) { } }
+        }, 500);
+    }
+
+    private void stopAll() {
+        videoGen++;
+        talking = false;
+        if (listening) setListen(false);
+        listenGen++;
+        if (talkBtn != null) talkBtn.setText("\uD83C\uDFA4 Hold to talk");
+        if (listenBtn != null) listenBtn.setText("\uD83D\uDD0A Listen");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (base != null) startVideo();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        videoGen++;          // no picture in the background (battery); sound keeps playing if Listen is on
+        talking = false;
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopAll();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (base != null) showPick();
+        else super.onBackPressed();
+    }
+}
