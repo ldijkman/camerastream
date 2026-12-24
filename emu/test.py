@@ -14,16 +14,16 @@ def shell(c,**k): return sh('shell',c,**k)
 n=[0]
 def shot(name):
     n[0]+=1
-    shell('screencap -p /sdcard/s.png'); sh('pull','/sdcard/s.png',f'{OUT}/t.png')
+    shell('screencap -p /data/local/tmp/s.png'); sh('pull','/data/local/tmp/s.png',f'{OUT}/t.png')
     try:
         im=Image.open(f'{OUT}/t.png').convert('RGB'); 
-        rot=shell('dumpsys input | grep -m1 -i SurfaceOrientation')
+        rot=shell('dumpsys input | grep -i SurfaceOrientation')
         j=im.copy(); j.thumbnail((1000,1000)); j.save(f'{OUT}/{n[0]:02d}_{name}.jpg',quality=80); os.remove(f'{OUT}/t.png'); return im
     except Exception as e: log('shot failed',name,e)
 def nodes():
     for _ in range(3):
-        shell('rm -f /sdcard/u.xml'); shell('uiautomator dump /sdcard/u.xml')
-        x=shell('cat /sdcard/u.xml')
+        shell('rm -f /data/local/tmp/u.xml'); shell('uiautomator dump /data/local/tmp/u.xml')
+        x=shell('cat /data/local/tmp/u.xml')
         if '<hierarchy' in x:
             return [(m.group(1) or '',m.group(2) or '',m.group(3) or '',[int(v) for v in re.findall(r'\d+',m.group(4))]) for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?resource-id="([^"]*)"[^>]*?class="([^"]*)"[^>]*?bounds="([^"]*)"',x)]
         time.sleep(1)
@@ -40,8 +40,8 @@ def tap(txt,rid=False,scroll=False):
 def size():
     im=Image.open(io.BytesIO(sh('exec-out','screencap -p',b=True))) if API>=21 else None
     if im: return im.size
-    shell('screencap -p /sdcard/s.png'); sh('pull','/sdcard/s.png','/tmp/z.png'); return Image.open('/tmp/z.png').size
-def top(): return re.sub(r'\s+',' ',shell('dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" | head -1')).strip()
+    shell('screencap -p /data/local/tmp/s.png'); sh('pull','/data/local/tmp/s.png','/tmp/z.png'); return Image.open('/tmp/z.png').size
+def top(): return re.sub(r'\s+',' ',(lambda z: z.strip().split('\n')[0])(shell('dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" '))).strip()
 def prefs(): return shell(f'run-as {PK} cat shared_prefs/{PK}_preferences.xml')
 def pref(k):
     m=re.search(r'name="%s"(?: value="([^"]*)" ?/>|>([^<]*)<)'%k,prefs()); return m and (m.group(1) or m.group(2))
@@ -102,7 +102,7 @@ def cam(up):
         S['socks'].clear()
 
 apk='app/build/outputs/apk/debug/app-debug.apk'
-log('API',API); log(sh('install',apk,t=180).strip()[-60:]); sh('logcat','-c')
+log('API',API); log(sh('install',apk,t=180).strip()[-60:]); sh('logcat','-c'); log(shell('settings put secure immersive_mode_confirmations confirmed; id').strip())
 try:
     log('--- 1. first question'); start(); shot('first'); check('asks',bool([1 for x in nodes() if 'What is this phone' in x[0]]),top())
     tap('Baby camera'); allow(); time.sleep(3); shot('baby'); check('role/sound',pref('role')=='cam' and pref('sound')=='true',(pref('role'),pref('sound'))); 
@@ -138,7 +138,7 @@ try:
     time.sleep(3); shot('stopped'); check('stop works',alarm() in('0','') or not playing(),(alarm(),playing()))
     L=S.get('listens',0); cam(True); time.sleep(9); shot('back'); check('listens again by itself',S.get('listens',0)>L); check('alarm note gone',alarm() in('0',''),alarm())
     S['live']=False; time.sleep(22); shot('not_live'); check('rings when camera app closed',alarm() not in('0',''),alarm()); S['live']=True; time.sleep(6); check('quiet again',alarm() in('0','') and not playing(),alarm())
-    S['sound']=False; time.sleep(22); shot('sound_off'); check('rings when sound off',alarm() not in('0',''),alarm()); L=S['listens']; S['sound']=True; time.sleep(8); check('sound comes back',S['listens']>L); check('quiet',alarm() in('0',''))
+    S['sound']=False; time.sleep(22); shot('sound_off'); check('rings when sound off',alarm() not in('0',''),alarm()); L=S.get('listens',0); S['sound']=True; time.sleep(8); check('sound comes back',S.get('listens',0)>L); check('quiet',alarm() in('0',''))
     shell('input keyevent 4'); time.sleep(3); shot('pick_after'); check('service gone after Back','ServiceRecord' not in shell(f'dumpsys activity services {PK}'))
     log('--- 5. use this phone as camera'); tap('Use this phone as the camera',scroll=True); time.sleep(3); shot('as_camera'); check('camera','MainActivity' in top(),top()); check('role',pref('role')=='cam')
     log('--- 6. an update does not ask'); shell(f'am force-stop {PK}'); log(sh('install','-r',apk,t=180).strip()[-30:]); shell(f'pm clear {PK}'); start(); time.sleep(1); shot('after_update'); check('no question',not [1 for x in nodes() if 'What is this phone' in x[0]],top()+str(pref('role')))

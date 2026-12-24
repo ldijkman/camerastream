@@ -29,6 +29,7 @@ jobs:
           pip install pillow
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
+        timeout-minutes: 20
         with:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.arch }}
@@ -37,7 +38,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           disable-animations: true
           script: python3 emu/test.py ${{ matrix.api }} || true
-      - run: |
+      - if: always()
+        run: |
+          mkdir -p out
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -f out; git commit -qm "Emulator ${{ matrix.api }} [skip ci]"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
