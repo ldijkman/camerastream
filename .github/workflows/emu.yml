@@ -13,14 +13,21 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {api: 19, arch: x86}
+          - {api: 34, arch: x86_64, s: test}
+          - {api: 19, arch: x86, s: old}
+          - {api: 16, arch: x86, s: old}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.7'}
-      - run: gradle assembleDebug --no-daemon -q
+      - run: gradle assembleRelease --no-daemon -q
+      - run: |
+          B=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass testtest -alias t -keyalg RSA -validity 99 -dname CN=t
+          ${B}apksigner sign --ks t.p12 --ks-pass pass:testtest --out new.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          unzip -p new.apk 'classes*.dex' | strings | grep -c ApiModelOutline || true
       - env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -29,7 +36,7 @@ jobs:
           gh release download v2.30-build-69 -p '*.apk' -O old.apk
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
-        timeout-minutes: 14
+        timeout-minutes: 18
         with:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.arch }}
@@ -37,7 +44,7 @@ jobs:
           profile: pixel
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           disable-animations: true
-          script: python3 emu/old.py || true
+          script: python3 emu/${{ matrix.s }}.py ${{ matrix.api }} || true
       - if: always()
         run: |
           mkdir -p out

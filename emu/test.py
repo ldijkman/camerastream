@@ -54,7 +54,7 @@ def size():
     if im: return im.size
     shell('screencap -p /data/local/tmp/s.png'); sh('pull','/data/local/tmp/s.png','/tmp/z.png'); return Image.open('/tmp/z.png').size
 def top(): return re.sub(r'\s+',' ',(lambda z: z.strip().split('\n')[0])(shell('dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" '))).strip()
-def prefs(): return shell(f'run-as {PK} cat shared_prefs/{PK}_preferences.xml')
+def prefs(): return shell(f'cat /data/data/{PK}/shared_prefs/{PK}_preferences.xml')
 def pref(k):
     m=re.search(r'name="%s"(?: value="([^"]*)" ?/>|>([^<]*)<)'%k,prefs()); return m and (m.group(1) or m.group(2))
 def check(name,ok,extra=''): log('OK  ' if ok else 'FAIL',name,extra)
@@ -120,7 +120,7 @@ def cam(up):
             except Exception: pass
         S['socks'].clear()
 
-apk='app/build/outputs/apk/debug/app-debug.apk'
+apk='new.apk'; sh('root'); time.sleep(3); sh('wait-for-device')
 log('API',API); log(sh('install',apk,t=180).strip()[-60:]); sh('logcat','-c'); log(shell('settings put secure immersive_mode_confirmations confirmed; id').strip())
 try:
     log('--- 1. first question'); start(); shot('first'); check('asks',bool([1 for x in nodes() if 'What is this phone' in x[0]]),top())
