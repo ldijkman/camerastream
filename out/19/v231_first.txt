@@ -1,0 +1,210 @@
+: Starting camera: 640x480 -> NV21(yuv420sp)
+V/EmulatedCamera_FakeDevice( 1143): startDevice
+V/EmulatedCamera_Device( 1143): commonStartDevice: Allocated 0xb51a5010 460800 bytes for 307200 pixels in NV21[640x480] frame
+V/EmulatedCamera_Device( 1143): startDeliveringFrames
+V/EmulatedCamera_Device( 1143): startWorkerThread
+V/EmulatedCamera_Device( 1143): Starting emulated camera device worker thread...
+V/EmulatedCamera_Device( 1143): Emulated device's worker thread has been started.
+D/dalvikvm( 2435): GC_CONCURRENT freed 146K, 6% free 5585K/5920K, paused 0ms+1ms, total 7ms
+V/EmulatedCamera_CallbackNotifier( 1143): disableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+D/EGL_emulation( 2435): eglMakeCurrent: 0xb8d293d0: ver 3 0
+V/EmulatedCamera_CallbackNotifier( 1143): disableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_Camera( 1143): doStopPreview
+V/EmulatedCamera_Device( 1143): stopDeliveringFrames
+V/EmulatedCamera_Device( 1143): stopWorkerThread
+V/EmulatedCamera_Device( 1143): Stopping emulated camera device's worker thread...
+V/EmulatedCamera_Device( 1143): Select: THREAD_STOP message is received
+V/EmulatedCamera_FakeDevice( 1143): inWorkerThread: Worker thread has been terminated.
+V/EmulatedCamera_Device( 1143): Emulated camera device's worker thread has been stopped.
+V/EmulatedCamera_FakeDevice( 1143): stopDevice
+V/EmulatedCamera_Preview( 1143): stopPreview
+V/EmulatedCamera_CallbackNotifier( 1143): disableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_CallbackNotifier( 1143): disableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_CallbackNotifier( 1143): disableMessage: msg_type = 0xffff
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_SHUTTER
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_VIDEO_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_POSTVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_RAW_IMAGE
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_COMPRESSED_IMAGE
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_RAW_IMAGE_NOTIFY
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_Camera( 1143): doStopPreview
+V/EmulatedCamera_Camera( 1143): cancelPicture
+V/EmulatedCamera_Camera( 1143): releaseCamera
+V/EmulatedCamera_Camera( 1143): doStopPreview
+V/EmulatedCamera_FakeDevice( 1143): disconnectDevice
+I/CameraClient( 1143): Destroying camera 0
+V/EmulatedCamera_Camera( 1143): closeCamera
+V/EmulatedCamera_Camera( 1143): doStopPreview
+V/EmulatedCamera_Camera( 1143): getCameraInfo
+V/EmulatedCamera_BaseCamera( 1143): getCameraInfo
+V/EmulatedCamera_Camera( 1143): getCameraInfo
+V/EmulatedCamera_BaseCamera( 1143): getCameraInfo
+I/CameraClient( 1143): Opening camera 0
+V/EmulatedCamera_Camera( 1143): connectCamera
+V/EmulatedCamera_FakeDevice( 1143): connectDevice
+V/EmulatedCamera_CallbackNotifier( 1143): setCallbacks: 0xb6dba620, 0xb6dbaf70, 0xb6dbb090, 0xb6dbdc80 (0xb7c117b0)
+V/EmulatedCamera_CallbackNotifier( 1143): enableMessage: msg_type = 0xc0d
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_Camera( 1143): setParameters
+V/EmulatedCamera_CallbackNotifier( 1143): enableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_Preview( 1143): setPreviewWindow: current: 0x0 -> new: 0xb7c117c0
+V/EmulatedCamera_Camera( 1143): doStartPreview
+V/EmulatedCamera_Preview( 1143): startPreview
+D/EmulatedCamera_Camera( 1143): Starting camera: 640x480 -> NV21(yuv420sp)
+V/EmulatedCamera_FakeDevice( 1143): startDevice
+V/EmulatedCamera_Device( 1143): commonStartDevice: Allocated 0xb51a5010 460800 bytes for 307200 pixels in NV21[640x480] frame
+V/EmulatedCamera_Device( 1143): startDeliveringFrames
+V/EmulatedCamera_Device( 1143): startWorkerThread
+V/EmulatedCamera_CallbackNotifier( 1143): disableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_Camera( 1143): doStopPreview
+V/EmulatedCamera_Device( 1143): stopDeliveringFrames
+V/EmulatedCamera_Device( 1143): stopWorkerThread
+V/EmulatedCamera_Device( 1143): Stopping emulated camera device's worker thread...
+E/EmulatedCamera_Device( 1143): stopThread: Thread control FDs are not opened
+E/EmulatedCamera_Device( 1143): stopWorkerThread: Unable to stop worker thread
+E/EmulatedCamera_Device( 1143): stopDeliveringFrames: startWorkerThread failed
+V/EmulatedCamera_FakeDevice( 1143): stopDevice
+V/EmulatedCamera_Preview( 1143): stopPreview
+V/EmulatedCamera_CallbackNotifier( 1143): disableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_Camera( 1143): setParameters
+V/EmulatedCamera_CallbackNotifier( 1143): enableMessage: msg_type = 0x10
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143): **** Currently enabled messages:
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ERROR
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_FOCUS
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_ZOOM
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_FRAME
+V/EmulatedCamera_CallbackNotifier( 1143):     CAMERA_MSG_PREVIEW_METADATA
+V/EmulatedCamera_Preview( 1143): setPreviewWindow: current: 0xb7c117c0 -> new: 0xb7c117c0
+V/EmulatedCamera_Camera( 1143): doStartPreview
+V/EmulatedCamera_Preview( 1143): startPreview
+D/EmulatedCamera_Camera( 1143): Starting camera: 640x480 -> NV21(yuv420sp)
+V/EmulatedCamera_FakeDevice( 1143): startDevice
+V/EmulatedCamera_Device( 1143): commonStartDevice: Allocated 0xb51a5010 460800 bytes for 307200 pixels in NV21[640x480] frame
+V/EmulatedCamera_Device( 1143): startDeliveringFrames
+V/EmulatedCamera_Device( 1143): startWorkerThread
+E/EmulatedCamera_Device( 1143): startWorkerThread: Unable to start worker thread
+E/EmulatedCamera_Device( 1143): startDeliveringFrames: startWorkerThread failed
+V/EmulatedCamera_FakeDevice( 1143): stopDevice
+V/EmulatedCamera_Preview( 1143): stopPreview
+W/System.err( 2435): java.lang.RuntimeException: startPreview failed
+W/System.err( 2435): 	at android.hardware.Camera.startPreview(Native Method)
+W/System.err( 2435): 	at com.arkconcepts.cameraserve.MainActivity.startPreview(MainActivity.java:1061)
+W/System.err( 2435): 	at com.arkconcepts.cameraserve.MainActivity.openCamAndPreview(MainActivity.java:852)
+W/System.err( 2435): 	at com.arkconcepts.cameraserve.MainActivity.surfaceChanged(MainActivity.java:1089)
+W/System.err( 2435): 	at android.view.SurfaceView.updateWindow(SurfaceView.java:583)
+W/System.err( 2435): 	at android.view.SurfaceView.access$000(SurfaceView.java:86)
+W/System.err( 2435): 	at android.view.SurfaceView$3.onPreDraw(SurfaceView.java:175)
+W/System.err( 2435): 	at android.view.ViewTreeObserver.dispatchOnPreDraw(ViewTreeObserver.java:847)
+W/System.err( 2435): 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:1871)
+W/System.err( 2435): 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:1000)
+W/System.err( 2435): 	at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:5670)
+W/System.err( 2435): 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:761)
+W/System.err( 2435): 	at android.view.Choreographer.doCallbacks(Choreographer.java:574)
+W/System.err( 2435): 	at android.view.Choreographer.doFrame(Choreographer.java:544)
+W/System.err( 2435): 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:747)
+W/System.err( 2435): 	at android.os.Handler.handleCallback(Handler.java:733)
+W/System.err( 2435): 	at android.os.Handler.dispatchMessage(Handler.java:95)
+W/System.err( 2435): 	at android.os.Looper.loop(Looper.java:136)
+W/System.err( 2435): 	at android.app.ActivityThread.main(ActivityThread.java:5017)
+W/System.err( 2435): 	at java.lang.reflect.Method.invokeNative(Native Method)
+W/System.err( 2435): 	at java.lang.reflect.Method.invoke(Method.java:515)
+W/System.err( 2435): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:779)
+W/System.err( 2435): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:595)
+W/System.err( 2435): 	at dalvik.system.NativeStart.main(Native Method)
+V/EmulatedCamera_Device( 1143): Starting emulated camera device worker thread...
+V/EmulatedCamera_Device( 1143): Emulated device's worker thread has been started.
+V/RenderScript( 2435): 0xb8daea40 Launching thread(s), CPUs 2
+I/DEBUG   ( 1138):     #00  pc 0001c53b  /system/lib/hw/camera.ranchu.so (android::EmulatedFakeCameraDevice::inWorkerThread()+139)
+I/DEBUG   ( 1138):     #01  pc 00019203  /system/lib/hw/camera.ranchu.so (android::EmulatedCameraDevice::WorkerThread::threadLoop()+19)
+I/DEBUG   ( 1138):          b51a4c30  b6449d40  /system/lib/hw/camera.ranchu.so
+I/DEBUG   ( 1138):          b51a4c3c  b64224fa  /system/lib/hw/camera.ranchu.so (android::EmulatedFakeCameraDevice::inWorkerThread()+74)
+W/AudioSystem( 2435): AudioFlinger server died!
+W/CameraBase( 2435): Camera service died!
+W/AudioSystem( 2435): AudioPolicyService server died!
+W/AudioRecord( 2435): dead IAudioRecord, creating a new one from obtainBuffer()
+W/CameraBase( 2435): mediaserver's remote binder Camera object died
+I/ServiceManager( 1134): service 'media.camera' died
+I/ServiceManager( 2435): Waiting for service media.audio_flinger...
+I/CameraService( 2504): CameraService started (pid=2504)
+D/EmulatedCamera_QemuClient( 2504): Emulated camera list: 
+D/EmulatedCamera_FakeCamera( 2504): Initialize: Fake camera is facing back
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with auto, 1.000000, 1.000000
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with incandescent, 1.380000, 0.600000
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with daylight, 1.090000, 0.920000
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with twilight, 0.920000, 1.220000
+V/EmulatedCamera_Device( 2504): setWhiteBalanceMode with white balance auto
+D/EmulatedCamera_FakeCamera( 2504): Initialize: Fake camera is facing front
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with auto, 1.000000, 1.000000
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with incandescent, 1.380000, 0.600000
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with daylight, 1.090000, 0.920000
+V/EmulatedCamera_Device( 2504): initializeWhiteBalanceModes with twilight, 0.920000, 1.220000
+V/EmulatedCamera_Device( 2504): setWhiteBalanceMode with white balance auto
+I/CameraService( 2504): Loaded "Emulated Camera Module" camera module
+E/Camera  ( 2435): Error 100
+I/ActivityManager( 1556): Displayed nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity: +485ms
+I/WindowManager( 1556): Screen frozen for +486ms due to Window{9538d2e8 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity}
+D/EGL_emulation( 2435): eglMakeCurrent: 0xb8d293d0: ver 3 0
+D/EGL_emulation( 2435): eglMakeCurrent: 0xb8d293d0: ver 3 0
+D/dalvikvm( 2435): GC_CONCURRENT freed 696K, 14% free 5630K/6516K, paused 1ms+0ms, total 3ms
+V/EmulatedCamera_Camera( 2504): getCameraInfo
+V/EmulatedCamera_BaseCamera( 2504): getCameraInfo
+V/EmulatedCamera_Camera( 2504): getCameraInfo
+V/EmulatedCamera_BaseCamera( 2504): getCameraInfo
