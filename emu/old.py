@@ -1,5 +1,5 @@
 import sys,re; 
-src=open('emu/test.py').read(); src=src[:src.index("apk='app/build")]; exec(src)
+src=open('emu/test.py').read(); src=src[:src.index("apk='new.apk")]; exec(src)
 def snap(): 
     sh('forward','tcp:18080','tcp:8080'); r=subprocess.run(['curl','-s','-m','6','-o','/dev/null','-w','%{http_code} %{size_download} %{time_total}','http://127.0.0.1:18080/snapshot.jpg'],capture_output=True,text=True).stdout; return r
 def pid(): return re.findall(r'(?m)^\S+\s+(\d+).*'+PK,shell('ps'))

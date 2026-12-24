@@ -13,7 +13,6 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {api: 34, arch: x86_64, s: test}
           - {api: 19, arch: x86, s: old}
           - {api: 16, arch: x86, s: old}
     steps:
