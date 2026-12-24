@@ -33,7 +33,7 @@ It finds the camera phone on your Wi-Fi by itself, or you type the address it sh
 
 * **Listen:** hear the room, with a sound meter. Sound must be on on the camera phone.
 * **Talk:** tap to start and tap again to stop, or hold it while you talk. Your voice comes out of the camera phone. Turn its media volume up. Talk back can be switched off there (Settings › Sound and talk).
-* **Alarm:** switches on together with Listen, or with its own button. Your phone beeps and vibrates when the camera is gone for 15 seconds, when the camera app is closed, or when its sound goes off while you listen. It works with the screen off too. When the camera is back, it stops and shows from when to when the camera was gone.
+* **Alarm:** switches on together with Listen, or with its own button. Your phone beeps and vibrates when the camera is gone for 15 seconds, when the camera app is closed, or when its sound goes off while you listen. It works with the screen off too. When the camera is back, it stops and shows from when to when the camera was gone. **Only your own phone beeps, the camera phone next to the baby stays silent.**
 
 An extra help, not a medical baby monitor. Try the alarm once before you count on it: switch off Wi-Fi on the camera phone.
 
