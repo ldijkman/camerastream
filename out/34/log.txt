@@ -1,0 +1,64 @@
+API 34
+Performing Streamed Install
+Success
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
+--- 1. first question
+OK   asks topResumedActivity=ActivityRecord{12d0f23 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.StartActivity t8}
+  dialog: ['Allow Camera Stream to take pictures and record video?']
+  dialog: ['Allow Camera Stream to record audio?']
+  dialog: ['Allow Camera Stream to access this device’s location?']
+OK   role/sound ('cam', 'true')
+status {'name': 'Camera Stream', 'camera': 'Android SDK built for x86_64', 'version': '2.31', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'listeners': 0, 'talk': True, 'talking': False, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+OK   live + sound 
+OK   home = not live (False, False)
+OK   live again 
+--- 2. settings
+texts ['Settings', '×  Close settings', 'Back to the camera', 'What is this phone?', 'Baby camera: picture and sound', 'Camera name', 'Android SDK built for x86_64 (phone name, used when empty)', 'Picture', 'Back camera, Small: 640 x 480, automatic speed', 'Text in the picture', 'Time: bottom left']
+OK   page ^Picture$ 
+OK     back 
+OK   page ^Text in the picture$ 
+OK     back 
+OK   page ^Sound and talk$ 
+OK     back 
+OK   page ^Keep it running$ 
+OK     back 
+OK   page ^Away from home 
+FAIL   back 
+OK   page ^Advanced$ 
+OK     back 
+OK   page ^About$ 
+OK     back 
+summary ['Back camera, Small: 640 x 480, 5 per second'] 5
+--- 3. this phone = watch
+OK   watch screen topResumedActivity=ActivityRecord{bef59cc u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.WatchActivity t8}
+OK   role 
+OK   opens in watch topResumedActivity=ActivityRecord{bef59cc u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.WatchActivity t8}
+--- 4. alarm
+url http://10.0.2.2:8090
+  dialog: ['Allow Camera Stream to send you notifications?']
+guard service * ServiceRecord{2fb0dd1 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.Guard}
+    isForeground=true foregroundId=1 types=00000002 foregroundNoti=Notification(channel=watch shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0xff3ddc84 actions=1 vis=PRIVATE)
+OK   sound asked 
+bar ['Baby room · 10.0.2.2:8090', 'Listening&#10;■■□□□', 'Alarm&#10;on']
+OK   no alarm at 10 s 0
+FAIL alarm rings, screen off 0
+alarm sound playing: True
+['  AudioPlaybackConfiguration piid:159 deviceId:2 type:android.media.AudioTrack u/pid:10141/2023 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:145 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=22050}']
+texts ['Baby room · 10.0.2.2:8090', 'No connection to the camera: Wi-Fi, power or the app&#10;since 05:43:49', 'Stop the alarm', 'No picture: failed to connect to /10.0.2.2 (port 8090) from /10.0.2.16 (port 57892) after 5000ms: isConnected failed: ECONNREFUSED (Connection refused). Trying again… (Cameras: pick another)', 'Listening&#10;■■□□□', 'Talk&#10;tap or hold', 'Alarm&#10;no camera', 'Cameras&#10;', 'Close&#10;']
+OK   stop works ('0', False)
+OK   listens again by itself 
+OK   alarm note gone 0
+FAIL rings when camera app closed 0
+OK   quiet again 0
+FAIL rings when sound off 0
+OK   sound comes back 
+OK   quiet 
+OK   service gone after Back 
+--- 5. use this phone as camera
+OK   camera topResumedActivity=ActivityRecord{6e8ff55 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t8}
+OK   role 
+--- 6. an update does not ask
+rming Streamed Install
+Success
+OK   no question topResumedActivity=ActivityRecord{50fb4fd u0 com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity t9}None
+crashes: 0
