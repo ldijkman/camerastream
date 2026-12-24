@@ -1,0 +1,7 @@
+I/ActivityManager( 1552): START u0 {flg=0x10000000 cmp=nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity} from pid 2311
+E/WindowManager( 1552): Starting window AppWindowToken{956c5920 token=Token{956c4980 ActivityRecord{956c4820 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t5}}} timed out
+V/EmulatedCamera_Camera( 1143): getCameraInfo
+V/EmulatedCamera_BaseCamera( 1143): getCameraInfo
+V/EmulatedCamera_Camera( 1143): dumpCamera
+V/EmulatedCamera_Camera( 1143): getCameraInfo
+V/EmulatedCamera_BaseCamera( 1143): getCameraInfo
