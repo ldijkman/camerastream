@@ -283,7 +283,7 @@ public class WatchActivity extends Activity {
         alarmBox.addView(alarmText, new LinearLayout.LayoutParams(-2, -2));
         alarmStop = btn("Stop the alarm", Color.WHITE, 0xffb71c1c);
         alarmStop.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            if (Guard.why != null) Guard.ringing = false; else Guard.lastLoss = null;
+            if (Guard.why != null) Guard.mute(WatchActivity.this); else Guard.lastLoss = null;
             showAlarm(); } });
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-2, -2);
         ap.topMargin = dp(10);
