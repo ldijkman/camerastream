@@ -1,0 +1,58 @@
+API 34
+Performing Streamed Install
+Success
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
+--- 1. first question
+OK   asks topResumedActivity=ActivityRecord{3ad2afb u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.StartActivity t8}
+  dialog: ['Allow Camera Stream to take pictures and record video?']
+  dialog: ['Allow Camera Stream to record audio?']
+  dialog: ['Allow Camera Stream to access this device’s location?']
+OK   role/sound ('cam', 'true')
+status {'name': 'Camera Stream', 'camera': 'Android SDK built for x86_64', 'version': '2.31', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'listeners': 0, 'talk': True, 'talking': False, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+OK   live + sound 
+OK   home = not live (False, False)
+OK   live again 
+--- 2. settings
+texts ['Baby:     http://10.0.2.16:8080/  picture + sound&#10;Live:     http://10.0.2.16:8080/stream&#10;Picture:  http://10.0.2.16:8080/snapshot.jpg&#10;Size:     640 x 480&#10;Wi-Fi:    AndroidWifi · 2.4 GHz · signal good&#10;Nobody watching, nobody listening&#10;Camera Stream 2.31', '24/12/2026 05:21:41', 'Baby', 'Stream', 'AndroidWifi', 'Sound □□□□□', 'QR', 'Watch', 'Flip', 'Settings']
+  NOT FOUND: ^Picture$
+  NOT FOUND: ^Text in the picture$
+  NOT FOUND: ^Sound and talk$
+  NOT FOUND: ^Keep it running$
+  NOT FOUND: ^Away from home
+  NOT FOUND: ^Advanced$
+  NOT FOUND: ^About$
+  NOT FOUND: ^Picture$
+  NOT FOUND: ^Pictures per second$
+  NOT FOUND: ^5 \(
+  NOT FOUND: Back to Settings
+summary [] None
+--- 3. this phone = watch
+  NOT FOUND: What is this phone
+OK   watch screen topResumedActivity=ActivityRecord{e90727f u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.WatchActivity t8}
+FAIL role 
+OK   opens in watch topResumedActivity=ActivityRecord{e90727f u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.WatchActivity t8}
+--- 4. alarm
+url http://10.0.2.2:8090
+guard service 
+FAIL sound asked 
+OK   no alarm at 10 s 0
+FAIL alarm rings, screen off 0
+alarm sound playing: False
+[]
+OK   stop works ('0', False)
+FAIL listens again by itself 
+OK   alarm note gone 0
+FAIL rings when camera app closed 0
+OK   quiet again 0
+FAIL rings when sound off 0
+FAIL sound comes back 
+OK   quiet 
+OK   service gone after Back 
+--- 5. use this phone as camera
+OK   camera topResumedActivity=ActivityRecord{644b652 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t8}
+OK   role 
+--- 6. an update does not ask
+rming Streamed Install
+Success
+OK   no question topResumedActivity=ActivityRecord{5fca8be u0 com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity t9}None
+crashes: 0
