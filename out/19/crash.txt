@@ -1,0 +1,95 @@
+D/AndroidRuntime( 2179): 
+D/AndroidRuntime( 2179): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2179): CheckJNI is ON
+D/AndroidRuntime( 2179): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2179): Shutting down VM
+D/AndroidRuntime( 2239): 
+D/AndroidRuntime( 2239): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2239): CheckJNI is ON
+D/AndroidRuntime( 2239): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2239): Shutting down VM
+D/AndroidRuntime( 2261): 
+D/AndroidRuntime( 2261): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2261): CheckJNI is ON
+D/AndroidRuntime( 2261): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2261): Shutting down VM
+D/AndroidRuntime( 2277): 
+D/AndroidRuntime( 2277): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2277): CheckJNI is ON
+D/AndroidRuntime( 2277): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2277): Shutting down VM
+D/AndroidRuntime( 2298): 
+D/AndroidRuntime( 2298): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2298): CheckJNI is ON
+D/AndroidRuntime( 2298): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2298): Shutting down VM
+D/AndroidRuntime( 2314): 
+D/AndroidRuntime( 2314): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2314): CheckJNI is ON
+D/AndroidRuntime( 2314): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2314): Shutting down VM
+D/AndroidRuntime( 2330): 
+D/AndroidRuntime( 2330): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2330): CheckJNI is ON
+D/AndroidRuntime( 2330): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2330): Shutting down VM
+D/AndroidRuntime( 2349): 
+D/AndroidRuntime( 2349): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2349): CheckJNI is ON
+D/AndroidRuntime( 2349): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2349): Shutting down VM
+D/AndroidRuntime( 2365): 
+D/AndroidRuntime( 2365): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2365): CheckJNI is ON
+D/AndroidRuntime( 2365): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2365): Shutting down VM
+D/AndroidRuntime( 2382): 
+D/AndroidRuntime( 2382): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2382): CheckJNI is ON
+D/AndroidRuntime( 2382): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2382): Shutting down VM
+D/AndroidRuntime( 2398): 
+D/AndroidRuntime( 2398): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2398): CheckJNI is ON
+D/AndroidRuntime( 2398): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2398): Shutting down VM
+D/AndroidRuntime( 2414): 
+D/AndroidRuntime( 2414): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2414): CheckJNI is ON
+D/AndroidRuntime( 2414): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2414): Shutting down VM
+D/AndroidRuntime( 2430): 
+D/AndroidRuntime( 2430): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2430): CheckJNI is ON
+D/AndroidRuntime( 2430): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2430): Shutting down VM
+D/AndroidRuntime( 2457): 
+D/AndroidRuntime( 2457): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2457): CheckJNI is ON
+D/AndroidRuntime( 2457): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2457): Shutting down VM
+D/AndroidRuntime( 2473): 
+D/AndroidRuntime( 2473): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2473): CheckJNI is ON
+D/AndroidRuntime( 2473): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2473): Shutting down VM
+D/AndroidRuntime( 2489): 
+D/AndroidRuntime( 2489): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2489): CheckJNI is ON
+D/AndroidRuntime( 2489): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 2489): Shutting down VM
+D/AndroidRuntime( 2503): 
+D/AndroidRuntime( 2503): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2503): CheckJNI is ON
+D/AndroidRuntime( 2503): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2503): Shutting down VM
+D/AndroidRuntime( 2516): 
+D/AndroidRuntime( 2516): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2516): CheckJNI is ON
+D/AndroidRuntime( 2516): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2516): Shutting down VM
+D/AndroidRuntime( 2531): 
+D/AndroidRuntime( 2531): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2531): CheckJNI is ON
+D/AndroidRuntime( 2531): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2531): Shutting down VM
