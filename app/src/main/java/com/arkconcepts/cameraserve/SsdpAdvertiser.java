@@ -166,7 +166,7 @@ public class SsdpAdvertiser implements Runnable {
         Context ctx = AndroidApplication.getInstance().getApplicationContext();
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(ctx);
 
-        return preferences.getBoolean("discoverable", true);
+        return preferences.getBoolean("discoverable", true) && !StartActivity.isWatch(ctx);   // 2.31: a phone that only watches is no camera
     }
 
     private String getServiceId() {

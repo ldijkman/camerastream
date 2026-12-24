@@ -91,9 +91,11 @@ Tips
 
 * QR code: at the bottom of the camera screen (QR in the bar shows or hides it). Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
 * Baby camera with sound: tap Sound in the bar at the bottom. The camera screen then shows an orange **Baby** address and QR code: open it on the other phone for the picture, and tap Listen for the sound. Keep that phone out of the baby's room, or you hear an echo.
-* Date, time and camera name in the picture and on the phone screen (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Date format). Settings › Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
+* Date, time and camera name in the picture and on the phone screen (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Text in the picture › Date format). There too, Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
 * Watch from anywhere with Tailscale (the free Tailscale app, Android 8+): the camera screen has a Tailscale ON/OFF button and a second QR code "Away" (100.x address). In Settings › Away from home (Tailscale) you can also let it switch on when the camera starts.
-* Keep the app up to date: Settings › About › Check for updates.
+* Keep the app up to date: Settings › Check for updates.
+* A new phone first asks "What is this phone?": Camera, Baby camera or Watch. Change it later in Settings.
+* Camera Watch (on your own phone) has an alarm: it beeps and vibrates when the camera is gone for 15 seconds, also with the screen off. It is an extra help, not a medical baby monitor.
 
 <img src="docs/img/cam-stamp-garden.jpg" alt="The stream with the date and time top right and the camera name Garden at the bottom" width="360"><br>
 <sub>The stream in a browser: date and time top right, camera name “Garden” bottom middle.</sub>
@@ -113,7 +115,7 @@ Tips
 <img src="docs/img/cam-baby-page.jpg" alt="The Baby page in a browser: live picture, Stop listening button and sound bar" width="360"><br>
 <sub>The Baby page on the other device: live picture, Listen / Stop listening and a sound bar.</sub>
 
-* The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Dim the screen); tap it to light it up.
+* The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Keep it running › Dim the screen); tap it to light it up.
 * Keep the phone on the charger, out of the sun. Check the battery now and then: a phone that stays on the charger for months can swell.
 * Settings: port, camera (front/back), resolution, picture quality (lower = faster on old phones), rotation.
 * Pictures are only made while somebody watches (or asks for a snapshot): that saves power and heat.

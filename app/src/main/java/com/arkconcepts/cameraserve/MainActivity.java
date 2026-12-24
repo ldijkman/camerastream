@@ -92,7 +92,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private TextView tsBtn, mbSound, mbQr, mbWifi;   // 2.26: mbWifi
     private int wifiBars = -2;   // 2.26: which icon is drawn now   // 2.16: menu bar items
     private View menuBar;
-    private boolean soundPref = false, micAsked = false;
+    private boolean soundPref = false, micAsked = false, camAsked = false, permBusy = false;
+    /** 2.31: when the last picture came from the camera (also when nobody watches): /status "live" */
+    private static volatile long lastSeen = -100000;
     private boolean qrShow = true;   // 2.17: the QR button in the bar shows / hides the small QR codes
     private String awayUrl;
     private Bitmap awayBmp;
@@ -126,6 +128,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             frameLock.readLock().unlock();
         }
     }
+
+    /** The camera screen is open and the camera gives pictures. */
+    static boolean isLive() { return android.os.SystemClock.elapsedRealtime() - lastSeen < 6000; }
 
     public static long getFrameTime() {
         return frameTime;
@@ -221,6 +226,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             return;
         }
         sp.edit().putBoolean("loc_asked", true).commit();
+        permBusy = true;
         requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
     }
 
@@ -232,6 +238,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (elsewhere()) return;   // 2.31: first question, or a phone that only watches
         setContentView(R.layout.activity_main);
 
         info = (TextView) findViewById(R.id.info);
@@ -295,7 +302,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
                 PreferenceManager.getDefaultSharedPreferences(MainActivity.this).edit().putBoolean("sound", want).commit();
                 soundPref = want;
                 if (want && !hasMicPermission()) {
-                    if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    micAsked = false;
+                    askNext();
                     return;
                 }
                 applySound();
@@ -375,15 +383,43 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         if (hasCameraPermission()) {
             cacheResolutions();
             started = true;
-            askLocation(false);
-        } else if (Build.VERSION.SDK_INT >= 23) {
+        }   // else: askNext() in onResume
+    }
+
+    /** 2.31: a new phone: "What is this phone?"; a parent's phone: straight to Camera Watch. */
+    private boolean elsewhere() {
+        Class<?> to = StartActivity.mustAsk(this) ? StartActivity.class : StartActivity.isWatch(this) ? WatchActivity.class : null;
+        if (to == null) return false;
+        toSettings = true;
+        startActivity(new Intent(this, to));
+        finish();
+        return true;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {   // 2.31: from "What is this phone?" in Settings
+        super.onNewIntent(i);
+        micAsked = false;
+        elsewhere();
+    }
+
+    /** 2.31: one Android question at a time (a second one while the first is open is refused at once): camera, microphone, Wi-Fi name. */
+    private void askNext() {
+        if (Build.VERSION.SDK_INT < 23 || permBusy || isFinishing()) return;
+        if (!hasCameraPermission()) {
+            if (camAsked) return;
+            camAsked = permBusy = true;
             requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
-        }
+        } else if (soundPref && !hasMicPermission() && !micAsked) {
+            micAsked = permBusy = true;
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+        } else askLocation(false);
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        if (requestCode == REQ_MIC) {
+        permBusy = false;
+        if (requestCode == REQ_MIC && grantResults.length > 0) {
             boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             if (!ok) {
                 soundPref = false;
@@ -391,18 +427,17 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
                 Toast.makeText(this, "Sound needs the microphone. It stays off.", Toast.LENGTH_LONG).show();
             }
             applySound();
+        }
+        if (requestCode == REQ_LOC) updateInfo();
+        if (requestCode != REQ_CAMERA) {
+            askNext();
             return;
         }
-        if (requestCode == REQ_LOC) {
-            updateInfo();
-            return;
-        }
-        if (requestCode != REQ_CAMERA) return;
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             cacheResolutions();
             started = true;
             openCamAndPreview();
-            askLocation(false);
+            askNext();
         } else {
             Toast.makeText(this, "Camera Stream needs the camera to work.", Toast.LENGTH_LONG).show();
         }
@@ -416,6 +451,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         loadPreferences();
 
         if (started) openCamAndPreview();
+        askNext();
 
         if (!ssdpThread.isAlive()) ssdpThread.start();
         if (!serverThread.isAlive()) serverThread.start();
@@ -479,6 +515,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     // Hide the status bar and the 3 buttons at the bottom (Android 4.4+): a swipe from the edge shows them for a moment
     private void applyBars() {
+        if (permBusy || !hasCameraPermission()) return;   // 2.31: Android's "Viewing full screen" hint would cover its own questions
         View d = getWindow().getDecorView();
         if (Build.VERSION.SDK_INT >= 19 && hideBars) {
             d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -896,6 +933,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     /** Somebody is watching or just asked for a picture, and it is time for the next one (Settings: Pictures per second). */
     @Override
     public boolean wanted() {
+        lastSeen = android.os.SystemClock.elapsedRealtime();
         // Only make JPEGs when somebody watches or just asked for a picture: saves a lot of CPU on old phones
         if (MjpegServer.getClients() == 0 && System.currentTimeMillis() > wantFramesUntil) return false;
         int px = previewWidth * previewHeight, fps = fpsMax;
@@ -945,11 +983,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         soundPref = preferences.getBoolean("sound", false);
         qrShow = preferences.getBoolean("qr_show", true);
         showQrRow();
-        if (soundPref && !hasMicPermission() && !micAsked && Build.VERSION.SDK_INT >= 23) {
-            micAsked = true;
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
-        }
-        applySound();
+        applySound();   // (askNext in onResume asks for the microphone)
         // 2.11: places per label; settings of 2.10 (one "stamp" style) are carried over once
         if (!preferences.contains("stamp_pos") && preferences.contains("stamp")) {
             String s = preferences.getString("stamp", "a"), tp = "bl", np = "off", lk = "outline";

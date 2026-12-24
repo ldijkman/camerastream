@@ -1,103 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 2.31: a short first page; the rest in pages (nested screens). "back_…" closes a page. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <Preference
         android:key="close_top"
         android:persistent="false"
         android:title="×  Close settings"
         android:summary="Back to the camera" />
-    <EditTextPreference
-        android:defaultValue="8080"
-        android:key="port"
-        android:inputType="number"
-        android:title="Port number" />
-    <ListPreference
-        android:defaultValue="0"
-        android:key="cam"
-        android:dialogTitle="Which camera should film?"
-        android:title="Which camera" />
-    <ListPreference
-        android:defaultValue="640x480"
-        android:key="resolution"
-        android:title="Picture size" />
-    <ListPreference
-        android:defaultValue="0"
-        android:entries="@array/FpsText"
-        android:entryValues="@array/Fps"
-        android:key="fps"
-        android:title="Pictures per second" />
-    <ListPreference
-        android:defaultValue="60"
-        android:entries="@array/QualityText"
-        android:entryValues="@array/Quality"
-        android:key="quality"
-        android:title="Picture quality" />
-    <ListPreference
-        android:defaultValue="0"
-        android:entries="@array/RotationText"
-        android:entryValues="@array/Rotation"
-        android:key="rotation"
-        android:title="Rotation" />
-    <ListPreference
-        android:defaultValue="bl"
-        android:entries="@array/PosText"
-        android:entryValues="@array/Pos"
-        android:key="stamp_pos"
-        android:dialogTitle="Where should the date and time go?"
-        android:title="Time position" />
-    <ListPreference
-        android:defaultValue="dmy"
-        android:entries="@array/DateText"
-        android:entryValues="@array/Date"
-        android:key="date_fmt"
-        android:title="Date format" />
-    <ListPreference
-        android:defaultValue="off"
-        android:entries="@array/PosText"
-        android:entryValues="@array/Pos"
-        android:key="name_pos"
-        android:dialogTitle="Where should the camera name go?"
-        android:title="Camera name position" />
-    <ListPreference
-        android:defaultValue="off"
-        android:entries="@array/PosText"
-        android:entryValues="@array/Pos"
-        android:key="count_pos"
-        android:dialogTitle="Where should the number of viewers go?"
-        android:title="Viewers position" />
+    <Preference
+        android:key="role_pick"
+        android:persistent="false"
+        android:title="What is this phone?" />
     <EditTextPreference
         android:defaultValue=""
         android:key="cam_name"
         android:title="Camera name"
         android:dialogTitle="Camera name" />
-    <ListPreference
-        android:defaultValue="outline"
-        android:entries="@array/LookText"
-        android:entryValues="@array/Look"
-        android:key="stamp_look"
-        android:title="Text look" />
-    <ListPreference
-        android:defaultValue="30"
-        android:entries="@array/DimText"
-        android:entryValues="@array/Dim"
-        android:key="dim"
-        android:title="Dim the screen"
-        android:summary="The screen has to stay on for the camera to work; dimming saves power. Tap the screen to light it up again." />
-    <CheckBoxPreference
-        android:defaultValue="true"
-        android:key="run_on_boot"
-        android:title="Run on startup/reboot"
-        android:summary="Works on older Android. Android 10 and newer do not allow it; open the app yourself after a reboot." />
-    <CheckBoxPreference
-        android:defaultValue="false"
-        android:key="allow_all_ips"
-        android:title="Allow access from all IPs (DANGEROUS!)"
-        android:summary="Off: only your home network (and Tailscale 100.x) can watch." />
-    <CheckBoxPreference
-        android:defaultValue="true"
-        android:key="above_lock_screen"
-        android:title="Appear above the lock screen"
-        android:summary="This also helps to keep the app running after the screen turns off" />
-    <PreferenceCategory android:title="Harder to exit">
+    <PreferenceScreen
+        android:key="pg_picture"
+        android:persistent="false"
+        android:title="Picture">
+        <Preference
+            android:key="back_picture"
+            android:persistent="false"
+            android:title="‹  Back to Settings" />
+        <ListPreference
+            android:defaultValue="0"
+            android:key="cam"
+            android:dialogTitle="Which camera should film?"
+            android:title="Which camera" />
+        <ListPreference
+            android:defaultValue="640x480"
+            android:key="resolution"
+            android:title="Picture size" />
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/FpsText"
+            android:entryValues="@array/Fps"
+            android:key="fps"
+            android:title="Pictures per second" />
+        <ListPreference
+            android:defaultValue="60"
+            android:entries="@array/QualityText"
+            android:entryValues="@array/Quality"
+            android:key="quality"
+            android:title="Picture quality" />
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/RotationText"
+            android:entryValues="@array/Rotation"
+            android:key="rotation"
+            android:title="Rotation" />
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="pg_text"
+        android:persistent="false"
+        android:title="Text in the picture">
+        <Preference
+            android:key="back_text"
+            android:persistent="false"
+            android:title="‹  Back to Settings" />
+        <ListPreference
+            android:defaultValue="bl"
+            android:entries="@array/PosText"
+            android:entryValues="@array/Pos"
+            android:key="stamp_pos"
+            android:dialogTitle="Where should the date and time go?"
+            android:title="Time position" />
+        <ListPreference
+            android:defaultValue="dmy"
+            android:entries="@array/DateText"
+            android:entryValues="@array/Date"
+            android:key="date_fmt"
+            android:title="Date format" />
+        <ListPreference
+            android:defaultValue="off"
+            android:entries="@array/PosText"
+            android:entryValues="@array/Pos"
+            android:key="name_pos"
+            android:dialogTitle="Where should the camera name go?"
+            android:title="Camera name position" />
+        <ListPreference
+            android:defaultValue="off"
+            android:entries="@array/PosText"
+            android:entryValues="@array/Pos"
+            android:key="count_pos"
+            android:dialogTitle="Where should the number of viewers go?"
+            android:title="Viewers position" />
+        <ListPreference
+            android:defaultValue="outline"
+            android:entries="@array/LookText"
+            android:entryValues="@array/Look"
+            android:key="stamp_look"
+            android:title="Text look" />
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="pg_sound"
+        android:persistent="false"
+        android:title="Sound and talk">
+        <Preference
+            android:key="back_sound"
+            android:persistent="false"
+            android:title="‹  Back to Settings" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="sound"
+            android:title="Sound"
+            android:summaryOn="ON: the microphone listens while the camera screen is open. Listen at /audio.wav or on the page /. Also the Sound button in the bar."
+            android:summaryOff="OFF: the microphone is closed. Switch it on here or with Sound in the bar at the bottom." />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="talk_ok"
+            android:title="Talk back"
+            android:summaryOn="ON: a parent with Camera Watch (on another phone) can talk through this phone's speaker. Turn the media volume up."
+            android:summaryOff="OFF: nobody can talk through this phone's speaker." />
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="pg_run"
+        android:persistent="false"
+        android:title="Keep it running">
+        <Preference
+            android:key="back_run"
+            android:persistent="false"
+            android:title="‹  Back to Settings" />
+        <ListPreference
+            android:defaultValue="30"
+            android:entries="@array/DimText"
+            android:entryValues="@array/Dim"
+            android:key="dim"
+            android:title="Dim the screen"
+            android:summary="The screen has to stay on for the camera to work; dimming saves power. Tap the screen to light it up again." />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="run_on_boot"
+            android:title="Run on startup/reboot"
+            android:summary="Works on older Android. Android 10 and newer do not allow it; open the app yourself after a reboot." />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="above_lock_screen"
+            android:title="Appear above the lock screen"
+            android:summary="This also helps to keep the app running after the screen turns off" />
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="back_twice"
@@ -118,37 +159,15 @@
             android:key="pin_screen"
             android:title="Pin the screen (strongest)"
             android:summary="Android 5 and newer: the phone asks to pin this app. To leave, hold Back and Recents together. If nothing happens, turn on App pinning in the phone's Settings (Security)." />
-    </PreferenceCategory>
-    <CheckBoxPreference
-        android:defaultValue="true"
-        android:key="discoverable"
-        android:title="Discoverable with SSDP"
-        android:summary="Our Scan &amp; Control app (Cameras › Find cameras) finds this phone by itself. Only answers on your own network." />
-    <EditTextPreference
-        android:key="ssdp_id"
-        android:title="SSDP service identifier"
-        android:enabled="false"
-        android:selectable="false"
-        android:shouldDisableView="false" />
-    <PreferenceCategory android:title="Sound and talk (baby camera)">
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="sound"
-            android:title="Sound"
-            android:summaryOn="ON: the microphone listens while the camera screen is open. Listen at /audio.wav or on the page /. Also the Sound button in the bar."
-            android:summaryOff="OFF: the microphone is closed. Switch it on here or with Sound in the bar at the bottom." />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="talk_ok"
-            android:title="Talk back"
-            android:summaryOn="ON: a parent with Camera Watch (on another phone) can talk through this phone's speaker. Turn the media volume up."
-            android:summaryOff="OFF: nobody can talk through this phone's speaker." />
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="pg_away"
+        android:persistent="false"
+        android:title="Away from home (Tailscale)">
         <Preference
-            android:key="watch"
-            android:title="👀 Watch another camera"
-            android:summary="Use this phone as the parent's phone: watch, listen and talk to a camera phone. Also the Camera Watch icon." />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="Away from home (Tailscale)">
+            android:key="back_away"
+            android:persistent="false"
+            android:title="‹  Back to Settings" />
         <Preference
             android:key="ts_toggle"
             android:persistent="false"
@@ -162,12 +181,53 @@
             android:key="ts_open"
             android:persistent="false"
             android:title="Open the Tailscale app" />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="About">
+    </PreferenceScreen>
+    <Preference
+        android:key="watch"
+        android:title="Watch another camera"
+        android:summary="Use this phone as the parent's phone: watch, listen and talk to a camera phone. Also the Camera Watch icon." />
+    <PreferenceScreen
+        android:key="pg_adv"
+        android:persistent="false"
+        android:title="Advanced">
         <Preference
-            android:key="check_update"
+            android:key="back_adv"
             android:persistent="false"
-            android:title="Check for updates" />
+            android:title="‹  Back to Settings" />
+        <EditTextPreference
+            android:defaultValue="8080"
+            android:key="port"
+            android:inputType="number"
+            android:title="Port number" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="discoverable"
+            android:title="Discoverable"
+            android:summary="Camera Watch and our Scan &amp; Control app find this phone by itself. Only answers on your own network." />
+        <EditTextPreference
+            android:key="ssdp_id"
+            android:title="Its id on the network (SSDP)"
+            android:enabled="false"
+            android:selectable="false"
+            android:shouldDisableView="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="allow_all_ips"
+            android:title="Allow access from all IPs (DANGEROUS!)"
+            android:summary="Off: only your home network (and Tailscale 100.x) can watch." />
+    </PreferenceScreen>
+    <Preference
+        android:key="check_update"
+        android:persistent="false"
+        android:title="Check for updates" />
+    <PreferenceScreen
+        android:key="pg_about"
+        android:persistent="false"
+        android:title="About">
+        <Preference
+            android:key="back_about"
+            android:persistent="false"
+            android:title="‹  Back to Settings" />
         <Preference
             android:title="Website: how to, video, tested phones"
             android:summary="ldijkman.github.io (opens the browser)">
@@ -187,14 +247,14 @@
             <intent android:action="android.intent.action.VIEW"
                 android:data="https://paypal.me/ldijkman" />
         </Preference>
-    </PreferenceCategory>
-    <EditTextPreference
-        android:key="app_version"
-        android:title="App version"
-        android:enabled="false"
-        android:persistent="false"
-        android:selectable="false"
-        android:shouldDisableView="false" />
+        <EditTextPreference
+            android:key="app_version"
+            android:title="App version"
+            android:enabled="false"
+            android:persistent="false"
+            android:selectable="false"
+            android:shouldDisableView="false" />
+    </PreferenceScreen>
     <Preference
         android:key="close_bottom"
         android:persistent="false"
