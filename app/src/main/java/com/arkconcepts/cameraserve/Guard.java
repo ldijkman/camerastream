@@ -56,6 +56,12 @@ public class Guard extends Service {
         c.startService(new Intent(c, Guard.class).putExtra("base", url));
     }
 
+    /** Stop the noise; it goes on watching, and rings again after the next good contact is lost. */
+    static void mute(Context c) {
+        ringing = false;
+        try { ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).cancel(N_ALARM); } catch (Exception e) { }
+    }
+
     static void stop(Context c) {
         ringing = false;
         c.stopService(new Intent(c, Guard.class));
