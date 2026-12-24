@@ -79,7 +79,7 @@ public class WatchActivity extends Activity {
     private volatile String base = null;   // http://host:port
     private volatile int videoGen = 0, listenGen = 0, statGen = 0, talkGen = 0;
     private volatile boolean camSound = true, camTalk = true, camOld = false, camBusy = false;
-    private volatile int camLevel = 0;
+    private volatile int camLevel = 0, camMiss = 0;   // camMiss: /status did not answer so many times
     private volatile boolean listening = false, talking = false;
     private volatile AudioTrack listenTrack = null;
     private Thread talkThread = null;
@@ -438,6 +438,7 @@ public class WatchActivity extends Activity {
                 while (g == statGen && b.equals(base)) {
                     try {
                         final JSONObject j = new JSONObject(get(b + "/status", 3000));
+                        camMiss = 0;
                         camSound = j.optBoolean("sound", false);
                         camLevel = j.optInt("level", 0);
                         camOld = !j.has("talk");
@@ -450,7 +451,9 @@ public class WatchActivity extends Activity {
                             if (n != null && n.length() > 0 && base != null) title.setText(n + " \u00B7 " + base.substring(7));
                             showItems();
                         } });
-                    } catch (Exception e) { }
+                    } catch (Exception e) {
+                        if (++camMiss >= 3) ui.post(new Runnable() { @Override public void run() { if (g == statGen) showItems(); } });
+                    }
                     try { Thread.sleep(1000); } catch (InterruptedException ie) { return; }
                 }
             }
@@ -459,7 +462,8 @@ public class WatchActivity extends Activity {
 
     /** Listen and Talk labels from the camera's state */
     private void showItems() {
-        if (!camSound) { listenBtn.setText("Sound off\non camera"); listenBtn.setTextColor(listening ? 0xffff6b6b : 0xffaaaaaa); }
+        if (camMiss >= 3) { listenBtn.setText((listening ? "Listening" : "Listen") + "\nno camera"); listenBtn.setTextColor(0xffff6b6b); }   // never an old green meter
+        else if (!camSound) { listenBtn.setText("Sound off\non camera"); listenBtn.setTextColor(listening ? 0xffff6b6b : 0xffaaaaaa); }
         else {
             listenBtn.setText((listening ? "Listening" : "Listen") + "\n" + meter(camLevel));
             listenBtn.setTextColor(camLevel >= 70 ? 0xffff6b6b : camLevel >= 40 ? 0xfff5a623 : listening ? 0xff3ddc84 : Color.WHITE);
@@ -768,7 +772,7 @@ public class WatchActivity extends Activity {
         stopTalk();
         if (listening) setListen(false, false);
         listenGen++;
-        camSound = true; camTalk = true; camOld = false; camBusy = false; camLevel = 0;
+        camSound = true; camTalk = true; camOld = false; camBusy = false; camLevel = 0; camMiss = 0;
         showItems();
     }
 
