@@ -398,6 +398,9 @@ public class WatchActivity extends Activity {
         if (a.length() == 0) { Toast.makeText(this, "Type the camera's address", Toast.LENGTH_SHORT).show(); return; }
         if (a.indexOf(':') < 0) a += ":8080";
         base = "http://" + a;
+        try {   // 2.31: the keyboard stayed open over the picture
+            ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(addr.getWindowToken(), 0);
+        } catch (Exception e) { }
         alarmOff = false;
         prefs.edit().putString("watch_url", base).commit();
         ((View) pick.getParent()).setVisibility(View.GONE);
