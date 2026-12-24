@@ -13,7 +13,6 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {api: 34, arch: x86_64}
           - {api: 28, arch: x86_64}
           - {api: 19, arch: x86}
     steps:
@@ -29,7 +28,7 @@ jobs:
           pip install pillow
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 14
         with:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.arch }}

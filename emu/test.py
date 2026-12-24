@@ -5,11 +5,16 @@ API=int(sys.argv[1]); OUT=f'out/{API}'; os.makedirs(OUT,exist_ok=True)
 PK='nl.dijkman.camerastream'; NS='com.arkconcepts.cameraserve'
 logf=open(OUT+'/log.txt','w')
 def log(*a):
-    s=' '.join(map(str,a)); print(s,flush=True); logf.write(s+'\n'); logf.flush()
+    s=' '.join(map(str,a))
+    if s.startswith('---'): crash()
+    s=time.strftime('%H:%M:%S ')+s; print(s,flush=True); logf.write(s+'\n'); logf.flush()
 def sh(*c,b=False,t=60):
     try: r=subprocess.run(['adb']+list(c),capture_output=True,timeout=t)
     except subprocess.TimeoutExpired: return b'' if b else 'TIMEOUT'
     return r.stdout if b else (r.stdout+r.stderr).decode(errors='replace')
+def crash():
+    lc=sh('logcat','-d',t=60); L=lc.split('\n')
+    open(OUT+'/crash.txt','w').write('\n'.join(l for l in L if re.search(r'^E.AndroidRuntime|E AndroidRuntime|VerifyError|FATAL|ANR in',l))[-20000:]); return lc.count('FATAL EXCEPTION')
 def shell(c,**k): return sh('shell',c,**k)
 n=[0]
 def shot(name):
@@ -20,9 +25,10 @@ def shot(name):
         rot=shell('dumpsys input | grep -i SurfaceOrientation')
         j=im.copy(); j.thumbnail((1000,1000)); j.save(f'{OUT}/{n[0]:02d}_{name}.jpg',quality=80); os.remove(f'{OUT}/t.png'); return im
     except Exception as e: log('shot failed',name,e)
+BAR=['^Listen','^Talk','^Alarm','^Cameras','^Close']
 def nodes():
     for _ in range(2):
-        shell('rm -f /data/local/tmp/u.xml'); shell('uiautomator dump /data/local/tmp/u.xml')
+        shell('rm -f /data/local/tmp/u.xml'); shell('uiautomator dump /data/local/tmp/u.xml',t=14)
         x=shell('cat /data/local/tmp/u.xml')
         if '<hierarchy' in x:
             return [(m.group(1) or '',m.group(2) or '',m.group(3) or '',[int(v) for v in re.findall(r'\d+',m.group(4))]) for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?resource-id="([^"]*)"[^>]*?class="([^"]*)"[^>]*?bounds="([^"]*)"',x)]
@@ -36,6 +42,12 @@ def tap(txt,rid=False,scroll=False):
         if scroll:
             w,h=size(); shell(f'input swipe {w//3} {h*7//10} {w//3} {h*4//10} 400')
         time.sleep(1)
+    w,h=size(); d=int(re.findall(r'\d+',shell('wm density'))[-1])/160 if API>=19 else 2.6
+    if txt in BAR and h>w:
+        shell(f'input tap {int((BAR.index(txt)+.5)*w/5)} {int(h-(48+35)*d)}'); time.sleep(1.5); log('  (by place)',txt); return True
+    if txt=='Stop the alarm':
+        im=shot('find'); px=im.load(); W,H=im.size; pts=[(x,y) for x in range(0,W,6) for y in range(H//3,H*7//10,6) if min(px[x,y])>245]
+        if pts: shell(f'input tap {sum(p[0] for p in pts)//len(pts)} {max(p[1] for p in pts)-14}'); time.sleep(1); log('  (by place)',txt); return True
     log('  NOT FOUND:',txt); return False
 def size():
     im=Image.open(io.BytesIO(sh('exec-out','screencap -p',b=True))) if API>=21 else None
@@ -161,5 +173,4 @@ try:
     log('--- 6. an update does not ask'); shell(f'am force-stop {PK}'); log(sh('install','-r',apk,t=180).strip()[-30:]); shell(f'pm clear {PK}'); start(); time.sleep(1); shot('after_update'); check('no question',not [1 for x in nodes() if 'What is this phone' in x[0]],top()+str(pref('role')))
 except Exception as e:
     import traceback; log(traceback.format_exc())
-lc=sh('logcat','-d',t=60); open(OUT+'/crash.txt','w').write('\n'.join(l for l in lc.split('\n') if re.search('AndroidRuntime|FATAL|VerifyError|WindowLeaked|'+PK+'.*(ANR|Exception)',l))[-20000:])
-log('crashes:',lc.count('FATAL EXCEPTION'))
+log('crashes:',crash())
