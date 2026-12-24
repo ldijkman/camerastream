@@ -13,7 +13,6 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {api: 28, arch: x86_64}
           - {api: 19, arch: x86}
     steps:
       - uses: actions/checkout@v4
@@ -22,10 +21,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.7'}
       - run: gradle assembleDebug --no-daemon -q
-      - run: |
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           pip install pillow
+          gh release download v2.30-build-69 -p '*.apk' -O old.apk
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
         timeout-minutes: 14
@@ -36,7 +37,7 @@ jobs:
           profile: pixel
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           disable-animations: true
-          script: python3 emu/test.py ${{ matrix.api }} || true
+          script: python3 emu/old.py || true
       - if: always()
         run: |
           mkdir -p out
