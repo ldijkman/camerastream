@@ -55,11 +55,12 @@ import java.util.regex.Pattern;
  * plays its sound (Listen) and sends this phone's microphone to it while you talk (POST /talk).
  * 2.29: a menu bar like the camera screen (Listen with a sound meter, Talk = tap to start / tap to stop or hold,
  * Cameras, Close); opens the last camera straight away and remembers Listen.
+ * 2.31: Alarm (Guard): beeps when the connection drops, also with the screen off. On together with Listen, or with its own button.
  * A real app may use the microphone without https; a web page on http:// may not.
  * No libraries: works on Android 2.3 too.
  */
 public class WatchActivity extends Activity {
-    private static final int REQ_MIC = 7;
+    private static final int REQ_MIC = 7, REQ_NOTE = 8;
     private static final String ST = "urn:arkconcepts-com:service:camera-mjpeg:1";
 
     private final Handler ui = new Handler();
@@ -68,7 +69,12 @@ public class WatchActivity extends Activity {
     private TextView state, title;
     private EditText addr;
     private LinearLayout pick, found, bar;
-    private TextView listenBtn, talkBtn;
+    private TextView listenBtn, talkBtn, alarmBtn, alarmText;
+    private LinearLayout alarmBox;
+    private Button alarmStop;
+    private boolean noteAsked = false;
+    private boolean alarmOff = false;   // switched off by hand: only until a camera is opened again (never silently off the next night)
+    private static WatchActivity me = null;   // for Stop watching in the notification
 
     private volatile String base = null;   // http://host:port
     private volatile int videoGen = 0, listenGen = 0, statGen = 0, talkGen = 0;
@@ -81,6 +87,7 @@ public class WatchActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        me = this;
         prefs = PreferenceManager.getDefaultSharedPreferences(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -199,7 +206,10 @@ public class WatchActivity extends Activity {
         lp.topMargin = dp(8);
         pick.addView(gob, lp);
         Button cam = btn("\uD83D\uDCF7 Use this phone as the camera", 0xff2a3448, Color.WHITE);
-        cam.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
+        cam.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            prefs.edit().putString("role", "cam").commit();   // 2.31: this phone is a camera from now on
+            startActivity(new android.content.Intent(WatchActivity.this, MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish(); } });
         lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = dp(26);
         pick.addView(cam, lp);
@@ -232,11 +242,22 @@ public class WatchActivity extends Activity {
                 return true;
             }
         });
+        alarmBtn = item("Alarm\noff", android.R.drawable.ic_lock_idle_alarm);
+        alarmBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            boolean on = !alarmWanted();
+            alarmOff = !on;
+            prefs.edit().putBoolean("watch_alarm", on).commit();
+            syncGuard();
+            if (on) {   // hear it once: is this phone loud enough?
+                Toast.makeText(WatchActivity.this, "Alarm ON. This is how it sounds. It rings when the connection is gone for 15 seconds, also with the screen off.", Toast.LENGTH_LONG).show();
+                new Thread(new Runnable() { @Override public void run() { Guard.beep(); } }).start();
+            } else Toast.makeText(WatchActivity.this, "Alarm OFF: you get no sound when the connection drops", Toast.LENGTH_LONG).show();
+        } });
         TextView cams = item("Cameras\n", android.R.drawable.ic_menu_camera);
         cams.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showPick(); find(); } });
         TextView close = item("Close\n", android.R.drawable.ic_menu_close_clear_cancel);
         close.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
-        for (TextView t : new TextView[]{listenBtn, talkBtn, cams, close})
+        for (TextView t : new TextView[]{listenBtn, talkBtn, alarmBtn, cams, close})
             bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
 
@@ -249,12 +270,34 @@ public class WatchActivity extends Activity {
         sp.bottomMargin = dp(84);
         root.addView(state, sp);
 
+        // 2.31: the alarm box, over the picture: red while the connection is gone, orange afterwards (from .. to ..)
+        alarmBox = new LinearLayout(this);
+        alarmBox.setOrientation(LinearLayout.VERTICAL);
+        alarmBox.setGravity(Gravity.CENTER_HORIZONTAL);
+        alarmBox.setPadding(dp(18), dp(14), dp(18), dp(14));
+        alarmBox.setVisibility(View.GONE);
+        alarmText = new TextView(this);
+        alarmText.setTextColor(Color.WHITE);
+        alarmText.setTextSize(19);
+        alarmText.setGravity(Gravity.CENTER);
+        alarmBox.addView(alarmText, new LinearLayout.LayoutParams(-2, -2));
+        alarmStop = btn("Stop the alarm", Color.WHITE, 0xffb71c1c);
+        alarmStop.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            if (Guard.why != null) Guard.ringing = false; else Guard.lastLoss = null;
+            showAlarm(); } });
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-2, -2);
+        ap.topMargin = dp(10);
+        alarmBox.addView(alarmStop, ap);
+        root.addView(alarmBox, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+
         setContentView(root);
     }
 
     private void showPick() {
-        stopAll();
         base = null;
+        stopAll();
+        syncGuard();
+        showAlarm();
         pic.setImageBitmap(null);
         title.setText("");
         state.setText("");
@@ -298,6 +341,8 @@ public class WatchActivity extends Activity {
                     if (s != null) s.close();
                     if (lock != null && lock.isHeld()) lock.release();
                 }
+                for (java.util.Iterator<String> it = got.keySet().iterator(); it.hasNext(); )   // 2.31: not this phone itself
+                    if (isMe(it.next())) it.remove();
                 for (String k : got.keySet()) {   // the camera's own name
                     try { got.put(k, new JSONObject(get(k + "/status", 3000)).optString("camera", "")); } catch (Exception e) { }
                 }
@@ -306,7 +351,7 @@ public class WatchActivity extends Activity {
                         if (g != findGen) return;
                         found.removeAllViews();
                         if (got.isEmpty()) {
-                            t.setText("No camera found. Is Camera Stream open on the other phone, with Settings \u203A Discoverable on? You can also type its address below.");
+                            t.setText("No camera found. Is Camera Stream open on the other phone, with Settings \u203A Advanced \u203A Discoverable on? You can also type its address below.");
                             found.addView(t);
                             return;
                         }
@@ -325,7 +370,11 @@ public class WatchActivity extends Activity {
         }).start();
     }
 
-    private static String get(String url, int ms) throws Exception {
+    private static boolean isMe(String url) {
+        try { return java.net.NetworkInterface.getByInetAddress(java.net.InetAddress.getByName(new URL(url).getHost())) != null; } catch (Exception e) { return false; }
+    }
+
+    static String get(String url, int ms) throws Exception {
         java.net.HttpURLConnection h = (java.net.HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(ms);
         h.setReadTimeout(ms);
@@ -349,6 +398,7 @@ public class WatchActivity extends Activity {
         if (a.length() == 0) { Toast.makeText(this, "Type the camera's address", Toast.LENGTH_SHORT).show(); return; }
         if (a.indexOf(':') < 0) a += ":8080";
         base = "http://" + a;
+        alarmOff = false;
         prefs.edit().putString("watch_url", base).commit();
         ((View) pick.getParent()).setVisibility(View.GONE);
         bar.setVisibility(View.VISIBLE);
@@ -357,6 +407,7 @@ public class WatchActivity extends Activity {
         startVideo();
         startStatus();
         if (prefs.getBoolean("watch_listen", false)) setListen(true, false);   // 2.29: Listen stays on for next time
+        else syncGuard();
     }
 
     /** 2.29: every second the camera's /status: name, sound meter, sound / talk back on, someone else talking */
@@ -391,7 +442,7 @@ public class WatchActivity extends Activity {
 
     /** Listen and Talk labels from the camera's state */
     private void showItems() {
-        if (!camSound && !listening) { listenBtn.setText("Sound off\non camera"); listenBtn.setTextColor(0xffaaaaaa); }
+        if (!camSound) { listenBtn.setText("Sound off\non camera"); listenBtn.setTextColor(listening ? 0xffff6b6b : 0xffaaaaaa); }
         else {
             listenBtn.setText((listening ? "Listening" : "Listen") + "\n" + meter(camLevel));
             listenBtn.setTextColor(camLevel >= 70 ? 0xffff6b6b : camLevel >= 40 ? 0xfff5a623 : listening ? 0xff3ddc84 : Color.WHITE);
@@ -472,6 +523,8 @@ public class WatchActivity extends Activity {
     private void setListen(boolean on, boolean save) {
         listening = on;
         if (save) prefs.edit().putBoolean("watch_listen", on).commit();
+        Guard.wantSound = on;
+        syncGuard();
         showItems();
         final int g = ++listenGen;
         if (!on) { AudioTrack t = listenTrack; if (t != null) try { t.pause(); t.flush(); } catch (Exception e) { } return; }
@@ -479,6 +532,7 @@ public class WatchActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
+                boolean heard = false;
                 while (g == listenGen && b != null && b.equals(base)) {
                     Socket s = null;
                     AudioTrack t = null;
@@ -493,6 +547,7 @@ public class WatchActivity extends Activity {
                         InputStream in = new BufferedInputStream(s.getInputStream(), 8192);
                         String first = line(in);
                         if (first == null || !first.contains(" 200")) {
+                            if (heard) throw new Exception("sound is off for now");   // 2.31: it was on: keep trying, so it comes back by itself
                             ui.post(new Runnable() { @Override public void run() {
                                 Toast.makeText(WatchActivity.this, "Sound is off on the camera phone (Sound in its bar at the bottom)", Toast.LENGTH_LONG).show();
                                 if (g == listenGen) setListen(false, false); } });
@@ -508,6 +563,7 @@ public class WatchActivity extends Activity {
                         t = new AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
                                 Math.max(min, rate / 2), AudioTrack.MODE_STREAM);
                         listenTrack = t;
+                        heard = true;
                         t.play();
                         byte[] buf = new byte[rate / 25 * 2];
                         int keep = -1;
@@ -534,6 +590,61 @@ public class WatchActivity extends Activity {
         }).start();
     }
 
+    // ---------- 2.31: alarm ----------
+    /** Together with Listen (the baby camera), or switched on by hand for a camera without sound. */
+    private boolean alarmWanted() { return !alarmOff && (listening || prefs.getBoolean("watch_alarm", false)); }
+
+    private void syncGuard() {
+        String b = base;
+        if (b == null || !alarmWanted()) { if (Guard.running) Guard.stop(this); }
+        else if (!Guard.running || !b.equals(Guard.base)) {
+            try { Guard.start(this, b); } catch (Exception e) { }   // alarmTick tries again; until then the bar says "waiting"
+            if (Build.VERSION.SDK_INT >= 33 && !noteAsked && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                noteAsked = true;   // the alarm rings without it too; with it there is a Stop button in the notification
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTE);
+            }
+        }
+        showAlarm();
+    }
+
+    /** Stop watching in the notification: also the sound */
+    static void guardStopped() {
+        final WatchActivity a = me;
+        if (a != null) a.ui.post(new Runnable() { @Override public void run() {
+            if (a.listening) a.setListen(false, false);
+            a.alarmOff = true;
+            a.showAlarm(); } });
+    }
+
+    private void showAlarm() {
+        if (alarmBtn == null) return;
+        boolean want = base != null && alarmWanted();
+        String why = Guard.why, loss = Guard.lastLoss;
+        alarmBtn.setText("Alarm\n" + (!want ? "off" : why != null ? "no camera" : Guard.armed ? "on" : "waiting"));
+        alarmBtn.setTextColor(!want ? 0xffaaaaaa : why != null ? 0xffff6b6b : Guard.armed ? 0xff3ddc84 : 0xfff5a623);
+        if (want && why != null) {
+            alarmText.setText(why + "\nsince " + Guard.time(Guard.lostAt));
+            alarmBox.setBackgroundColor(0xe6b71c1c);
+            alarmStop.setText("Stop the alarm");
+            alarmStop.setVisibility(Guard.ringing ? View.VISIBLE : View.GONE);
+            alarmBox.setVisibility(View.VISIBLE);
+        } else if (want && loss != null) {
+            alarmText.setText("Connected again.\nThe camera was gone from " + loss);
+            alarmBox.setBackgroundColor(0xe68a5a00);
+            alarmStop.setText("OK");
+            alarmStop.setVisibility(View.VISIBLE);
+            alarmBox.setVisibility(View.VISIBLE);
+        } else alarmBox.setVisibility(View.GONE);
+    }
+
+    private final Runnable alarmTick = new Runnable() {
+        @Override public void run() {
+            if (base != null && alarmWanted() && !Guard.running) syncGuard();
+            showAlarm();
+            ui.postDelayed(this, 1000);
+        }
+    };
+
     // ---------- talk (hold the button): this phone's microphone → POST /talk on the camera ----------
     private boolean micOk() {
         if (Build.VERSION.SDK_INT < 23) return true;
@@ -544,6 +655,7 @@ public class WatchActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == REQ_NOTE) return;
         if (code == REQ_MIC && (r.length == 0 || r[0] != PackageManager.PERMISSION_GRANTED))
             Toast.makeText(this, "Talking needs the microphone", Toast.LENGTH_LONG).show();
         else if (code == REQ_MIC) Toast.makeText(this, "OK: now tap Talk (or hold it) to talk", Toast.LENGTH_LONG).show();
@@ -647,6 +759,8 @@ public class WatchActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (base != null) { startVideo(); startStatus(); }
+        ui.removeCallbacks(alarmTick);
+        ui.post(alarmTick);
     }
 
     @Override
@@ -655,12 +769,16 @@ public class WatchActivity extends Activity {
         videoGen++;          // no picture in the background (battery); sound keeps playing if Listen is on
         statGen++;
         stopTalk();
+        ui.removeCallbacks(alarmTick);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        stopAll();
+        if (me == this) me = null;
+        ui.removeCallbacks(alarmTick);
+        if (isFinishing()) { base = null; stopAll(); Guard.stop(this); }   // closed by the user
+        else { videoGen++; statGen++; listenGen++; stopTalk(); }           // Android cleaned up the screen: the alarm goes on
     }
 
     @Override

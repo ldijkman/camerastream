@@ -11,6 +11,7 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceManager;
+import android.preference.PreferenceScreen;
 import android.app.AlertDialog;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -28,11 +29,7 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         super.onCreate(savedInstanceState);
         addPreferencesFromResource(R.xml.preferences);
         // 2.12: keep the checkboxes away from the right edge, where the 3 Android buttons sit in landscape
-        float dp = getResources().getDisplayMetrics().density;
-        android.widget.ListView lv = getListView();
-        lv.setPadding((int) (12 * dp), lv.getPaddingTop(), (int) (88 * dp), lv.getPaddingBottom());
-        lv.setClipToPadding(false);
-        lv.setScrollBarStyle(android.view.View.SCROLLBARS_OUTSIDE_OVERLAY);
+        pad(getListView());
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
 
         populateCameras();
@@ -112,6 +109,31 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         }
     }
 
+    private void pad(android.widget.ListView lv) {
+        if (lv == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+        lv.setPadding((int) (12 * dp), lv.getPaddingTop(), (int) (88 * dp), lv.getPaddingBottom());
+        lv.setClipToPadding(false);
+        lv.setScrollBarStyle(android.view.View.SCROLLBARS_OUTSIDE_OVERLAY);
+    }
+
+    // 2.31: Settings in pages. A page is a window of its own: same padding, and "Back to Settings" closes it
+    @Override
+    public boolean onPreferenceTreeClick(PreferenceScreen screen, Preference p) {
+        String k = p == null ? null : p.getKey();
+        if (p instanceof PreferenceScreen && ((PreferenceScreen) p).getDialog() != null) {
+            pad((android.widget.ListView) ((PreferenceScreen) p).getDialog().findViewById(android.R.id.list));
+        } else if (k != null && k.startsWith("back_")) {
+            android.app.Dialog d = ((PreferenceScreen) findPreference("pg_" + k.substring(5))).getDialog();
+            if (d != null) d.dismiss();
+            return true;
+        } else if ("role_pick".equals(k)) {
+            startActivity(new android.content.Intent(this, StartActivity.class));
+            return true;
+        }
+        return super.onPreferenceTreeClick(screen, p);
+    }
+
     private final android.os.Handler tsH = new android.os.Handler();
     private final Runnable tsRefresh = new Runnable() { @Override public void run() { tsSummary(); } };
 
@@ -142,6 +164,7 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
             t.setTitle(s);
             t.setSummary(ip != null ? "Away: http://" + ip + ":" + MjpegServer.getPort() + "/stream\nTap to switch off." : "Tap to switch on. Then watch from away with the 100.x address.");
         }
+        sum("pg_away", !inst ? "Tailscale is not installed" : ip != null ? "Tailscale is ON" : "Tailscale is OFF");
         if (o != null) o.setTitle(inst ? "Open the Tailscale app" : "Get Tailscale (Play Store)");
     }
 
@@ -330,6 +353,29 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
 
         EditTextPreference versionPref = (EditTextPreference) findPreference("app_version");
         versionPref.setSummary(BuildConfig.VERSION_NAME);
+
+        // 2.31: the first page says in short what is set inside
+        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(this);
+        Preference rp = findPreference("role_pick");
+        SpannableString rs = new SpannableString(StartActivity.roleName(this));
+        rs.setSpan(new ForegroundColorSpan(0xff3ddc84), 0, rs.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        rp.setSummary(rs);
+        sum("pg_picture", (ci < cn.length ? cut(cn[ci], ":") : "Camera " + (ci + 1)) + ", " + cut(sizeName(String.valueOf(resPref.getValue())), " (") + ", " + ("0".equals(fpsPref.getValue()) ? "automatic speed" : "99".equals(fpsPref.getValue()) ? "as fast as it can" : fpsPref.getValue() + " per second"));
+        sum("pg_text", (tOff ? "No time" : "Time: " + low(stPref.getEntry())) + ("off".equals(np) ? "" : ", name: " + low(npPref.getEntry())) + ("off".equals(cp) ? "" : ", viewers: " + low(cpPref.getEntry())));
+        sum("pg_sound", "Sound " + (p.getBoolean("sound", false) ? "ON" : "OFF") + ", talk back " + (p.getBoolean("talk_ok", true) ? "ON" : "OFF"));
+        sum("pg_run", "Dim the screen, start by itself, harder to exit");
+        sum("pg_adv", "Port " + portPref.getText() + ", finding this phone, who may watch");
+        sum("pg_about", "Version " + BuildConfig.VERSION_NAME + ", website, source code, coffee");
+    }
+
+    private void sum(String key, String t) {
+        Preference p = findPreference(key);
+        if (p != null) p.setSummary(t);
+    }
+
+    private static String cut(String s, String at) { int i = s.indexOf(at); return i > 0 ? s.substring(0, i) : s; }
+
+    private static String low(CharSequence s) { return s == null ? "" : s.toString().toLowerCase();
     }
 
     private String getIp() {
