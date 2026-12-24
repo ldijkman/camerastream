@@ -339,7 +339,7 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
                 : npPref.getEntry() + ": where the camera name shows in the picture");
         ListPreference cpPref = (ListPreference) findPreference("count_pos");   // 2.22
         String cp = cpPref.getValue();
-        cpPref.setSummary("off".equals(cp) ? "Off: not in the picture (the baby page shows it anyway)"
+        cpPref.setSummary("off".equals(cp) ? "Off: no number of viewers in the picture"
                 : cp != null && (cp.equals(stPref.getValue()) || cp.equals(np)) ? cpPref.getEntry() + ": on one line with the time or name"
                 : cpPref.getEntry() + ": how many are watching and listening");
         EditTextPreference nmPref = (EditTextPreference) findPreference("cam_name");

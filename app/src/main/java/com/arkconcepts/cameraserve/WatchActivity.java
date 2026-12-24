@@ -371,20 +371,34 @@ public class WatchActivity extends Activity {
     }
 
     private static boolean isMe(String url) {
+        if (url.contains("//0.0.0.0")) return true;
         try { return java.net.NetworkInterface.getByInetAddress(java.net.InetAddress.getByName(new URL(url).getHost())) != null; } catch (Exception e) { return false; }
     }
 
+    /** Small GET over a plain socket: Android 9+ refuses http:// in HttpURLConnection (until 2.30 the meter and the name stayed empty there). */
     static String get(String url, int ms) throws Exception {
-        java.net.HttpURLConnection h = (java.net.HttpURLConnection) new URL(url).openConnection();
-        h.setConnectTimeout(ms);
-        h.setReadTimeout(ms);
-        InputStream in = h.getInputStream();
-        ByteArrayOutputStream b = new ByteArrayOutputStream();
-        byte[] buf = new byte[2048];
-        int n;
-        while ((n = in.read(buf)) > 0 && b.size() < 65536) b.write(buf, 0, n);
-        in.close();
-        return b.toString("UTF-8");
+        URL u = new URL(url);
+        Socket s = new Socket();
+        try {
+            long end = android.os.SystemClock.elapsedRealtime() + ms * 2L;
+            s.connect(new InetSocketAddress(u.getHost(), u.getPort() < 0 ? 80 : u.getPort()), ms);
+            s.setSoTimeout(ms);
+            OutputStream o = s.getOutputStream();
+            o.write(("GET " + u.getFile() + " HTTP/1.0\r\nHost: " + u.getHost() + "\r\n\r\n").getBytes());
+            o.flush();
+            InputStream in = new BufferedInputStream(s.getInputStream(), 2048);
+            String first = line(in);
+            if (first == null || !first.contains(" 200")) throw new Exception(first == null ? "no answer" : first);
+            String h;
+            while ((h = line(in)) != null && h.length() > 0) { }
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[2048];
+            int n;
+            while ((n = in.read(buf)) > 0 && b.size() < 65536 && android.os.SystemClock.elapsedRealtime() < end) b.write(buf, 0, n);
+            return b.toString("UTF-8");
+        } finally {
+            try { s.close(); } catch (Exception e) { }
+        }
     }
 
     // ---------- watch ----------
@@ -601,7 +615,7 @@ public class WatchActivity extends Activity {
         String b = base;
         if (b == null || !alarmWanted()) { if (Guard.running) Guard.stop(this); }
         else if (!Guard.running || !b.equals(Guard.base)) {
-            try { Guard.start(this, b); } catch (Exception e) { }   // alarmTick tries again; until then the bar says "waiting"
+            try { Guard.start(this, b); } catch (Exception e) { }   // alarmTick tries again; until then the bar says "not ready"
             if (Build.VERSION.SDK_INT >= 33 && !noteAsked && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 noteAsked = true;   // the alarm rings without it too; with it there is a Stop button in the notification
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTE);
@@ -623,7 +637,7 @@ public class WatchActivity extends Activity {
         if (alarmBtn == null) return;
         boolean want = base != null && alarmWanted();
         String why = Guard.why, loss = Guard.lastLoss;
-        alarmBtn.setText("Alarm\n" + (!want ? "off" : why != null ? "no camera" : Guard.armed ? "on" : "waiting"));
+        alarmBtn.setText("Alarm\n" + (!want ? "off" : why != null ? "no camera" : Guard.armed ? "on" : "not ready"));
         alarmBtn.setTextColor(!want ? 0xffaaaaaa : why != null ? 0xffff6b6b : Guard.armed ? 0xff3ddc84 : 0xfff5a623);
         if (want && why != null) {
             alarmText.setText(why + "\nsince " + Guard.time(Guard.lostAt));
