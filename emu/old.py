@@ -12,9 +12,12 @@ def go(apk,tag):
     start(); 
     if 'StartActivity' in top(): tap('Baby camera'); time.sleep(3)
     look(tag+'_first'); shell('input keyevent 3'); time.sleep(5); start(); look(tag+'_back')
-go('old.apk','v230'); shell('pm uninstall '+PK); go('app/build/outputs/apk/debug/app-debug.apk','v231')
+go('app/build/outputs/apk/debug/app-debug.apk','v231')
 log('--- alarm'); cam(True); shell('am force-stop '+PK); f=f'/data/data/{PK}/shared_prefs/{PK}_preferences.xml'
 x=shell('cat '+f).replace('\r',''); open('/tmp/p.xml','w').write(x.replace('</map>','<string name="watch_url">http://10.0.2.2:8090</string><boolean name="watch_listen" value="true" /></map>'))
 sh('push','/tmp/p.xml','/data/local/tmp/p.xml'); shell('cat /data/local/tmp/p.xml > '+f); start('WatchActivity'); time.sleep(6); shot('w'); log('listens',S.get('listens'),shell(f'dumpsys activity services {PK} | grep -E "ServiceRecord|isForeground"').strip())
-shell('input keyevent 26'); time.sleep(2); cam(False); time.sleep(24); log('note',alarm(),'flinger',[l for l in shell('dumpsys media.audio_flinger').split('\n') if re.search(r'22050',l)][:3]); shell('input keyevent 26'); shell('input keyevent 82'); time.sleep(2); shot('w_alarm')
-cam(True); time.sleep(9); shot('w_back'); log('note',alarm()); log('crashes',crash())
+cam(False)
+for n_ in range(5): time.sleep(5); log(n_,'note',alarm())
+shot('w_alarm'); log(shell('dumpsys media.audio_flinger')[:6000]); tap('Stop the alarm'); time.sleep(1); shot('w_stop'); log('note',alarm())
+cam(True); time.sleep(9); shot('w_back'); log('note',alarm()); log('top cpu',shell('top -n 1 -m 5')); log('crashes',crash())
+l=sh('logcat','-d'); p=pid(); open(f'{OUT}/end.txt','w').write('\n'.join(x for x in l.split('\n') if p and '('+p[0].rjust(5)+')' in x)[-15000:])

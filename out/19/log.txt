@@ -1,29 +1,0 @@
-06:28:06 ===== v230 in 0.000s)
-06:28:13 v230_first snapshot 503 59 2.504058 {'version': '2.30', 'sound': False}
-06:28:20 v230_first snapshot 503 59 2.503186 {'version': '2.30', 'sound': False}
-06:28:26 v230_first snapshot 503 59 2.503048 {'version': '2.30', 'sound': False}
-06:28:33 v230_first snapshot 503 59 2.503246 {'version': '2.30', 'sound': False}
-06:28:37 pid ['2186'] /system/bin/sh: head: not found | 
-06:28:50 v230_back snapshot 503 59 2.503361 {'version': '2.30', 'sound': False}
-06:28:56 v230_back snapshot 503 59 2.503238 {'version': '2.30', 'sound': False}
-06:29:03 v230_back snapshot 503 59 2.503408 {'version': '2.30', 'sound': False}
-06:29:09 v230_back snapshot 503 59 2.503280 {'version': '2.30', 'sound': False}
-06:29:13 pid ['2186'] /system/bin/sh: head: not found | 
-06:29:15 ===== v231 in 0.000s)
-06:29:28 v231_first snapshot 503 59 2.503125 {'version': '2.31', 'live': False, 'sound': True}
-06:29:34 v231_first snapshot 503 59 2.502823 {'version': '2.31', 'live': False, 'sound': True}
-06:29:41 v231_first snapshot 503 59 2.502878 {'version': '2.31', 'live': False, 'sound': True}
-06:29:47 v231_first snapshot 503 59 2.502967 {'version': '2.31', 'live': False, 'sound': True}
-06:29:51 pid ['2435'] /system/bin/sh: head: not found | 
-06:30:04 v231_back snapshot 503 59 2.502940 {'version': '2.31', 'live': False, 'sound': False}
-06:30:10 v231_back snapshot 503 59 2.503014 {'version': '2.31', 'live': False, 'sound': False}
-06:30:17 v231_back snapshot 503 59 2.503219 {'version': '2.31', 'live': False, 'sound': False}
-06:30:23 v231_back snapshot 503 59 2.502531 {'version': '2.31', 'live': False, 'sound': False}
-06:30:28 pid ['2435'] /system/bin/sh: head: not found | 
-06:30:28 --- alarm
-06:30:39 listens 1 * ServiceRecord{95844180 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.Guard}
-    isForeground=true foregroundId=1 foregroundNoti=Notification(pri=0 contentView=nl.dijkman.camerastream/0x1090064 vibrate=null sound=null defaults=0x0 flags=0x62 kind=[null] 1 action)
-06:32:58 note 0 flinger []
-06:37:00 shot failed w_alarm [Errno 2] No such file or directory: 'out/19/t.png'
-06:39:09 shot failed w_back [Errno 2] No such file or directory: 'out/19/t.png'
-06:40:09 note TIMEOUT

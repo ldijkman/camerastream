@@ -1,9 +1,0 @@
-I/ActivityManager( 1556): START u0 {flg=0x10000000 cmp=nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity} from pid 2289
-E/WindowManager( 1556): Starting window AppWindowToken{952f9398 token=Token{952f8448 ActivityRecord{952f82e8 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t5}}} timed out
-W/BroadcastQueue( 1556): Receiver during timeout: ResolveInfo{954bfea8 nl.dijkman.camerastream/com.arkconcepts.cameraserve.ConnectivityChangeReceiver m=0x108000}
-I/ActivityManager( 1556): Crashing app skipping ANR: ProcessRecord{95418b10 2186:nl.dijkman.camerastream/u0a52} Broadcast of Intent { act=android.net.conn.CONNECTIVITY_CHANGE flg=0x4000010 cmp=nl.dijkman.camerastream/com.arkconcepts.cameraserve.ConnectivityChangeReceiver (has extras) }
-V/EmulatedCamera_Camera( 1143): getCameraInfo
-V/EmulatedCamera_BaseCamera( 1143): getCameraInfo
-V/EmulatedCamera_Camera( 1143): dumpCamera
-V/EmulatedCamera_Camera( 1143): getCameraInfo
-V/EmulatedCamera_BaseCamera( 1143): getCameraInfo
