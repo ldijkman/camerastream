@@ -1,6 +1,6 @@
 # Camera Stream
 
-> A free Android app that turns an old phone (Android 2.3 and newer, phones from 2010, up to Android 14) into a live camera on your own Wi-Fi. No cloud, no account, no ads. The APK is 97 KB. Made for the free app Shelly & Tasmota Scan & Control. Fork of CameraServe (2016, Sasha Kotlyar, ISC license).
+> A free Android app that turns an old phone (Android 2.3 and newer, phones from 2010, up to Android 14) into a live camera on your own Wi-Fi. No cloud, no account, no ads. The APK is 105 KB. Made for the free app Shelly & Tasmota Scan & Control. Fork of CameraServe (2016, Sasha Kotlyar, ISC license).
 
 ## What it does
 
