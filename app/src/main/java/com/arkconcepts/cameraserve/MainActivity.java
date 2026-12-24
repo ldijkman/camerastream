@@ -515,6 +515,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     // Hide the status bar and the 3 buttons at the bottom (Android 4.4+): a swipe from the edge shows them for a moment
     private void applyBars() {
+        if (permBusy || !hasCameraPermission()) return;   // 2.31: Android's "Viewing full screen" hint would cover its own questions
         View d = getWindow().getDecorView();
         if (Build.VERSION.SDK_INT >= 19 && hideBars) {
             d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
