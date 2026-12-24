@@ -108,14 +108,14 @@ try:
     tap('Baby camera'); allow(); time.sleep(3); shot('baby'); check('role/sound',pref('role')=='cam' and pref('sound')=='true',(pref('role'),pref('sound'))); 
     allow(); st=status(); log('status',st); check('live + sound',st.get('live') is True and st.get('sound') is True)
     shell('input keyevent 3'); time.sleep(9); st=status(); check('home = not live',st.get('live') is False,(st.get('live'),st.get('sound'))); start(); time.sleep(3); check('live again',status().get('live') is True); shot('camera')
-    log('--- 2. settings'); start('SettingsActivity'); shot('settings1'); w,h=size(); log('texts',[x[0] for x in nodes() if x[0]])
+    log('--- 2. settings'); tap('^Settings$'); time.sleep(2); shot('settings1'); w,h=size(); log('texts',[x[0] for x in nodes() if x[0]])
     shell(f'input swipe {w//3} {h*8//10} {w//3} {h//10} 500'); time.sleep(1); shot('settings2'); shell(f'input swipe {w//3} {h//5} {w//3} {h*9//10} 300'); time.sleep(1)
     for p,inside in (('^Picture$','Picture size'),('^Text in the picture$','Time position'),('^Sound and talk$','Talk back'),('^Keep it running$','Dim the screen'),('^Away from home','Tailscale'),('^Advanced$','Port number'),('^About$','Website')):
         if tap(p,scroll=True):
             shot('page_'+re.sub(r'\W','',p)); check('page '+p,bool([1 for x in nodes() if inside in x[0]])); tap('Back to Settings'); check('  back',bool([1 for x in nodes() if re.search('Close settings|Camera name|Advanced',x[0])]))
     for _ in range(3): shell(f'input swipe {w//3} {h//4} {w//3} {h*9//10} 200')
     tap('^Picture$',scroll=True); tap('^Pictures per second$'); tap(r'^5 \('); tap('Back to Settings'); log('summary',[x[0] for x in nodes() if 'per second' in x[0]],pref('fps'))
-    log('--- 3. this phone = watch'); 
+    log('--- 3. this phone = watch')
     for _ in range(3): shell(f'input swipe {w//3} {h//4} {w//3} {h*9//10} 200')
     tap('What is this phone'); tap('^Watch'); time.sleep(3); shot('watch_pick'); check('watch screen','WatchActivity' in top(),top()); check('role',pref('role')=='watch')
     shell('input keyevent 3'); time.sleep(1); start(); check('opens in watch','WatchActivity' in top(),top())
@@ -127,14 +127,15 @@ try:
     if pref('watch_url')!='http://10.0.2.2:8090': log('typing failed:',pref('watch_url')); 
     shot('watching'); w,h=size(); d=int(re.search(r'(\d+)\s*$',shell('wm density').strip()).group(1))/160 if API>=18 else 2.6
     im=shot('bar'); 
-    def bar(k): shell(f'input tap {int((k+.5)*w/5)} {h-int(35*d)-S.get("nav",0)}'); time.sleep(1.5)
+    def bar(k): tap(['^Listen','^Talk','^Alarm','^Cameras','^Close'][k])
     bar(0); allow(); time.sleep(5); shot('listening'); log('guard service',shell(f'dumpsys activity services {PK} | grep -E "ServiceRecord|isForeground"').strip()); check('sound asked',S.get('listens',0)>0)
     shell('input keyevent 26'); time.sleep(3); cam(False); t0=time.time(); time.sleep(10); a10=alarm(); time.sleep(14); a=alarm(); check('no alarm at 10 s',a10 in('0',''),a10); check('alarm rings, screen off',a not in('0',''),a); log('alarm sound playing:',playing())
     log([l for l in shell('dumpsys audio').split('\n') if 'ALARM' in l and 'started' in l][:3])
-    shell('input keyevent 224' if API>=20 else 'input keyevent 26'); time.sleep(1); shell('input keyevent 82'); time.sleep(1); start('WatchActivity'); im=shot('alarm')
+    shell('input keyevent 224' if API>=20 else 'input keyevent 26'); time.sleep(1); shell('input keyevent 82'); time.sleep(1); start(); im=shot('alarm')
+    log('texts',[x[0] for x in nodes() if x[0]])
     # the white button on the red box
     W,Hh=im.size; px=im.load(); pts=[(x,y) for x in range(0,W,8) for y in range(Hh//4,Hh*4//5,8) if px[x,y][0]>245 and px[x,y][1]>245 and px[x,y][2]>245]
-    if pts: cx=sum(p[0] for p in pts)//len(pts); cy=max(p[1] for p in pts)-20; shell(f'input tap {cx} {cy}')
+    if pts: cx=sum(p[0] for p in pts)//len(pts); cy=0; tap('Stop the alarm')
     time.sleep(3); shot('stopped'); check('stop works',alarm() in('0','') or not playing(),(alarm(),playing()))
     L=S.get('listens',0); cam(True); time.sleep(9); shot('back'); check('listens again by itself',S.get('listens',0)>L); check('alarm note gone',alarm() in('0',''),alarm())
     S['live']=False; time.sleep(22); shot('not_live'); check('rings when camera app closed',alarm() not in('0',''),alarm()); S['live']=True; time.sleep(6); check('quiet again',alarm() in('0','') and not playing(),alarm())
