@@ -21,7 +21,7 @@ def shot(name):
         j=im.copy(); j.thumbnail((1000,1000)); j.save(f'{OUT}/{n[0]:02d}_{name}.jpg',quality=80); os.remove(f'{OUT}/t.png'); return im
     except Exception as e: log('shot failed',name,e)
 def nodes():
-    for _ in range(3):
+    for _ in range(2):
         shell('rm -f /data/local/tmp/u.xml'); shell('uiautomator dump /data/local/tmp/u.xml')
         x=shell('cat /data/local/tmp/u.xml')
         if '<hierarchy' in x:
@@ -117,7 +117,11 @@ try:
     shot('baby'); check('role/sound',pref('role')=='cam' and pref('sound')=='true',(pref('role'),pref('sound'))); 
     allow(); st=live(); log('status',st); check('live + sound',st.get('live') is True and st.get('sound') is True)
     shell('input keyevent 3'); time.sleep(9); st=status(); check('home = not live',st.get('live') is False,(st.get('live'),st.get('sound'))); start(); time.sleep(3); check('live again',live().get('live') is True); shot('camera')
-    log('--- 2. settings'); tap('^Settings$'); time.sleep(2); shot('settings1'); w,h=size(); log('texts',[x[0] for x in nodes() if x[0]])
+    log('--- 2. settings'); w,h=size(); w,h=max(w,h),min(w,h); nb=0 if API<30 else 0
+    for fx in (.86,.82,.9):
+        shell(f'input tap {int(w*fx)} {h-60}'); time.sleep(4)
+        if 'SettingsActivity' in top(): break
+    log(top()); shot('settings1'); w,h=size(); log('texts',[x[0] for x in nodes() if x[0]])
     shell(f'input swipe {w//3} {h*8//10} {w//3} {h//10} 500'); time.sleep(1); shot('settings2'); shell(f'input swipe {w//3} {h//5} {w//3} {h*9//10} 300'); time.sleep(1)
     for p,inside in (('^Picture$','Picture size'),('^Text in the picture$','Time position'),('^Sound and talk$','Talk back'),('^Keep it running$','Dim the screen'),('^Away from home','Tailscale'),('^Advanced$','Port number'),('^About$','Website')):
         if tap(p,scroll=True):
