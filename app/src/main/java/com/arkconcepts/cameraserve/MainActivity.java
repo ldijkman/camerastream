@@ -40,7 +40,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-public class MainActivity extends Activity implements SurfaceHolder.Callback, Camera.PreviewCallback {
+public class MainActivity extends Activity implements SurfaceHolder.Callback, Camera.PreviewCallback, Cam2.Frames {
 
     private static final int REQ_CAMERA = 1;
     private static final int REQ_MIC = 2;
@@ -52,8 +52,20 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private boolean started = false;
     private int camId = 0;
     private final ByteArrayOutputStream previewStream = new ByteArrayOutputStream();
-    private int rotationSteps = 0;
-    private int jpegQuality = 60;
+    private volatile int rotationSteps = 0;
+    private volatile int jpegQuality = 60;
+    // 2.30: bigger pictures with Android's newer camera system (only for sizes the old one doesn't have)
+    private Cam2 cam2;
+    private boolean cam2On = false;            // this size needs cam2
+    private volatile boolean cam2Bad = false;  // it does not work on this phone: small picture until the next start
+    private int cam2Fails = 0;
+    private long cam2FailAt = 0;
+    private volatile int fpsMax = 0;           // pictures per second: 0 = automatic, 99 = as fast as possible
+    private volatile long nextPic = 0;
+    private volatile int picCount = 0;
+    private int picSeen = 0;
+    private long picSeenAt = 0;
+    private String picLine = null;
     private int dimAfterSec = 30;
     private boolean aboveLockScreen = true;
     // "Harder to exit" settings
@@ -61,7 +73,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private long lastBack = 0;
     private boolean toSettings = false, pinAsked = false;
     // cached once per preview start (getParameters() on every frame is slow on old phones)
-    private int previewWidth, previewHeight, previewFormat;
+    private volatile int previewWidth, previewHeight, previewFormat;
     private final Stamp stamp = new Stamp();   // 2.10: date + time in the picture
     private final TextView[] scr = new TextView[6];   // 2.11: the same labels on the phone screen (Stamp.POS order)
     private final Runnable stampTick = new Runnable() {
@@ -326,6 +338,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
                 if (previewRunning) stopPreview();
                 if (camera != null) camera.release();
                 camera = null;
+                if (cam2 != null) cam2.close();
 
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
                 preferences.edit().putString("cam", String.valueOf(camId)).apply();
@@ -517,6 +530,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
+            measure();
+            if (cam2On && !cam2Bad && (cam2 == null || !cam2.isOpen())) openCamAndPreview();   // 2.30: lost the camera: try again
             updateInfo();
             if (dimAfterSec > 0 && !dimmed && System.currentTimeMillis() - lastTouch > dimAfterSec * 1000L)
                 setDimmed(true);
@@ -661,6 +676,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             sb.append("Live:     ").append(base).append("/stream\n");
             sb.append("Picture:  ").append(base).append("/snapshot.jpg\n");
             if (ts != null) sb.append("Away:     http://").append(ts).append(":").append(String.valueOf(port)).append(baby ? "/\n" : "/stream\n");
+            if (picLine != null) sb.append("Size:     ").append(picLine).append("\n");   // 2.30
             Wifi w = Wifi.now();   // 2.24: which Wi-Fi + signal, so you can pick a good spot
             String wl = w.line();
             if (wl != null) {
@@ -787,12 +803,120 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     private void openCamAndPreview() {
         if (!started) return;
+        int[] size = pickSize();
+        cam2On = Build.VERSION.SDK_INT >= 21 && !cam2Bad && !hasSize(cam1Sizes(camId), size) && hasSize(Cam2.sizes(this, camId), size);
+        if (cam2On) {
+            openCam2(size[0], size[1]);
+            return;
+        }
+        closeCam2();
         try {
             if (camera == null) camera = Camera.open(camId);
-            startPreview();
+            startPreview(size);
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    // ---- 2.30: picture size ----
+
+    static List<int[]> cam1Sizes(int cam) {
+        List<int[]> out = new java.util.ArrayList<int[]>();
+        List<Camera.Size> l = cameraSizes.get(cam);
+        if (l != null) for (Camera.Size s : l) out.add(new int[]{s.width, s.height});
+        return out;
+    }
+
+    static boolean hasSize(List<int[]> l, int[] s) {
+        for (int[] x : l) if (x[0] == s[0] && x[1] == s[1]) return true;
+        return false;
+    }
+
+    /** The chosen size, or the biggest one below it when this camera (e.g. the front one) does not have it. */
+    private int[] pickSize() {
+        int[] want = {640, 480};
+        try {
+            String[] p = PreferenceManager.getDefaultSharedPreferences(this).getString("resolution", "640x480").split("x");
+            want = new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1])};
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        List<int[]> all = cam1Sizes(camId);
+        if (all.isEmpty()) return want;
+        if (Build.VERSION.SDK_INT >= 21 && !cam2Bad) all.addAll(Cam2.sizes(this, camId));
+        if (hasSize(all, want)) return want;
+        int[] best = null;
+        for (int[] s : all)
+            if (s[0] * s[1] <= want[0] * want[1] && (best == null || s[0] * s[1] > best[0] * best[1])) best = s;
+        return best == null ? want : best;
+    }
+
+    private void openCam2(int w, int h) {
+        stopPreview();
+        if (camera != null) camera.release();
+        camera = null;
+        if (cam2 == null) cam2 = new Cam2(this);
+        if (cam2.isOpen(camId, w, h)) return;
+        cam2.close();
+        holder.addCallback(this);   // stopPreview() takes it away
+        holder.setFixedSize(w, h);   // the screen picture must have a camera size too
+        Surface s = holder.getSurface();
+        if (s == null || !s.isValid()) return;   // surfaceCreated comes back here
+        Rect f = holder.getSurfaceFrame();
+        if (f.width() != w || f.height() != h) return;   // surfaceChanged comes back here
+        previewWidth = w;
+        previewHeight = h;
+        cam2.open(this, camId, w, h, s);
+    }
+
+    private void closeCam2() {
+        if (cam2 == null) return;
+        cam2.close();
+        cam2 = null;
+        holder.setSizeFromLayout();
+    }
+
+    @Override
+    public void stopped(final boolean lost, final String why) {
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (lost || isFinishing()) return;   // another app has the camera: the 2 s tick tries again
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (now - cam2FailAt > 60000) cam2Fails = 0;
+                cam2FailAt = now;
+                if (++cam2Fails < 3) return;
+                cam2Bad = true;
+                Toast.makeText(MainActivity.this, "This picture size does not work on this phone (" + why + "). Back to a smaller one.", Toast.LENGTH_LONG).show();
+                openCamAndPreview();
+            }
+        });
+    }
+
+    /** Somebody is watching or just asked for a picture, and it is time for the next one (Settings: Pictures per second). */
+    @Override
+    public boolean wanted() {
+        // Only make JPEGs when somebody watches or just asked for a picture: saves a lot of CPU on old phones
+        if (MjpegServer.getClients() == 0 && System.currentTimeMillis() > wantFramesUntil) return false;
+        int px = previewWidth * previewHeight, fps = fpsMax;
+        if (fps == 0) fps = px > 1500000 ? 10 : px > 500000 ? 15 : 99;   // automatic: what normal Wi-Fi carries easily
+        if (fps >= 99) return true;
+        long now = android.os.SystemClock.elapsedRealtime(), gap = 1000 / fps;
+        if (now + 8 < nextPic && nextPic - now <= 2 * gap) return false;
+        nextPic = Math.abs(now - nextPic) < gap ? nextPic + gap : now + gap;   // keeps the average right
+        return true;
+    }
+
+    // every 2 s: the real size and speed, for the info box
+    private void measure() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        int n = picCount - picSeen;
+        long ms = now - picSeenAt;
+        boolean turned = rotationSteps == 1 || rotationSteps == 3;
+        picLine = previewWidth == 0 ? null : (turned ? previewHeight + " x " + previewWidth : previewWidth + " x " + previewHeight)
+                + (n > 1 && ms > 500 && ms < 10000 ? " · " + Math.max(1, Math.round(n * 1000f / ms)) + " per second" : "");
+        picSeen = picCount;
+        picSeenAt = now;
     }
 
     private static boolean tsAsked = false;
@@ -803,6 +927,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         if (camId >= Camera.getNumberOfCameras()) camId = 0;
         rotationSteps = parse(preferences.getString("rotation", "0"), 0) / 90;
         jpegQuality = parse(preferences.getString("quality", "60"), 60);
+        fpsMax = parse(preferences.getString("fps", "0"), 0);   // 2.30
         dimAfterSec = parse(preferences.getString("dim", "30"), 30);
         // 2.14: Tailscale on at start (once per app start, so switching it off later is respected)
         if (!tsAsked && preferences.getBoolean("ts_start", false)) {
@@ -867,7 +992,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         }
     }
 
-    private void startPreview() {
+    private void startPreview(int[] size) {
         if (previewRunning) stopPreview();
 
         Display display = ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay();
@@ -880,13 +1005,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             camera.setDisplayOrientation(0);
         }
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String res = preferences.getString("resolution", "640x480");
-        String[] resParts = res.split("x");
-
         Camera.Parameters p = camera.getParameters();
         try {
-            p.setPreviewSize(Integer.parseInt(resParts[0]), Integer.parseInt(resParts[1]));
+            p.setPreviewSize(size[0], size[1]);
             camera.setParameters(p);
         } catch (Exception e) {
             e.printStackTrace();   // size not supported: keep the camera's own
@@ -939,15 +1060,21 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         stopPreview();
         if (camera != null) camera.release();
         camera = null;
+        if (cam2 != null) cam2.close();
     }
 
     @Override
     public void onPreviewFrame(byte[] bytes, Camera camera) {
-        // Only make JPEGs when somebody watches or just asked for a picture: saves a lot of CPU on old phones
-        if (MjpegServer.getClients() == 0 && System.currentTimeMillis() > wantFramesUntil) return;
+        if (wanted()) picture(bytes, previewFormat, previewWidth, previewHeight);
+    }
 
+    @Override
+    public void frame(byte[] nv21, int w, int h) {   // 2.30: from cam2, on the camera thread
+        picture(nv21, android.graphics.ImageFormat.NV21, w, h);
+    }
+
+    private synchronized void picture(byte[] bytes, int previewFormat, int w, int h) {
         previewStream.reset();
-        int h = previewHeight, w = previewWidth;
 
         switch (rotationSteps) {
             case 1:
@@ -973,5 +1100,6 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
                 .compressToJpeg(new Rect(0, 0, w, h), jpegQuality, previewStream);
 
         setJpegFrame(previewStream);
+        picCount++;
     }
 }

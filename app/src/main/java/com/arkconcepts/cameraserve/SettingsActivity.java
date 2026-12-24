@@ -244,20 +244,37 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         return out;
     }
 
+    private static final int[][] NAMED = {{640, 480}, {1280, 720}, {1280, 960}, {1440, 1080}, {1920, 1080}};
+
+    /** 2.30: "HD: 1280 x 720 (sharper)" */
+    static String sizeName(String v) {
+        String n = v.replace("x", " x ");
+        if ("640x480".equals(v)) return "Small: " + n + " (least Wi-Fi)";
+        if ("1280x720".equals(v)) return "HD: " + n + " (sharper)";
+        if ("1280x960".equals(v) || "1440x1080".equals(v)) return "HD tall: " + n + " (sees more above and below)";
+        if ("1920x1080".equals(v)) return "Full HD: " + n + " (sharpest, a lot of Wi-Fi)";
+        return n;
+    }
+
     private void populateResolutions() {
         ListPreference camPref = (ListPreference) findPreference("cam");
         int camId = Integer.parseInt(camPref.getValue());
         ListPreference resPref = (ListPreference) findPreference("resolution");
 
-        List<Camera.Size> sizes = MainActivity.getCameraSizes().get(camId);
-        if (sizes == null) sizes = new ArrayList<>();
+        // 2.30: first the sizes with a name, then the other ones of the old camera system
+        List<int[]> old = MainActivity.cam1Sizes(camId), all = new ArrayList<>(old);
+        if (android.os.Build.VERSION.SDK_INT >= 21) all.addAll(Cam2.sizes(this, camId));
+        List<int[]> sizes = new ArrayList<>();
+        for (int[] s : NAMED)
+            if (MainActivity.hasSize(all, s) && !(s[0] == 1440 && MainActivity.hasSize(all, new int[]{1280, 960}))) sizes.add(s);
+        for (int[] s : old) if (!MainActivity.hasSize(sizes, s)) sizes.add(s);
 
         List<CharSequence> resEntries = new ArrayList<>(),
                 resEntryValues = new ArrayList<>();
         for (int i = 0; i < sizes.size(); i++) {
-            Camera.Size s = sizes.get(i);
-            resEntries.add(s.width + "x" + s.height);
-            resEntryValues.add(s.width + "x" + s.height);
+            int[] s = sizes.get(i);
+            resEntries.add(sizeName(s[0] + "x" + s[1]));
+            resEntryValues.add(s[0] + "x" + s[1]);
         }
         CharSequence[] entries = new CharSequence[resEntries.size()],
                 entryValues = new CharSequence[resEntryValues.size()];
@@ -277,7 +294,9 @@ public class SettingsActivity extends PreferenceActivity implements SharedPrefer
         camPref.setSummary(ci < cn.length ? cn[ci] : "Camera " + (ci + 1));
 
         ListPreference resPref = (ListPreference) findPreference("resolution");
-        if (resPref.getValue() != null) resPref.setSummary(resPref.getValue().replace("x", " x "));
+        if (resPref.getValue() != null) resPref.setSummary(sizeName(resPref.getValue()));
+        ListPreference fpsPref = (ListPreference) findPreference("fps");
+        fpsPref.setSummary(fpsPref.getEntry());
 
         ListPreference rotPref = (ListPreference) findPreference("rotation");
         rotPref.setSummary(rotPref.getEntry());

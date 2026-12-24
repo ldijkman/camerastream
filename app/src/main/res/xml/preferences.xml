@@ -18,7 +18,13 @@
     <ListPreference
         android:defaultValue="640x480"
         android:key="resolution"
-        android:title="Resolution" />
+        android:title="Picture size" />
+    <ListPreference
+        android:defaultValue="0"
+        android:entries="@array/FpsText"
+        android:entryValues="@array/Fps"
+        android:key="fps"
+        android:title="Pictures per second" />
     <ListPreference
         android:defaultValue="60"
         android:entries="@array/QualityText"

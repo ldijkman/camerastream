@@ -12,6 +12,28 @@
         <item>180° (slow)</item>
         <item>270° (slow)</item>
     </string-array>
+    <string-array name="Fps">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>20</item>
+        <item>25</item>
+        <item>99</item>
+    </string-array>
+    <string-array name="FpsText">
+        <item>Automatic (Small: as fast as it can, HD: 15, Full HD: 10)</item>
+        <item>1 (least Wi-Fi and battery)</item>
+        <item>2</item>
+        <item>5 (calm room)</item>
+        <item>10</item>
+        <item>15</item>
+        <item>20</item>
+        <item>25 (smooth)</item>
+        <item>As fast as the phone can</item>
+    </string-array>
     <string-array name="Quality">
         <item>40</item>
         <item>60</item>
