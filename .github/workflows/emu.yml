@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - {api: 34, arch: x86_64}
-          - {api: 24, arch: x86_64}
+          - {api: 28, arch: x86_64}
           - {api: 19, arch: x86}
     steps:
       - uses: actions/checkout@v4

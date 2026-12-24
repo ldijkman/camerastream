@@ -124,12 +124,15 @@ try:
     if xs:
         b=xs[0][3]; shell(f'input tap {b[2]-20} {(b[1]+b[3])//2}'); shell('input keyevent 123'); shell('input text 10.0.2.2:8090'); shell('input keyevent 66')
     time.sleep(5); log('url',pref('watch_url')); 
-    if pref('watch_url')!='http://10.0.2.2:8090': log('typing failed:',pref('watch_url')); 
+    if pref('watch_url')!='http://10.0.2.2:8090':
+        log('typing failed:',pref('watch_url')); shell(f'am force-stop {PK}'); f=f'/data/data/{PK}/shared_prefs/{PK}_preferences.xml'
+        open('/tmp/p.xml','w').write(re.sub(r'\s*<string name="watch_url">[^<]*</string>','',shell('cat '+f).replace('\r','')).replace('</map>','<string name="watch_url">http://10.0.2.2:8090</string></map>'))
+        sh('push','/tmp/p.xml','/data/local/tmp/p.xml'); shell('cat /data/local/tmp/p.xml > '+f); start('WatchActivity'); time.sleep(4); log('url',pref('watch_url'),top())
     shot('watching'); w,h=size(); d=int(re.search(r'(\d+)\s*$',shell('wm density').strip()).group(1))/160 if API>=18 else 2.6
     im=shot('bar'); 
     def bar(k): tap(['^Listen','^Talk','^Alarm','^Cameras','^Close'][k])
     bar(0); allow(); time.sleep(5); shot('listening'); log('guard service',shell(f'dumpsys activity services {PK} | grep -E "ServiceRecord|isForeground"').strip()); check('sound asked',S.get('listens',0)>0)
-    shell('input keyevent 26'); time.sleep(3); cam(False); t0=time.time(); time.sleep(10); a10=alarm(); time.sleep(14); a=alarm(); check('no alarm at 10 s',a10 in('0',''),a10); check('alarm rings, screen off',a not in('0',''),a); log('alarm sound playing:',playing())
+    log('bar',[x[0] for x in nodes() if 'Alarm' in x[0] or 'Listen' in x[0] or 'Baby' in x[0]]); shell('input keyevent 26'); time.sleep(3); cam(False); t0=time.time(); time.sleep(10); a10=alarm(); time.sleep(14); a=alarm(); check('no alarm at 10 s',a10 in('0',''),a10); check('alarm rings, screen off',a not in('0',''),a); log('alarm sound playing:',playing())
     log([l for l in shell('dumpsys audio').split('\n') if 'ALARM' in l and 'started' in l][:3])
     shell('input keyevent 224' if API>=20 else 'input keyevent 26'); time.sleep(1); shell('input keyevent 82'); time.sleep(1); start(); im=shot('alarm')
     log('texts',[x[0] for x in nodes() if x[0]])
