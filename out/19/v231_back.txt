@@ -1,0 +1,38 @@
+W/IInputConnectionWrapper( 2189): showStatusIcon on inactive InputConnection
+D/EGL_emulation( 2189): eglMakeCurrent: 0xb833c3e0: ver 3 0
+I/ActivityManager( 1554): START u0 {flg=0x10000000 cmp=nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity} from pid 2350
+D/EGL_emulation( 2189): eglMakeCurrent: 0xb833c3e0: ver 3 0
+W/System.err( 2189): java.lang.RuntimeException: getParameters failed (empty parameters)
+W/System.err( 2189): 	at android.hardware.Camera.native_getParameters(Native Method)
+W/System.err( 2189): 	at android.hardware.Camera.getParameters(Camera.java:1662)
+W/System.err( 2189): 	at com.arkconcepts.cameraserve.MainActivity.startPreview(MainActivity.java:1042)
+W/System.err( 2189): 	at com.arkconcepts.cameraserve.MainActivity.openCamAndPreview(MainActivity.java:852)
+W/System.err( 2189): 	at com.arkconcepts.cameraserve.MainActivity.onResume(MainActivity.java:453)
+W/System.err( 2189): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1192)
+W/System.err( 2189): 	at android.app.Activity.performResume(Activity.java:5310)
+W/System.err( 2189): 	at android.app.ActivityThread.performResumeActivity(ActivityThread.java:2778)
+W/System.err( 2189): 	at android.app.ActivityThread.handleResumeActivity(ActivityThread.java:2817)
+W/System.err( 2189): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1238)
+W/System.err( 2189): 	at android.os.Handler.dispatchMessage(Handler.java:102)
+W/System.err( 2189): 	at android.os.Looper.loop(Looper.java:136)
+W/System.err( 2189): 	at android.app.ActivityThread.main(ActivityThread.java:5017)
+W/System.err( 2189): 	at java.lang.reflect.Method.invokeNative(Native Method)
+W/System.err( 2189): 	at java.lang.reflect.Method.invoke(Method.java:515)
+W/System.err( 2189): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:779)
+W/System.err( 2189): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:595)
+W/System.err( 2189): 	at dalvik.system.NativeStart.main(Native Method)
+D/EGL_emulation( 2189): eglMakeCurrent: 0xb833c3e0: ver 3 0
+D/dalvikvm( 2189): GC_CONCURRENT freed 385K, 46% free 3550K/6456K, paused 1ms+1ms, total 3ms
+I/WindowManager( 1554): Screen frozen for +273ms due to Window{958f5700 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity}
+D/dalvikvm( 2189): GC_CONCURRENT freed 408K, 46% free 3547K/6456K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 2189): GC_CONCURRENT freed 381K, 46% free 3550K/6456K, paused 0ms+1ms, total 2ms
+D/dalvikvm( 2189): GC_CONCURRENT freed 387K, 46% free 3547K/6456K, paused 1ms+0ms, total 2ms
+D/dalvikvm( 2189): GC_CONCURRENT freed 385K, 46% free 3548K/6456K, paused 1ms+0ms, total 2ms
+D/dalvikvm( 2189): GC_CONCURRENT freed 393K, 45% free 3559K/6456K, paused 1ms+0ms, total 3ms
+D/dalvikvm( 2189): GC_CONCURRENT freed 409K, 46% free 3549K/6456K, paused 0ms+0ms, total 2ms
+D/dalvikvm( 2189): GC_CONCURRENT freed 383K, 46% free 3550K/6456K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 2189): GC_CONCURRENT freed 407K, 45% free 3553K/6456K, paused 0ms+0ms, total 1ms
+V/EmulatedCamera_Camera( 2299): getCameraInfo
+V/EmulatedCamera_BaseCamera( 2299): getCameraInfo
+V/EmulatedCamera_Camera( 2299): getCameraInfo
+V/EmulatedCamera_BaseCamera( 2299): getCameraInfo
