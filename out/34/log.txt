@@ -1,0 +1,52 @@
+API 34
+Performing Streamed Install
+Success
+--- 1. first question
+OK   asks topResumedActivity=ActivityRecord{299e1ce u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.StartActivity t8} Failed to write while dumping service activity: Broken pipe
+OK   role/sound ('cam', 'true')
+status {'name': 'Camera Stream', 'camera': 'Android SDK built for x86_64', 'version': '2.31', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': False, 'sound': False, 'audio': '/audio.wav', 'level': -1, 'listeners': 0, 'talk': True, 'talking': False, 'wifi': {'name': None, 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+FAIL live + sound 
+OK   home = not live (False, False)
+FAIL live again 
+--- 2. settings
+texts ['Viewing full screen', 'To exit, swipe down from the top.', 'GOT IT']
+  NOT FOUND: ^Picture$
+  NOT FOUND: ^Text in the picture$
+  NOT FOUND: ^Sound and talk$
+  NOT FOUND: ^Keep it running$
+  NOT FOUND: ^Away from home
+  NOT FOUND: ^Advanced$
+  NOT FOUND: ^About$
+  NOT FOUND: ^Picture$
+  NOT FOUND: ^Pictures per second$
+  NOT FOUND: ^5 \(
+  NOT FOUND: Back to Settings
+summary [] None
+--- 3. this phone = watch
+  NOT FOUND: What is this phone
+  NOT FOUND: ^Watch
+FAIL watch screen topResumedActivity=ActivityRecord{424ffab u0 com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity t8}
+FAIL role 
+FAIL opens in watch topResumedActivity=ActivityRecord{424ffab u0 com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity t8}
+--- 4. alarm
+url None
+typing failed: None
+guard service 
+FAIL sound asked 
+OK   no alarm at 10 s 0
+FAIL alarm rings, screen off 0
+alarm sound playing: False
+[]
+OK   stop works ('0', False)
+FAIL listens again by itself 
+OK   alarm note gone 0
+FAIL rings when camera app closed 0
+OK   quiet again 0
+FAIL rings when sound off 0
+Traceback (most recent call last):
+  File "/home/runner/work/camerastream/camerastream/emu/test.py", line 141, in <module>
+    S['sound']=False; time.sleep(22); shot('sound_off'); check('rings when sound off',alarm() not in('0',''),alarm()); L=S['listens']; S['sound']=True; time.sleep(8); check('sound comes back',S['listens']>L); check('quiet',alarm() in('0',''))
+                                                                                                                         ~^^^^^^^^^^^
+KeyError: 'listens'
+
+crashes: 0
