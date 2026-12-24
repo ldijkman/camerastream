@@ -1,0 +1,40 @@
+API 19
+ file pushed, 0 skipped. 662.4 MB/s (137448 bytes in 0.000s)
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+uid=0(root) gid=0(root)
+--- 1. first question
+OK   asks mResumedActivity: ActivityRecord{95367848 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.StartActivity t4}
+OK   role/sound ('cam', 'true')
+status {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.31', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': False, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'listeners': 0, 'talk': True, 'talking': False, 'wifi': {'name': None, 'ghz': None, 'rssi': -127, 'signal': ''}, 'you': '127.0.0.1', 'via': 'this phone'}
+FAIL live + sound 
+OK   home = not live (False, False)
+FAIL live again 
+--- 2. settings
+  NOT FOUND: ^Settings$
+texts []
+  NOT FOUND: ^Picture$
+  NOT FOUND: ^Text in the picture$
+  NOT FOUND: ^Sound and talk$
+  NOT FOUND: ^Keep it running$
+  NOT FOUND: ^Away from home
+  NOT FOUND: ^Advanced$
+  NOT FOUND: ^About$
+  NOT FOUND: ^Picture$
+  NOT FOUND: ^Pictures per second$
+  NOT FOUND: ^5 \(
+  NOT FOUND: Back to Settings
+summary [] None
+--- 3. this phone = watch
+  NOT FOUND: What is this phone
+  NOT FOUND: ^Watch
+FAIL watch screen mResumedActivity: ActivityRecord{954164d8 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t4}
+FAIL role 
+FAIL opens in watch mResumedActivity: ActivityRecord{954164d8 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t4}
+--- 4. alarm
+url None
+typing failed: None
+  NOT FOUND: ^Listen
+guard service 
+FAIL sound asked 
+OK   no alarm at 10 s 0
+FAIL alarm rings, screen off 0
