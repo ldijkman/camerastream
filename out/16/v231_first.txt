@@ -1,0 +1,132 @@
+aceView.java:81)
+W/System.err( 2129): 	at android.view.SurfaceView$3.onPreDraw(SurfaceView.java:169)
+W/System.err( 2129): 	at android.view.ViewTreeObserver.dispatchOnPreDraw(ViewTreeObserver.java:671)
+W/System.err( 2129): 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:1820)
+W/System.err( 2129): 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:1000)
+W/System.err( 2129): 	at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:4214)
+W/System.err( 2129): 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:725)
+W/System.err( 2129): 	at android.view.Choreographer.doCallbacks(Choreographer.java:555)
+W/System.err( 2129): 	at android.view.Choreographer.doFrame(Choreographer.java:525)
+W/System.err( 2129): 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:711)
+W/System.err( 2129): 	at android.os.Handler.handleCallback(Handler.java:615)
+W/System.err( 2129): 	at android.os.Handler.dispatchMessage(Handler.java:92)
+W/System.err( 2129): 	at android.os.Looper.loop(Looper.java:137)
+W/System.err( 2129): 	at android.app.ActivityThread.main(ActivityThread.java:4745)
+W/System.err( 2129): 	at java.lang.reflect.Method.invokeNative(Native Method)
+W/System.err( 2129): 	at java.lang.reflect.Method.invoke(Method.java:511)
+W/System.err( 2129): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:786)
+W/System.err( 2129): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:553)
+W/System.err( 2129): 	at dalvik.system.NativeStart.main(Native Method)
+V/EmulatedCamera_Device( 2061): Starting emulated camera device worker thread...
+V/EmulatedCamera_Device( 2061): Emulated device's worker thread has been started.
+I/DEBUG   ( 1133):     #00  pc 000118af  /system/lib/hw/camera.ranchu.so (android::EmulatedFakeCameraDevice::drawCheckerboard()+63)
+I/DEBUG   ( 1133):     #01  pc 00011d23  /system/lib/hw/camera.ranchu.so (android::EmulatedFakeCameraDevice::inWorkerThread()+99)
+I/DEBUG   ( 1133):     #02  pc 0000e986  /system/lib/hw/camera.ranchu.so (android::EmulatedCameraDevice::WorkerThread::threadLoop()+22)
+I/DEBUG   ( 1133):          b51e9d90  b63acd90  /system/lib/hw/camera.ranchu.so
+I/DEBUG   ( 1133):          b51e9d94  b63a641f  /system/lib/hw/camera.ranchu.so
+I/DEBUG   ( 1133):          b51e9da4  b63a641f  /system/lib/hw/camera.ranchu.so
+I/DEBUG   ( 1133):          b51e9da8  b63a6788  /system/lib/hw/camera.ranchu.so
+I/ServiceManager( 1129): service 'media.camera' died
+W/Camera  ( 2129): Camera server died!
+W/Camera  ( 2129): ICamera died
+I/CameraService( 2182): CameraService started (pid=2182)
+D/EmulatedCamera_QemuClient( 2182): Emulated camera list: 
+V/EmulatedCamera_Factory( 2182): EmulatedCameraFactory: Back camera device version is 1
+D/EmulatedCamera_FakeCamera( 2182): Initialize: Fake camera is facing front
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with auto, 1.000000, 1.000000
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with incandescent, 1.380000, 0.600000
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with daylight, 1.090000, 0.920000
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with twilight, 0.920000, 1.220000
+V/EmulatedCamera_Device( 2182): setWhiteBalanceMode with white balance auto
+V/EmulatedCamera_Factory( 2182): EmulatedCameraFactory: Front camera device version is 1
+D/EmulatedCamera_FakeCamera( 2182): Initialize: Fake camera is facing front
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with auto, 1.000000, 1.000000
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with incandescent, 1.380000, 0.600000
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with daylight, 1.090000, 0.920000
+V/EmulatedCamera_Device( 2182): initializeWhiteBalanceModes with twilight, 0.920000, 1.220000
+V/EmulatedCamera_Device( 2182): setWhiteBalanceMode with white balance auto
+V/EmulatedCamera_Factory( 2182): 2 cameras are being emulated. 0 of them are fake cameras.
+E/Camera  ( 2129): Error 100
+I/ActivityManager( 1367): Displayed nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity: +491ms
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+D/EGL_emulation( 2129): eglMakeCurrent: 0xb8af0078: ver 2 0
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+D/EGL_emulation( 2129): eglMakeCurrent: 0xb8af0078: ver 2 0
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+D/dalvikvm( 2129): GC_CONCURRENT freed 475K, 4% free 15794K/16391K, paused 0ms+0ms, total 2ms
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+D/dalvikvm( 2129): GC_FOR_ALLOC freed 538K, 5% free 15760K/16455K, paused 5ms, total 5ms
+D/dalvikvm( 2129): GC_CONCURRENT freed 25K, 5% free 15755K/16455K, paused 11ms+0ms, total 12ms
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+W/SurfaceTexture( 1135): [nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity] updateTexImage: clearing GL error: 0x502
+I/DEBUG   ( 1133):     #02  pc 0001b928  /system/lib/libcamera_client.so (android::BnCameraService::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+88)
+I/DEBUG   ( 1133):     #03  pc 0000ae87  /system/lib/libcameraservice.so (android::CameraService::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+71)
+I/DEBUG   ( 1133):          b5a63948  b7028e08  /system/lib/libcameraservice.so
+I/DEBUG   ( 1133):          b5a6394c  b702164a  /system/lib/libcameraservice.so (android::CameraService::dump(int, android::Vector<android::String16> const&)+1066)
