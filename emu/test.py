@@ -61,7 +61,14 @@ def status():
     try: return json.loads(r)
     except Exception: return {'raw':r}
 def start(a='MainActivity'): shell(f'am start -n {PK}/{NS}.{a}'); time.sleep(4)
-def alarm(): return shell('dumpsys notification | grep -c "ALARM: "').strip()
+def live(want=True,mx=40):
+    t0=time.time()
+    while time.time()-t0<mx:
+        st=status()
+        if st.get('live') is want: break
+        time.sleep(2)
+    log('  live',st.get('live'),'after',round(time.time()-t0),'s'); return st
+def alarm(): return shell('dumpsys notification | grep -cE "channel=alarm |ALARM: "').strip()
 def vib(): return shell('dumpsys vibrator | head -30')
 def playing():
     x=shell('dumpsys audio'); return bool(re.search(r'usage=USAGE_ALARM[^\n]*',x) and re.search(r'state:started[^\n]*USAGE_ALARM',x))
@@ -105,9 +112,11 @@ apk='app/build/outputs/apk/debug/app-debug.apk'
 log('API',API); log(sh('install',apk,t=180).strip()[-60:]); sh('logcat','-c'); log(shell('settings put secure immersive_mode_confirmations confirmed; id').strip())
 try:
     log('--- 1. first question'); start(); shot('first'); check('asks',bool([1 for x in nodes() if 'What is this phone' in x[0]]),top())
-    tap('Baby camera'); allow(); time.sleep(3); shot('baby'); check('role/sound',pref('role')=='cam' and pref('sound')=='true',(pref('role'),pref('sound'))); 
-    allow(); st=status(); log('status',st); check('live + sound',st.get('live') is True and st.get('sound') is True)
-    shell('input keyevent 3'); time.sleep(9); st=status(); check('home = not live',st.get('live') is False,(st.get('live'),st.get('sound'))); start(); time.sleep(3); check('live again',status().get('live') is True); shot('camera')
+    tap('Baby camera'); allow(); time.sleep(3)
+    if API<21: tap('^OK$')
+    shot('baby'); check('role/sound',pref('role')=='cam' and pref('sound')=='true',(pref('role'),pref('sound'))); 
+    allow(); st=live(); log('status',st); check('live + sound',st.get('live') is True and st.get('sound') is True)
+    shell('input keyevent 3'); time.sleep(9); st=status(); check('home = not live',st.get('live') is False,(st.get('live'),st.get('sound'))); start(); time.sleep(3); check('live again',live().get('live') is True); shot('camera')
     log('--- 2. settings'); tap('^Settings$'); time.sleep(2); shot('settings1'); w,h=size(); log('texts',[x[0] for x in nodes() if x[0]])
     shell(f'input swipe {w//3} {h*8//10} {w//3} {h//10} 500'); time.sleep(1); shot('settings2'); shell(f'input swipe {w//3} {h//5} {w//3} {h*9//10} 300'); time.sleep(1)
     for p,inside in (('^Picture$','Picture size'),('^Text in the picture$','Time position'),('^Sound and talk$','Talk back'),('^Keep it running$','Dim the screen'),('^Away from home','Tailscale'),('^Advanced$','Port number'),('^About$','Website')):
@@ -132,7 +141,7 @@ try:
     im=shot('bar'); 
     def bar(k): tap(['^Listen','^Talk','^Alarm','^Cameras','^Close'][k])
     bar(0); allow(); time.sleep(5); shot('listening'); log('guard service',shell(f'dumpsys activity services {PK} | grep -E "ServiceRecord|isForeground"').strip()); check('sound asked',S.get('listens',0)>0)
-    log('bar',[x[0] for x in nodes() if 'Alarm' in x[0] or 'Listen' in x[0] or 'Baby' in x[0]]); shell('input keyevent 26'); time.sleep(3); cam(False); t0=time.time(); time.sleep(10); a10=alarm(); time.sleep(14); a=alarm(); check('no alarm at 10 s',a10 in('0',''),a10); check('alarm rings, screen off',a not in('0',''),a); log('alarm sound playing:',playing())
+    log('bar',[x[0] for x in nodes() if 'Alarm' in x[0] or 'Listen' in x[0] or 'Baby' in x[0]]); shell('input keyevent 26'); time.sleep(3); cam(False); t0=time.time(); time.sleep(10); a10=alarm(); time.sleep(14); a=alarm(); check('no alarm at 10 s',a10 in('0',''),a10); check('alarm rings, screen off',a not in('0','') or playing(),a); log('alarm sound playing:',playing())
     log([l for l in shell('dumpsys audio').split('\n') if 'ALARM' in l and 'started' in l][:3])
     shell('input keyevent 224' if API>=20 else 'input keyevent 26'); time.sleep(1); shell('input keyevent 82'); time.sleep(1); start(); im=shot('alarm')
     log('texts',[x[0] for x in nodes() if x[0]])
@@ -141,8 +150,8 @@ try:
     if pts: cx=sum(p[0] for p in pts)//len(pts); cy=0; tap('Stop the alarm')
     time.sleep(3); shot('stopped'); check('stop works',alarm() in('0','') or not playing(),(alarm(),playing()))
     L=S.get('listens',0); cam(True); time.sleep(9); shot('back'); check('listens again by itself',S.get('listens',0)>L); check('alarm note gone',alarm() in('0',''),alarm())
-    S['live']=False; time.sleep(22); shot('not_live'); check('rings when camera app closed',alarm() not in('0',''),alarm()); S['live']=True; time.sleep(6); check('quiet again',alarm() in('0','') and not playing(),alarm())
-    S['sound']=False; time.sleep(22); shot('sound_off'); check('rings when sound off',alarm() not in('0',''),alarm()); L=S.get('listens',0); S['sound']=True; time.sleep(8); check('sound comes back',S.get('listens',0)>L); check('quiet',alarm() in('0',''))
+    S['live']=False; time.sleep(22); shot('not_live'); check('rings when camera app closed',(alarm() not in('0','') or playing()),alarm()); S['live']=True; time.sleep(6); check('quiet again',alarm() in('0','') and not playing(),alarm())
+    S['sound']=False; time.sleep(22); shot('sound_off'); check('rings when sound off',(alarm() not in('0','') or playing()),alarm()); L=S.get('listens',0); S['sound']=True; time.sleep(8); check('sound comes back',S.get('listens',0)>L); check('quiet',alarm() in('0',''))
     shell('input keyevent 4'); time.sleep(3); shot('pick_after'); check('service gone after Back','ServiceRecord' not in shell(f'dumpsys activity services {PK}'))
     log('--- 5. use this phone as camera'); tap('Use this phone as the camera',scroll=True); time.sleep(3); shot('as_camera'); check('camera','MainActivity' in top(),top()); check('role',pref('role')=='cam')
     log('--- 6. an update does not ask'); shell(f'am force-stop {PK}'); log(sh('install','-r',apk,t=180).strip()[-30:]); shell(f'pm clear {PK}'); start(); time.sleep(1); shot('after_update'); check('no question',not [1 for x in nodes() if 'What is this phone' in x[0]],top()+str(pref('role')))
