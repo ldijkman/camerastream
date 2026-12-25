@@ -8,7 +8,7 @@ Read this first in every new chat about this repo.
 - **Camera Stream** = an old Android phone as a live MJPEG camera on the home Wi-Fi. No cloud, no account, no ads. Fork of CameraServe (arktronic, Sasha Kotlyar, 2016, ISC): keep the credit in README and LICENSE.
 - Made for our main app **Shelly & Tasmota Scan & Control** (repo `ldijkman/Tasmota-android-test`, website https://ldijkman.github.io/Tasmota-android-test/). That app needs no change for Camera Stream: it turns `http://phone:8080/stream` into `/snapshot` for the card picture (`camSnapOf`).
 - Summary for AI readers: `llms.txt` (update it with every release).
-- Download page for old phones (21 Dec 2026): `docs/index.html` → https://ldijkman.github.io/camerastream/ (GitHub Pages from `master` /docs; plain HTML, no script; big buttons to the latest Camera Stream + Scan & Control APKs, install steps, "very old phone" USB tip). Keep the APK sizes there up to date. Since 25 Dec 2026 a menu bar that stays in sight (`.bar`, position fixed, table layout for old browsers): Scan & Control (main website), GitHub, Issues, Discussions.
+- Download page for old phones (21 Dec 2026): `docs/index.html` → https://ldijkman.github.io/camerastream/ (GitHub Pages from `master` /docs; plain HTML, no script; big buttons to the latest Camera Stream + Scan & Control APKs, install steps, "very old phone" USB tip). Keep the APK sizes there up to date. Since 25 Dec 2026 a menu bar that stays in sight (`.bar`, position fixed, table layout for old browsers): small QR code of the APK (tap = big, `#app-qr:target`, no script), Scan & Control (main website), GitHub, Issues, Discussions.
 
 ## Lubèrth's rules
 

@@ -30,16 +30,29 @@ li{margin:4px 0}
 .bar a{display:table-cell;height:46px;vertical-align:middle;text-align:center;padding:0 4px;color:#eee;font-size:15px;font-weight:bold;text-decoration:none;white-space:nowrap}
 .bar a.m{color:#f5a623}
 .bar a:hover,.bar a:focus{background:#22304f}
+.bar a.q{color:#3ddc84}
+.bar .q img{width:34px;height:34px;vertical-align:middle;border-radius:3px;image-rendering:pixelated}
+.bar .q span{display:none}
+@media (min-width:560px){.bar .q span{display:inline}}
+/* big QR code: opens with #app-qr, so no script needed */
+#app-qr{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;padding:18px 12px;overflow:auto;background:#050a14;background:rgba(5,10,20,.96);color:#eee;text-align:center;text-decoration:none;font-size:16px}
+#app-qr:target{display:block}
+#app-qr b{color:#3ddc84;font-size:21px}
+#app-qr img{display:block;margin:14px auto;width:300px;height:300px;max-width:88%;max-height:88vw;background:#fff;image-rendering:pixelated}
+#app-qr span{color:#f5a623;font-weight:bold}
+@media (max-height:480px){#app-qr img{width:220px;height:220px;margin:8px auto}}
 @media (max-width:359px){.bar a{font-size:13px;padding:0 2px}}
 </style>
 </head>
 <body>
 <div class="bar"><div>
+<a class="q" href="#app-qr" title="Download the Android app: QR code, tap to enlarge"><img src="img/qr-camerastream-apk.png" alt="Download the Android app: QR code, tap to enlarge" width="34" height="34"><span> Get the app</span></a>
 <a class="m" href="https://ldijkman.github.io/Tasmota-android-test/" target="_blank" rel="noopener">Scan &amp; Control</a>
 <a href="https://github.com/ldijkman/camerastream" target="_blank" rel="noopener">GitHub</a>
 <a href="https://github.com/ldijkman/camerastream/issues" target="_blank" rel="noopener">Issues</a>
 <a href="https://github.com/ldijkman/camerastream/discussions" target="_blank" rel="noopener">Discussions</a>
 </div></div>
+<a id="app-qr" href="#closed"><b>Download Camera Stream</b><br>APK 4 Android<img src="img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk">Scan with the camera of the phone that needs the app.<br><span>Tap to close</span></a>
 <div class="w">
 
 <h1>Camera Stream</h1>
