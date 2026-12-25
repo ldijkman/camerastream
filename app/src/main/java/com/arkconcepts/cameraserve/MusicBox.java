@@ -19,10 +19,10 @@ final class MusicBox {
             {"Brahms' Lullaby", "288", "2", "60",
                     "Q1Q1T3Q1Q2T4Q1T1Y2X3V1V2T2O1Q1R2O2O1Q1R4O1R1X1V1T2X2Y4M1M1Y4V1R1T4Q1M1R2T2V2T4M1M1Y4V1R1T4Q1M1R2Q2O2M6",
                     "0216161616565656164616461646165616"},
-            // old Dutch / German cradle song
-            {"Slaap kindje slaap", "417", "1", "60",
-                    "Q2O1O1M3M1Q1Q1O1O1M3M1R1R1O1O1T1T1Q1Q1R1R1O1O1T1T1Q2Q2O1O1M3M1Q1Q1O1O1M4",
-                    "12521412521454145414125214125214"},
+            // old Dutch cradle song (2.37: the Dutch melody; before it was the German one)
+            {"Slaap kindje slaap", "403", "1", "60",
+                    "Q3O2O1M5Q1T2T1R2R1Q5Q1T2T1T1R1Q1R3R2R1Q2Q1Q1O1M1O3O3Q3R2R1T5V1T2R1Q2O1M6",
+                    "135316135316131343531313535313431613125116"},
             // French tune, 18th century
             {"Twinkle, twinkle, little star", "300", "2", "60",
                     "M2M2T2T2V2V2T4R2R2Q2Q2O2O2M4T2T2R2R2Q2Q2O4T2T2R2R2Q2Q2O4M2M2T2T2V2V2T4R2R2Q2Q2O2O2M4",
