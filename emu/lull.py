@@ -17,7 +17,7 @@ def post(q,m='POST'):
     sh('forward','tcp:18080','tcp:8080'); return subprocess.run(['curl','-s','-m','6','-X',m,'-w',' [%{http_code}]','http://127.0.0.1:18080/lullaby?'+q],capture_output=True,text=True).stdout
 def vol(v): shell(f'service call audio 3 i32 3 i32 {v} i32 0' if API<20 else f'media volume --stream 3 --set {v}' if API<30 else f'cmd media_session volume --stream 3 --set {v}')
 def lu(): return status().get('lullaby',{})
-def tracks(): return [l.strip()[:170] for l in shell('dumpsys media.audio_flinger').split('\n') if re.search(r'\b22050\b',l)][:3]
+def tracks(): return [l.strip()[:170] for l in shell('dumpsys media.audio_flinger').split('\n') if re.search(r'\b22050\b',l) and 'AT::' not in l][:3]
 def cpu(): 
     x=shell('top -n 1 -m 12' if API<26 else 'top -b -n 1 -m 12'); return [l.strip()[:120] for l in x.split('\n') if 'camerastream' in l or 'dijkman' in l]
 sh('root'); time.sleep(3); sh('wait-for-device'); log('API',API,sh('install','new.apk',t=180).strip()[-10:]); shell('settings put secure immersive_mode_confirmations confirmed'); sh('logcat','-c')
@@ -37,6 +37,10 @@ try:
     for v,want in ((0,True),(9,False)):
         vol(v); time.sleep(1); check(f'volume {v}: mute={want}',lu().get('mute') is want or API<20,lu())
     setp('<string name="role">cam</string><boolean name="talk_ok" value="false" />'); start(); allow(); time.sleep(4); r=post('song=1&min=30&vol=1'); check('talk + lullaby off: refused','[409]' in r and 'off' in r,r)
+    if API<20:   # is it the emulator? music without the microphone
+        setp('<string name="role">cam</string>'); start(); allow(); time.sleep(4); log('no mic:',post('song=-1&min=30&vol=1')); 
+        for _ in range(3): time.sleep(5); log(tracks()[:1])
+        time.sleep(24); x=lu(); check('without the microphone: next song after 39 s','Slaap' in x.get('song',''),x); post('stop'); time.sleep(3); check('stopped',not tracks() or API==16,tracks())
     log('crashes:',crash()); log('--- 2. the watch phone'); cam(True); setp('<string name="role">watch</string><string name="watch_url">http://10.0.2.2:8090</string>'); start('WatchActivity'); time.sleep(5); shot('watching'); w,h=size(); log('size',w,h)
     d=int(re.findall(r'\d+',shell('wm density'))[-1])/160 if API>=19 else 2.6
     ok=API>=33 and tap('^Lullaby')
