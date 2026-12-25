@@ -1,39 +1,31 @@
-09:26:36 API 16 in 0.000s)
-09:26:40 --- 1. the window
-09:26:50 size 1080 1920
-09:26:54 OK   service runs 
-09:26:54 --- 2. quiet and one bang
-09:27:06 OK   quiet: no alarm 
-09:27:16 OK   one bang: no alarm 
-09:27:17 --- 3. crying, screen off
-09:27:22 OK   rings after 1.0 s
-09:27:24 FAIL makes sound []
-09:27:24 OK   not the other alarm 
-09:27:31 []
-09:27:31 --- 4. stop = 5 minutes
-09:27:36 OK   quiet after stop 
-09:27:48 OK   stays quiet while loud 
-09:27:49 []
-09:28:15 OK   says quiet again (see picture)
-09:28:26 OK   OK in the window ends the rest: rings 1.0
-09:28:42 OK   stops by itself when quiet 16.2
-09:28:42 OK   silent 
-09:28:42 --- 5. louder choice
-09:29:01 OK   60 is under 70: no alarm 
-09:29:03 OK   75: rings 
-09:29:03 --- 6. camera gone while crying
-09:29:20 OK   gone alarm rings 16.1
-09:29:23 OK   cry note gone by then 
-09:29:23 FAIL sound 
-09:29:24 OK   quiet again 
-09:29:24 --- 7. sound off at the camera, not listening
-09:29:39 OK   rings: no cry alert without sound 15.2
-09:29:41 OK   quiet again 
-09:29:42 --- 8. older camera without the list
-09:29:54 OK   rings 4.0
-09:30:13 OK   stops 
-09:30:13 --- 9. alert off
-09:30:32 OK   off: no alarm 
-09:30:37 OK   service gone 
-09:30:37 --- 10. this phone as camera
-09:30:38 crashes: 0
+10:29:29 API 16 in 0.000s)
+10:29:33 --- 1. the camera phone
+10:29:48 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.34', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, 'wifi': {'name': None, 'ghz': None, 'rssi': -127, 'signal': ''}, 'you': '127.0.0.1', 'via': 'this phone'}
+10:29:48 OK   status has it 
+10:29:48 OK   GET refused 
+10:29:48 OK   quiet after GET 
+10:29:48 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"mute":false} [200]
+10:29:51 FAIL plays the song asked {'on': False, 'song': '', 'want': 2, 'left': 0, 'vol': 1, 'mute': False}
+10:29:51 FAIL sound track at 22050 []
+10:29:54 cpu ['1984  0   6% S    13 866284K  39056K  fg u0_a44   nl.dijkman.camerastream']
+10:29:55 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+10:29:55 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"mute":false} [200]
+10:29:56 FAIL only time and loudness change {'on': False, 'song': '', 'want': 2, 'left': 0, 'vol': 2, 'mute': False}
+10:29:56 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"mute":false} [200]
+10:29:58 FAIL all: starts with the first {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}
+10:30:34 FAIL all: next song {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}
+10:30:34 {"on":false,"song":"","want":-1,"left":0,"vol":0,"mute":false} [200]
+10:30:37 OK   stop ({'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, [])
+10:30:37 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"mute":false} [200]
+10:31:22 FAIL still on at 45 s (song of 31 s starts again) 
+10:31:42 OK   ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'mute': False}
+10:31:42 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"mute":false} [200]
+10:31:49 OK   camera screen left: music stops []
+10:31:49 OK   refused while closed Open the camera screen on the camera phone first [409]
+10:31:58 OK   volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+10:31:59 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+10:32:12 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
+10:32:12 crashes: 0
+10:32:13 --- 2. the watch phone
+10:32:23 size 1080 1920
+10:32:26 crashes: 0
