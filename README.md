@@ -37,6 +37,7 @@ It finds the camera phone on your Wi-Fi by itself, or you type the address it sh
 * **Cry alert:** tap **Alarm** and choose from how loud: soft sounds too, normal, or only loud crying. Your phone rings with its own tune when it stays loud in the baby's room for a few seconds, also with the screen off and without Listen. One bang does not ring. **Stop for 5 minutes** gives you time to go there; still loud after that, it rings again. It hears loudness only, so a dog or a TV rings too.
 * **Lullaby:** tap **Lullaby** and the camera phone plays a soft music box in the baby's room: Brahms' Lullaby, Slaap kindje slaap, Twinkle twinkle, Silent night and 5 more, one song or all of them, for 15, 30 or 60 minutes, then it fades out. It is quiet while you talk. Start soft, and keep the phone 2 meters or more from the baby. Both phones need 2.34. The music should not set off the cry alert, but that is not tested with real crying yet: try both together before you count on it.
 * **Install it on another phone:** tap **Share app** (the small green QR code in the menu bar) and scan the big code with the other phone: it downloads the newest version. No QR scanner? Type `ldijkman.github.io/camerastream` there.
+* **Address box in the way?** Tap it: only the main address stays. Tap again to see everything. The app remembers it.
 
 An extra help, not a medical baby monitor. Try both alarms once before you count on them: switch off Wi-Fi on the camera phone, and make some noise next to it.
 
