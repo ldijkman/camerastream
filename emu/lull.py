@@ -31,6 +31,7 @@ try:
     log(post('song=2&min=30&vol=1')); time.sleep(3); x=lu(); check('plays the song asked',x.get('on') and 'Twinkle' in x.get('song',''),x); t=tracks(); check('sound track at 22050',bool(t),t); log('cpu',cpu()); shot('cam_lullaby'); st=status(); check('mic alive while it plays',st.get('sound') is True,(st.get('level'),st.get('recent')))
     log(post('song=2&min=15&vol=2')); time.sleep(1); x=lu(); check('only time and loudness change',x.get('left')==15 and x.get('vol')==2,x)
     log(post('song=-1&min=30&vol=0')); time.sleep(2); x=lu(); check('all: starts with the first','Brahms' in x.get('song',''),x); time.sleep(36); x=lu(); check('all: next song','Slaap' in x.get('song',''),x)
+    log(post('song=9&min=30&vol=1')); time.sleep(3); x=lu(); check('new song plays','Ik ga slapen' in x.get('song',''),(x,tracks()))
     log(post('stop')); time.sleep(3); x=lu(); check('stop',not x.get('on') and not tracks(),(x,tracks()))
     log(post('song=8&min=1&vol=1')); time.sleep(45); check('still on at 45 s (song of 31 s starts again)',lu().get('on')); time.sleep(20); x=lu(); check('ends by itself after a minute',not x.get('on') and not tracks(),x)
     log(post('song=3&min=30&vol=1')); time.sleep(2); shell('input keyevent 3'); time.sleep(5); check('camera screen left: music stops',not tracks(),tracks()); r=post('song=1&min=30&vol=1'); check('refused while closed','[409]' in r,r); start(); time.sleep(3)
@@ -47,7 +48,7 @@ try:
     if not ok: shell(f'input tap {int(2.5*w/6)} {int(h-(48+35)*d) if h>w else h-90}'); time.sleep(2)
     shot('window'); 
     if API>=33:
-        log([x[0] for x in nodes() if x[0]]); check('all in the window',tap('Silent night',scroll=True)); shot('window_song'); tap('^Play$'); time.sleep(3); shot('playing'); log('posts',POSTS); check('asked the right song',POSTS[-1:]==['/lullaby?song=4&min=30&vol=0'],POSTS)
+        log([x[0] for x in nodes() if x[0]]); check('all in the window',tap('Ik ga slapen',scroll=True)); shot('window_song'); tap('^Play$'); time.sleep(3); shot('playing'); log('posts',POSTS); check('asked the right song',POSTS[-1:]==['/lullaby?song=9&min=30&vol=0'],POSTS)
         tap('^Lullaby'); time.sleep(1); shot('window_playing'); log([x[0] for x in nodes() if x[0]]); check('stop',tap('^Stop$') and 'stop' in POSTS[-1],POSTS); time.sleep(2); shot('stopped')
     else:   # by place: the Play button is the right one at the bottom of the window
         shell('input keyevent 20') if False else None; im=shot('w2')
