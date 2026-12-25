@@ -252,10 +252,17 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         setContentView(R.layout.activity_main);
 
         info = (TextView) findViewById(R.id.info);
-        info.setOnClickListener(new View.OnClickListener() {   // 2.25: tap the box = ask for the Wi-Fi name
+        info.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) { infoY = (int) e.getY(); return false; }
+        });
+        info.setOnClickListener(new View.OnClickListener() {   // 2.36: tap = one line, tap again = everything (2.25: a tap on the Wi-Fi line asks for its name)
             @Override
             public void onClick(View view) {
-                if (wifiHidden) askLocation(true);
+                if (!infoSmall && wifiHidden && onWifiLine()) { askLocation(true); return; }
+                infoSmall = !infoSmall;
+                PreferenceManager.getDefaultSharedPreferences(MainActivity.this).edit().putBoolean("info_small", infoSmall).commit();
+                updateInfo();
             }
         });
         int[] ids = {R.id.scr_tl, R.id.scr_tc, R.id.scr_tr, R.id.scr_bl, R.id.scr_bc, R.id.scr_br};
@@ -807,6 +814,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         }
     };
 
+    private boolean infoSmall = false;   // 2.36: the address box as one line
+    private int infoY = 0, wifiFrom = 0, wifiTo = 0;   // the last touch on the box; the Wi-Fi line in its text
+
+    private boolean onWifiLine() {
+        android.text.Layout l = info.getLayout();
+        if (l == null) return false;
+        int at = l.getLineStart(l.getLineForVertical(infoY - info.getPaddingTop()));
+        return at >= wifiFrom && at < wifiTo;
+    }
+
     private void updateInfo() {
         setWifiItem(Wifi.now());   // 2.26: also "No Wi-Fi" when there is no address
         String ip = getIp();
@@ -818,6 +835,15 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             sb.append("Allow the camera to start.");
         } else if (ip == null) {
             sb.append("No Wi-Fi. Connect to your home Wi-Fi.");
+        } else if (infoSmall) {   // 2.36: only the main address, who is there, and what needs attention
+            sb.append("http://").append(ip).append(":").append(String.valueOf(port)).append(baby ? "/" : "/stream");
+            if (baby) {
+                sb.setSpan(new ForegroundColorSpan(0xfff5a623), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new StyleSpan(Typeface.BOLD), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            if (MjpegServer.getClients() > 0) sb.append(" \u00B7 ").append(String.valueOf(MjpegServer.getClients())).append(" watching");
+            sb.append("  \u25BC");
+            if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
         } else {
             String base = "http://" + ip + ":" + port;
             if (baby) {
@@ -838,6 +864,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
                 wifiHidden = w.name == null && needsLocForWifi();
                 if (wifiHidden) sb.append(!hasLocation() ? "  (tap: show name)" : !locationOn() ? "  (tap: Location on for the name)" : "");
                 sb.append("\n");
+                wifiFrom = a;
+                wifiTo = sb.length();
                 if ("weak".equals(w.signal)) sb.setSpan(new ForegroundColorSpan(0xffff6b6b), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             int n = MjpegServer.getClients(), m = Mic.getListeners();
@@ -850,7 +878,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             }
             if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
         }
-        sb.append("\nCamera Stream ").append(Updater.myName(this));
+        boolean small = infoSmall && started && ip != null;
+        if (!small) sb.append("\nCamera Stream ").append(Updater.myName(this)).append(started && ip != null ? "  \u25B2 smaller" : "");
         info.setText(sb);
         // 2.18: while Sound is ON the QR codes open the baby page (picture + Listen button) instead of the bare stream
         String end = baby ? "/" : "/stream";
@@ -1119,6 +1148,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         // 2.16: sound (off by default); ask for the microphone once per start if it was switched on in Settings
         soundPref = preferences.getBoolean("sound", false);
         qrShow = preferences.getBoolean("qr_show", true);
+        infoSmall = preferences.getBoolean("info_small", false);
         showQrRow();
         applySound();   // (askNext in onResume asks for the microphone)
         // 2.11: places per label; settings of 2.10 (one "stamp" style) are carried over once
