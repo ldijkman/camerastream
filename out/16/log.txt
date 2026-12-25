@@ -1,0 +1,45 @@
+18:14:50 API 16 in 0.000s)
+18:14:55 --- 1. the camera phone
+18:15:09 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.37', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': False, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'loud': 35, 'sound': 0, 'mute': False}, 'wifi': {'name': None, 'ghz': None, 'rssi': -127, 'signal': ''}, 'you': '127.0.0.1', 'via': 'this phone'}
+18:15:09 OK   status has it 
+18:15:09 OK   GET refused 
+18:15:09 OK   quiet after GET 
+18:15:09 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"loud":59,"sound":0,"mute":false} [200]
+18:15:12 OK   plays the song asked {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 30, 'vol': 1, 'loud': 59, 'sound': 0, 'mute': False}
+18:15:12 OK   sound track at 22050 ['0   1975    3   1 0x00000001       4    273  11025 A 0 3 22050     0     0  0x00008133 0x0000ac44 0xb871e270 0x00000000   0x2         1', '0   1975    3   1 0x00000001       4    273  11025 A 0 3 22050     0     0  0x00008133 0x0000ac44 0xb871e270 0x00000000   0x2         1']
+18:15:15 cpu ['1975  1   1% S    15 868380K  39540K  fg u0_a44   nl.dijkman.camerastream']
+18:15:16 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+18:15:16 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"loud":100,"sound":0,"mute":false} [200]
+18:15:17 OK   only time and loudness change {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 15, 'vol': 2, 'loud': 100, 'sound': 0, 'mute': False}
+18:15:17 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":0,"loud":8,"sound":0,"mute":false} [200]
+18:15:17 OK   slider: only the loudness {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 15, 'vol': 0, 'loud': 8, 'sound': 0, 'mute': False}
+18:15:17 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"loud":60,"sound":1,"mute":false} [200]
+18:15:19 OK   music box sound {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 30, 'vol': 1, 'loud': 60, 'sound': 1, 'mute': False}
+18:15:19 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":0,"loud":35,"sound":0,"mute":false} [200]
+18:15:21 OK   organ is the standard, old vol=0 is 35 {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 30, 'vol': 0, 'loud': 35, 'sound': 0, 'mute': False}
+18:15:21 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"loud":35,"sound":0,"mute":false} [200]
+18:15:23 OK   all: starts with the first {'on': True, 'song': "Brahms' Lullaby", 'want': -1, 'left': 30, 'vol': 0, 'loud': 35, 'sound': 0, 'mute': False}
+18:15:59 FAIL all: next song {'on': True, 'song': "Brahms' Lullaby", 'want': -1, 'left': 30, 'vol': 0, 'loud': 35, 'sound': 0, 'mute': False}
+18:15:59 {"on":true,"song":"Ik ga slapen, ik ben moe","want":9,"left":30,"vol":1,"loud":59,"sound":0,"mute":false} [200]
+18:16:02 OK   new song plays ({'on': True, 'song': 'Ik ga slapen, ik ben moe', 'want': 9, 'left': 30, 'vol': 1, 'loud': 59, 'sound': 0, 'mute': False}, ['0   1975    3   1 0x00000001       4    273  11025 A 0 3 22050     0     0  0x00008133 0x0000ac44 0xb871e270 0x00000000   0x2         1', '1   1975    3   1 0x00000001       5      0  11025 A 0 1 22050     0     0  0x00000000 0x00002b11 0xb871e270 0x00000000   0x2         0', '2   1975    3   1 0x00000001       6      0  11025 A 0 1 22050     0     0  0x00000000 0x00002b11 0xb871e270 0x00000000   0x2         0'])
+18:16:02 {"on":false,"song":"","want":9,"left":0,"vol":1,"loud":59,"sound":0,"mute":false} [200]
+18:16:05 FAIL stop ({'on': False, 'song': '', 'want': 9, 'left': 0, 'vol': 1, 'loud': 59, 'sound': 0, 'mute': False}, ['0   1975    3   1 0x00000001       4    273  11025 A 0 3 22050     0     0  0x00008133 0x0000ac44 0xb871e270 0x00000000   0x2         1', '1   1975    3   1 0x00000001       5      0  11025 A 0 1 22050     0     0  0x00000000 0x00002b11 0xb871e270 0x00000000   0x2         0', '2   1975    3   1 0x00000001       6      0  11025 A 0 1 22050     0     0  0x00000000 0x00002b11 0xb871e270 0x00000000   0x2         0'])
+18:16:05 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"loud":59,"sound":0,"mute":false} [200]
+18:16:50 OK   still on at 45 s (song of 31 s starts again) 
+18:17:10 FAIL ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'loud': 59, 'sound': 0, 'mute': False}
+18:17:10 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"loud":59,"sound":0,"mute":false} [200]
+18:17:17 FAIL camera screen left: music stops ['0   1975    3   1 0x00000001       4    273  11025 A 0 3 22050     0     0  0x00008133 0x0000ac44 0xb871e270 0x00000000   0x2         1', '1   1975    3   1 0x00000001       5      0  11025 A 0 1 22050     0     0  0x00000000 0x00002b11 0xb871e270 0x00000000   0x2         0', '2   1975    3   1 0x00000001       6      0  11025 A 0 1 22050     0     0  0x00000000 0x00002b11 0xb871e270 0x00000000   0x2         0']
+18:17:17 OK   refused while closed Open the camera screen on the camera phone first [409]
+18:17:25 OK   volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'loud': 59, 'sound': 0, 'mute': False}
+18:17:26 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'loud': 59, 'sound': 0, 'mute': False}
+18:17:39 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
+18:17:52 no mic: {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":1,"loud":59,"sound":0,"mute":false} [200]
+18:17:57 ['0   2277    3   1 0x00000001       3    512  11025 A 0 3 22050     0     0  0x0001b4aa 0x0001ddbb 0xb87b0270 0x00000000   0x2         0']
+18:18:02 ['0   2277    3   1 0x00000001       3    512  11025 A 0 3 22050     0     0  0x00036354 0x00038e65 0xb87b0270 0x00000000   0x2         0']
+18:18:07 ['0   2277    3   1 0x00000001       3    512  11025 A 0 3 22050     0     0  0x000513fe 0x00053f0f 0xb87b0270 0x00000000   0x2         0']
+18:18:31 OK   without the microphone: next song after 39 s {'on': True, 'song': 'Slaap kindje slaap', 'want': -1, 'left': 30, 'vol': 1, 'loud': 59, 'sound': 0, 'mute': False}
+18:18:34 OK   stopped []
+18:18:35 crashes: 0
+18:18:35 --- 2. the watch phone
+18:18:45 size 1080 1920
+18:18:48 crashes: 0
