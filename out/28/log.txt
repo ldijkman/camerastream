@@ -1,0 +1,26 @@
+05:12:06 API 28 ll
+Success
+05:12:17   dialog: ['Allow Camera Stream to take pictures and record video?']
+05:12:21   dialog: ['Allow Camera Stream to record audio?']
+05:12:26   dialog: ["Allow Camera Stream to access this device's location?"]
+05:13:00 size 1920 1080 texts []
+05:13:00 [] []
+05:13:00 lock at (960, 540)
+05:13:06 was locked, now unlocked
+05:13:09 OK   unlocked: QR works (True, False)
+05:13:11 OK   unlocked: QR works again (False, True)
+05:13:15 OK   locked: QR tap ignored (True, True)
+05:13:17 OK   locked: Settings ignored mResumedActivity: ActivityRecord{a70a653 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t6}
+05:13:21 OK   locked: Back ignored mResumedActivity: ActivityRecord{a70a653 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t6}
+05:13:21 OK   stream alive while locked {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.32', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'listeners': 0, 'talk': True, 'talking': False, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+05:13:25 OK   short hold does not unlock (True, True)
+05:13:33 OK   hold 1 s unlocks (True, False)
+05:13:33 --- by itself
+05:14:15 OK   auto lock: QR tap ignored (False, False)
+05:14:15 OK   status 
+05:14:20 OK   unlocked again (False, True)
+05:14:21 OK   Settings opens mResumedActivity: ActivityRecord{4b34ce3 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.SettingsActivity t6}
+05:14:27 OK   back from Settings: not locked (True, False)
+05:14:27 --- setting off
+05:15:12 OK   off: QR works after 37 s (False, True)
+05:15:12 crashes: 0
