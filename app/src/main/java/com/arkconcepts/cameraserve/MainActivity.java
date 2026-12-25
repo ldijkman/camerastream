@@ -922,8 +922,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         if (!show || bmp == null) { qrBox.setVisibility(View.GONE); return; }
         ImageView big = (ImageView) findViewById(R.id.qrBig);
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
-        int side = Math.min(w, h) * 3 / 4;   // big enough to scan from a metre away
-        if (bigApp) side = Math.min(side, h - (int) (200 * getResources().getDisplayMetrics().density));   // room for the 5 lines of text
+        int side = Math.min(Math.min(w, h) * 3 / 4, h - (int) (200 * getResources().getDisplayMetrics().density));   // 2.35: leaves room for the 5 lines of text under it
         big.setImageBitmap(Bitmap.createScaledBitmap(bmp, side, side, false));   // false = sharp edges
         if (bigApp) {
             ((TextView) findViewById(R.id.qrText)).setText("Install Camera Stream on another phone\nor type: ldijkman.github.io/camerastream");
