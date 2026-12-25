@@ -131,6 +131,11 @@
             android:summary="The screen has to stay on for the camera to work; dimming saves power. Tap the screen to light it up again." />
         <CheckBoxPreference
             android:defaultValue="true"
+            android:key="touch_lock"
+            android:title="Touch lock"
+            android:summary="After 30 seconds without a touch a padlock locks the camera screen, so an accidental tap changes nothing. Hold the padlock 1 second to unlock." />
+        <CheckBoxPreference
+            android:defaultValue="true"
             android:key="run_on_boot"
             android:title="Run on startup/reboot"
             android:summary="Works on older Android. Android 10 and newer do not allow it; open the app yourself after a reboot." />
