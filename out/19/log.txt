@@ -1,0 +1,39 @@
+18:05:57 API 19 in 0.000s)
+18:06:02 --- 1. the camera phone
+18:06:37 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.37', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, 'wifi': {'name': None, 'ghz': None, 'rssi': -127, 'signal': ''}, 'you': '127.0.0.1', 'via': 'this phone'}
+18:06:37 OK   status has it 
+18:06:37 OK   GET refused 
+18:06:37 OK   quiet after GET 
+18:06:37 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"mute":false} [200]
+18:06:40 OK   plays the song asked {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 30, 'vol': 1, 'mute': False}
+18:06:40 OK   sound track at 22050 ['1   2277    3 00000001 00000001      11  11025 A 3 22050     0     0  0000FE00 B7FC2240 00000000 0x000       514', '1   2277    3 00000001 00000001      11  11025 A 3 22050     0     0  0000FE00 B7FC2240 00000000 0x000       514']
+18:06:43 cpu ['2277  1   6% S    18 919780K  35180K  fg u0_a52   nl.dijkman.camerastream']
+18:06:43 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+18:06:43 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"mute":false} [200]
+18:06:44 OK   only time and loudness change {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 15, 'vol': 2, 'mute': False}
+18:06:44 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"mute":false} [200]
+18:06:46 OK   all: starts with the first {'on': True, 'song': "Brahms' Lullaby", 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
+18:07:22 OK   all: next song {'on': True, 'song': 'Slaap kindje slaap', 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
+18:07:22 {"on":true,"song":"Ik ga slapen, ik ben moe","want":9,"left":30,"vol":1,"mute":false} [200]
+18:07:25 OK   new song plays ({'on': True, 'song': 'Ik ga slapen, ik ben moe', 'want': 9, 'left': 30, 'vol': 1, 'mute': False}, ['1   2277    3 00000001 00000001      13  11025 A 3 22050     0     0  00010400 B7FC2240 00000000 0x000         0', '1   2277    3 00000001 00000001      13  11025 A 3 22050     0     0  00010400 B7FC2240 00000000 0x000         0'])
+18:07:25 {"on":false,"song":"","want":9,"left":0,"vol":1,"mute":false} [200]
+18:07:28 OK   stop ({'on': False, 'song': '', 'want': 9, 'left': 0, 'vol': 1, 'mute': False}, [])
+18:07:28 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"mute":false} [200]
+18:08:14 OK   still on at 45 s (song of 31 s starts again) 
+18:08:34 OK   ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'mute': False}
+18:08:34 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"mute":false} [200]
+18:08:41 OK   camera screen left: music stops []
+18:08:41 OK   refused while closed Open the camera screen on the camera phone first [409]
+18:08:49 OK   volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+18:08:50 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+18:09:23 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
+18:09:56 no mic: {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":1,"mute":false} [200]
+18:10:01 ['0   2595    3 00000001 00000001       3  11025 A 3 22050     0     0  0001B400 B84D52D0 00000000 0x000         0']
+18:10:06 ['0   2595    3 00000001 00000001       3  11025 A 3 22050     0     0  00036400 B84D52D0 00000000 0x000         0']
+18:10:11 ['0   2595    3 00000001 00000001       3  11025 A 3 22050     0     0  00051200 B84D52D0 00000000 0x000         0']
+18:10:35 OK   without the microphone: next song after 39 s {'on': True, 'song': 'Slaap kindje slaap', 'want': -1, 'left': 30, 'vol': 1, 'mute': False}
+18:10:38 OK   stopped []
+18:10:38 crashes: 0
+18:10:39 --- 2. the watch phone
+18:10:49 size 1080 1920
+18:10:52 crashes: 0
