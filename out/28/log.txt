@@ -1,13 +1,7 @@
-14:04:31 API 28 ll
+14:12:21 API 28 ll
 Success
-14:04:44   dialog: ["Allow Camera Stream to access this device's location?"]
-14:05:14 normal 1920 1080 2.625 tap 1436 1022
-14:05:40 []
-14:05:43 OK   stream alive 
-14:06:19 narrow 1920 1080 2.0 tap 1453 1036
-14:06:24 []
-14:06:26 OK   stream alive 
-14:07:02 small 1920 1080 1.5 tap 1467 1047
-14:07:07 []
-14:07:09 OK   stream alive 
-14:07:09 crashes: 0
+14:12:34   dialog: ["Allow Camera Stream to access this device's location?"]
+14:13:04 normal 1920 1080 2.625 tap 1436 1022
+14:13:30 []
+14:13:37 OK   stream alive 
+14:13:41 crashes: 0
