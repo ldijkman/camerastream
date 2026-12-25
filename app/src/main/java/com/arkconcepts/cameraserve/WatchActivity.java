@@ -747,7 +747,8 @@ public class WatchActivity extends Activity {
                 } }).show();
         final Runnable tick = new Runnable() { @Override public void run() {
             if (!d.isShowing()) return;
-            now.setText(camMiss >= 3 ? "Now: no camera" : !camSound ? "Now: Sound is off on the camera phone" : "Now: " + meter(camLevel) + "  " + camLevel);
+            String t = camMiss >= 3 ? "Now: no camera" : !camSound ? "Now: Sound is off on the camera phone" : "Now: " + meter(camLevel) + "  " + camLevel;
+            if (!t.contentEquals(now.getText())) now.setText(t);
             ui.postDelayed(this, 500);
         } };
         tick.run();
