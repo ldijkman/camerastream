@@ -1,0 +1,16 @@
+05:12:08 API 16 in 0.000s)
+05:12:23 size 1920 1080 texts []
+05:12:23 [] []
+05:12:23 lock at (960, 540)
+05:12:27 OK   unlocked: QR works (False, True)
+05:12:29 OK   unlocked: QR works again (True, False)
+05:12:33 OK   locked: QR tap ignored (False, False)
+05:12:35 OK   locked: Settings ignored mResumedActivity: ActivityRecord{979522b8 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity}
+05:12:38 OK   locked: Back ignored mResumedActivity: ActivityRecord{979522b8 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity}
+05:12:38 OK   stream alive while locked {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.32', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'listeners': 0, 'talk': True, 'talking': False, 'wifi': {'name': None, 'ghz': None, 'rssi': -127, 'signal': ''}, 'you': '127.0.0.1', 'via': 'this phone'}
+05:12:38 --- by itself
+05:13:19 OK   auto lock: QR tap ignored (False, False)
+05:13:19 OK   status 
+05:13:20 --- setting off
+05:14:05 OK   off: QR works after 37 s (False, True)
+05:14:05 crashes: 0
