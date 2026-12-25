@@ -99,6 +99,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private String awayUrl;
     private Bitmap awayBmp;
     private boolean bigAway = false, bigStream = false, tsInst = false;
+    private boolean bigApp = false;   // 2.35: the big QR is the one to install this app on another phone
+    private Bitmap appBmp = null;
+    private static final String APP_URL = "https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk";
     private String streamUrl;   // 2.19: third QR (live picture) while Sound is ON
     private Bitmap streamBmp;
     private View qrBox;
@@ -261,20 +264,20 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         qrBox = findViewById(R.id.qrBox);
         qrSmall.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) { bigAway = false; bigStream = false; showQrBig(true); }
+            public void onClick(View view) { bigApp = false; bigAway = false; bigStream = false; showQrBig(true); }
         });
         qrAway = (ImageView) findViewById(R.id.qrAway);
         qrHomeBox = findViewById(R.id.qrHomeBox);
         qrAwayBox = findViewById(R.id.qrAwayBox);
         qrAway.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) { bigAway = true; bigStream = false; showQrBig(true); }
+            public void onClick(View view) { bigApp = false; bigAway = true; bigStream = false; showQrBig(true); }
         });
         qrStream = (ImageView) findViewById(R.id.qrStream);
         qrStreamBox = findViewById(R.id.qrStreamBox);
         qrStream.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) { bigAway = false; bigStream = true; showQrBig(true); }
+            public void onClick(View view) { bigApp = false; bigAway = false; bigStream = true; showQrBig(true); }
         });
         tsBtn = (TextView) findViewById(R.id.tsBtn);
         tsBtn.setOnClickListener(new View.OnClickListener() {
@@ -372,6 +375,19 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         });
 
         // 2.29: Watch in the menu bar = Camera Watch (the parent's phone), one tap
+        // 2.35: "Share app": the QR code of the newest APK on GitHub, tap = big. Its small picture is green, the address QR next to it is black.
+        appBmp = qrBitmap(APP_URL);
+        if (appBmp != null) {
+            int aw = appBmp.getWidth(), ah = appBmp.getHeight();
+            int[] ac = new int[aw * ah];
+            appBmp.getPixels(ac, 0, aw, 0, 0, aw, ah);
+            for (int i = 0; i < ac.length; i++) if ((ac[i] & 0xff) < 128) ac[i] = 0xff00863d;
+            barIcon((TextView) findViewById(R.id.mbShare), new BitmapDrawable(getResources(), Bitmap.createBitmap(ac, aw, ah, Bitmap.Config.RGB_565)));
+        }
+        findViewById(R.id.mbShare).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) { bigApp = true; bigAway = false; bigStream = false; showQrBig(true); }
+        });
         barIcon((TextView) findViewById(R.id.mbWatch), getResources().getDrawable(android.R.drawable.ic_menu_camera));
         findViewById(R.id.mbWatch).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -862,8 +878,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         barIcon(mbQr, qrBmp != null ? new BitmapDrawable(getResources(), qrBmp)
                 : getResources().getDrawable(android.R.drawable.ic_menu_view));   // 2.16: the bar shows the real QR
         qrHomeBox.setVisibility(qrBmp != null && !dimmed ? View.VISIBLE : View.GONE);
-        if (qrBmp == null && !bigAway && !bigStream) showQrBig(false);
-        else if (qrBox.getVisibility() == View.VISIBLE && !bigAway && !bigStream) showQrBig(true);
+        if (qrBmp == null && !bigAway && !bigStream && !bigApp) showQrBig(false);
+        else if (qrBox.getVisibility() == View.VISIBLE && !bigAway && !bigStream && !bigApp) showQrBig(true);
     }
 
     // 2.15: the second QR code, for the Tailscale (Away) address
@@ -901,13 +917,20 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     }
 
     private void showQrBig(boolean show) {
-        Bitmap bmp = bigStream ? streamBmp : bigAway ? awayBmp : qrBmp;
-        String url = bigStream ? streamUrl : bigAway ? awayUrl : qrUrl;
+        Bitmap bmp = bigApp ? appBmp : bigStream ? streamBmp : bigAway ? awayBmp : qrBmp;
+        String url = bigApp ? APP_URL : bigStream ? streamUrl : bigAway ? awayUrl : qrUrl;
         if (!show || bmp == null) { qrBox.setVisibility(View.GONE); return; }
         ImageView big = (ImageView) findViewById(R.id.qrBig);
         int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
         int side = Math.min(w, h) * 3 / 4;   // big enough to scan from a metre away
+        if (bigApp) side = Math.min(side, h - (int) (200 * getResources().getDisplayMetrics().density));   // room for the 5 lines of text
         big.setImageBitmap(Bitmap.createScaledBitmap(bmp, side, side, false));   // false = sharp edges
+        if (bigApp) {
+            ((TextView) findViewById(R.id.qrText)).setText("Install Camera Stream on another phone\nor type: ldijkman.github.io/camerastream");
+            ((TextView) findViewById(R.id.qrHint)).setText("Scan it with the camera of the other phone: it downloads the newest version.\nOpen the file there and allow \"install unknown apps\".\nTap anywhere to close.");
+            qrBox.setVisibility(View.VISIBLE);
+            return;
+        }
         boolean baby = url != null && url.endsWith("/");
         ((TextView) findViewById(R.id.qrText)).setText((bigStream ? "Stream: live picture, no sound" : bigAway ? (url != null && url.endsWith("/") ? "Baby away (Tailscale)" : "Away (Tailscale)") : "Home Wi-Fi") + (baby ? ": picture + sound\n" : "\n") + url);
         ((TextView) findViewById(R.id.qrHint)).setText(baby
