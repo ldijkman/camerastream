@@ -1,0 +1,43 @@
+09:06:05 API 28 ll
+Success
+09:06:09 --- 1. the window
+09:07:08   (by place) ^Alarm
+09:07:33 []
+09:08:21   NOT FOUND: ^Normal
+09:09:33   NOT FOUND: ^OK$
+09:09:35 prefs None None
+09:09:35 FAIL saved 
+09:09:58 []
+09:09:58 FAIL service runs 
+09:10:00 --- 2. quiet and one bang
+09:10:12 OK   quiet: no alarm 
+09:10:22 OK   one bang: no alarm 
+09:10:22 --- 3. crying, screen off
+09:10:42 FAIL rings after None s
+09:10:44 FAIL makes sound []
+09:10:44 OK   not the other alarm 
+09:11:10 []
+09:11:10 --- 4. stop = 5 minutes
+09:11:59   NOT FOUND: Stop for 5 minutes
+09:11:59 OK   stops by itself when quiet 0.0
+09:11:59 --- 5. louder choice
+09:12:17 OK   60 is under 70: no alarm 
+09:12:18 OK   75: rings 
+09:12:18 --- 6. camera gone while crying
+09:12:34 OK   gone alarm rings 15.3
+09:12:37 FAIL cry note gone by then 
+09:12:37 OK   sound 
+09:12:58 FAIL quiet again 
+09:12:58 --- 7. sound off at the camera, not listening
+09:12:58 OK   rings: no cry alert without sound 0.0
+09:13:19 FAIL quiet again 
+09:13:19 --- 8. older camera without the list
+09:13:27 OK   rings 0.0
+09:14:08 FAIL stops 
+09:14:08 --- 9. alert off
+09:14:26 FAIL off: no alarm 
+09:14:32 OK   service gone 
+09:14:32 --- 10. this phone as camera
+09:14:40   dialog: ["Allow Camera Stream to access this device's location?"]
+09:15:10 OK   10 seconds of loudness (True, 0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+09:15:10 crashes: 0
