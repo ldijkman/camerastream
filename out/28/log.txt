@@ -1,0 +1,35 @@
+18:06:07 API 28 ll
+Success
+18:06:12 --- 1. the camera phone
+18:06:20   dialog: ["Allow Camera Stream to access this device's location?"]
+18:06:51 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.37', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+18:06:51 OK   status has it 
+18:06:51 OK   GET refused 
+18:06:51 OK   quiet after GET 
+18:06:51 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"mute":false} [200]
+18:06:54 OK   plays the song asked {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 30, 'vol': 1, 'mute': False}
+18:06:54 OK   sound track at 22050 ['1    yes   3032     217 A  0x000 00000001 00000001  22050  3     0     0     0  00010054  11025    8379 A       533        0 E60D9000 00000000']
+18:06:55 cpu ['3032 u0_a67       10 -10 1.6G 106M  90M S  7.6   5.3   0:03.67 nl.dijkman.camerastream']
+18:06:55 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+18:06:55 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"mute":false} [200]
+18:06:56 OK   only time and loudness change {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 15, 'vol': 2, 'mute': False}
+18:06:57 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"mute":false} [200]
+18:06:59 OK   all: starts with the first {'on': True, 'song': "Brahms' Lullaby", 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
+18:07:35 OK   all: next song {'on': True, 'song': 'Slaap kindje slaap', 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
+18:07:35 {"on":true,"song":"Ik ga slapen, ik ben moe","want":9,"left":30,"vol":1,"mute":false} [200]
+18:07:38 OK   new song plays ({'on': True, 'song': 'Ik ga slapen, ik ben moe', 'want': 9, 'left': 30, 'vol': 1, 'mute': False}, ['1    yes   3032     233 A  0x000 00000001 00000001  22050  3     0     0     0  00010477  11025   11025 A         0        0 E60D9000 00000000', '12-25 18:06:56.575 removeTrack_l (0xe5a65000)      1     no   3032     217 T  0x600 00000001 00000001  22050  3     0     0     0  0001C094  11025    7762 f       533    ', '12-25 18:07:34.564 removeTrack_l (0xe5a65280)      2     no   3032     225 T  0x600 00000001 00000001  22050  3     0     0     0  000CD4C2  11025    7586 f         0    '])
+18:07:38 {"on":false,"song":"","want":9,"left":0,"vol":1,"mute":false} [200]
+18:07:41 FAIL stop ({'on': False, 'song': '', 'want': 9, 'left': 0, 'vol': 1, 'mute': False}, ['12-25 18:06:56.575 removeTrack_l (0xe5a65000)      1     no   3032     217 T  0x600 00000001 00000001  22050  3     0     0     0  0001C094  11025    7762 f       533    ', '12-25 18:07:34.564 removeTrack_l (0xe5a65280)      2     no   3032     225 T  0x600 00000001 00000001  22050  3     0     0     0  000CD4C2  11025    7586 f         0    ', '12-25 18:07:38.687 removeTrack_l (0xe6ad1280)      1     no   3032     233 T  0x600 00000001 00000001  22050  3     0     0     0  000169C1  11025    7939 f         0    '])
+18:07:41 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"mute":false} [200]
+18:08:26 OK   still on at 45 s (song of 31 s starts again) 
+18:08:46 FAIL ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'mute': False}
+18:08:46 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"mute":false} [200]
+18:08:54 FAIL camera screen left: music stops ['12-25 18:06:56.575 removeTrack_l (0xe5a65000)      1     no   3032     217 T  0x600 00000001 00000001  22050  3     0     0     0  0001C094  11025    7762 f       533    ', '12-25 18:07:34.564 removeTrack_l (0xe5a65280)      2     no   3032     225 T  0x600 00000001 00000001  22050  3     0     0     0  000CD4C2  11025    7586 f         0    ', '12-25 18:07:38.687 removeTrack_l (0xe6ad1280)      1     no   3032     233 T  0x600 00000001 00000001  22050  3     0     0     0  000169C1  11025    7939 f         0    ']
+18:08:54 OK   refused while closed Open the camera screen on the camera phone first [409]
+18:09:02 OK   volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': True}
+18:09:04 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+18:09:36 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
+18:09:37 crashes: 0
+18:09:37 --- 2. the watch phone
+18:09:47 size 1080 1920
+18:09:50 crashes: 0
