@@ -106,6 +106,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     private Bitmap qrBmp = null;
     private final Handler handler = new Handler();
     private boolean dimmed = false;
+    // 2.32: touch lock
+    private static final int LOCK_AFTER_MS = 30000;
+    private LockView lock;
+    private TextView lockHint;
+    private boolean lockPref = true, locked = false, fingerDown = false, swallow = false, holding = false;
     private long lastTouch = System.currentTimeMillis();
 
     private static final SsdpAdvertiser ssdpAdvertiser = new SsdpAdvertiser();
@@ -284,6 +289,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         qrBox.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) { showQrBig(false); }
+        });
+
+        lock = (LockView) findViewById(R.id.lock);   // 2.32
+        lockHint = (TextView) findViewById(R.id.lockHint);
+        lock.setOnClickListener(new View.OnClickListener() {   // a finger only gets here while unlocked; a screen reader always
+            @Override
+            public void onClick(View view) { setLocked(!locked); }
         });
 
         // 2.16: menu bar
@@ -561,6 +573,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         handler.removeCallbacks(tick);
         handler.removeCallbacks(stampTick);
         handler.removeCallbacks(soundTick);
+        if (holding) stopHold();   // 2.32
+        fingerDown = false;
     }
 
     // Every 2 s: the address on screen, and dim the screen when nobody touched it for a while
@@ -572,6 +586,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             updateInfo();
             if (dimAfterSec > 0 && !dimmed && System.currentTimeMillis() - lastTouch > dimAfterSec * 1000L)
                 setDimmed(true);
+            if (lockPref && !locked && !fingerDown && qrBox.getVisibility() != View.VISIBLE
+                    && System.currentTimeMillis() - lastTouch > LOCK_AFTER_MS) setLocked(true);   // 2.32
             handler.postDelayed(this, 2000);
         }
     };
@@ -579,11 +595,88 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         lastTouch = System.currentTimeMillis();
+        int act = ev.getAction() & MotionEvent.ACTION_MASK;
+        if (act == MotionEvent.ACTION_DOWN) { fingerDown = true; swallow = false; }
+        if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) fingerDown = false;
         if (dimmed) {
             setDimmed(false);
+            if (locked) { lockSays(); swallow = true; }
             return true;   // the first tap only wakes the screen
         }
+        if (swallow) return true;   // the rest of a touch that woke or unlocked the screen
+        if (locked) {
+            lockTouch(ev, act);
+            return true;
+        }
         return super.dispatchTouchEvent(ev);
+    }
+
+    // ---- 2.32: touch lock: while locked no tap reaches the buttons; holding the padlock for a second unlocks ----
+
+    private final Runnable unlockRun = new Runnable() {
+        @Override
+        public void run() {
+            holding = false;
+            swallow = true;
+            lock.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            setLocked(false);
+        }
+    };
+    private final Runnable hideHint = new Runnable() {
+        @Override
+        public void run() { lockHint.setVisibility(View.GONE); }
+    };
+
+    private void lockTouch(MotionEvent ev, int act) {
+        int[] at = new int[2];
+        lock.getLocationInWindow(at);
+        float slop = lock.getWidth() / 4f, x = ev.getX(), y = ev.getY();
+        boolean on = x >= at[0] - slop && x <= at[0] + lock.getWidth() + slop && y >= at[1] - slop && y <= at[1] + lock.getHeight() + slop;
+        if (act == MotionEvent.ACTION_DOWN) {
+            if (on) {
+                holding = true;
+                lock.hold(true);
+                handler.postDelayed(unlockRun, LockView.HOLD_MS);
+            } else lockSays();
+        } else if (holding && (!on || act != MotionEvent.ACTION_MOVE)) {   // let go too early, moved away, or a second finger
+            stopHold();
+            lockSays();
+        }
+    }
+
+    private void stopHold() {
+        holding = false;
+        handler.removeCallbacks(unlockRun);
+        lock.hold(false);
+    }
+
+    /** A tap did nothing: show why */
+    private void lockSays() {
+        lock.blink();
+        hint(3000);
+    }
+
+    private void hint(int ms) {
+        lockHint.setVisibility(View.VISIBLE);
+        handler.removeCallbacks(hideHint);
+        handler.postDelayed(hideHint, ms);
+    }
+
+    private void setLocked(boolean on) {
+        on = on && lockPref;
+        locked = on;
+        stopHold();
+        lock.setLocked(on);
+        lock.setContentDescription(on ? "Unlock the screen" : "Lock the screen");
+        if (Build.VERSION.SDK_INT >= 11) menuBar.setAlpha(on ? 0.35f : 1f);
+        if (on && !dimmed) hint(3000);
+        else { handler.removeCallbacks(hideHint); lockHint.setVisibility(View.GONE); }
+        showLock();
+    }
+
+    private void showLock() {
+        lock.setVisibility(lockPref && !dimmed ? View.VISIBLE : View.GONE);
+        if (dimmed) lockHint.setVisibility(View.GONE);
     }
 
     private void setDimmed(boolean dim) {
@@ -599,6 +692,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         if (awayUrl != null) qrAwayBox.setVisibility(vis);
         if (streamUrl != null) qrStreamBox.setVisibility(vis);
         menuBar.setVisibility(vis);
+        showLock();
     }
 
     // 2.26: the Wi-Fi item: network name (or Wi-Fi / No Wi-Fi), and a drawn Wi-Fi icon with the signal in it
@@ -824,6 +918,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
 
     @Override
     public void onBackPressed() {
+        if (locked) {   // 2.32: Back is locked too
+            lastTouch = System.currentTimeMillis();
+            if (dimmed) setDimmed(false);
+            lockSays();
+            return;
+        }
         if (qrBox.getVisibility() == View.VISIBLE) { showQrBig(false); return; }   // Back closes the big QR first
         long now = System.currentTimeMillis();
         if (backTwice && now - lastBack > 3000) {
@@ -979,6 +1079,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
         hideBars = preferences.getBoolean("hide_bars", true);
         comeBack = preferences.getBoolean("come_back", true);
         pinScreen = preferences.getBoolean("pin_screen", false);
+        // 2.32: touch lock (not on a device without a touch screen: nobody could unlock it)
+        lockPref = preferences.getBoolean("touch_lock", true)
+                && getResources().getConfiguration().touchscreen != android.content.res.Configuration.TOUCHSCREEN_NOTOUCH;
+        setLocked(locked);
         // 2.16: sound (off by default); ask for the microphone once per start if it was switched on in Settings
         soundPref = preferences.getBoolean("sound", false);
         qrShow = preferences.getBoolean("qr_show", true);

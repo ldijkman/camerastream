@@ -3,7 +3,7 @@ Camera Stream
 
 **An old Android phone (Android 2.3 and newer, 2010 era) as a live camera on your own Wi-Fi. No cloud, no account, no ads.**
 
-📥 **[Download CameraStream.apk (105 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (113 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
@@ -11,7 +11,7 @@ all versions: [Releases](https://github.com/ldijkman/camerastream/releases).<br>
 On the old phone allow "install unknown apps" (Android 8+)<br>
 or "Unknown sources" (older Android).
 
-Install the app on the old phone, open it, and the screen shows its addresses:
+Install the app on the old phone and open it. It first asks **What is this phone?** (Camera, Baby camera or Watch). Then the screen shows its addresses:
 
 | What | Address |
 |---|---|
@@ -24,6 +24,24 @@ Works in any browser, VLC, Motion, Frigate, Home Assistant (MJPEG IP camera), an
 [Shelly & Tasmota Scan & Control](https://ldijkman.github.io/Tasmota-android-test/): ☰ › 📷 Cameras › ➕ Add a camera by its address,
 type `http://<phone>:8080/stream`. The card then shows a fresh picture every 15 seconds (from `/snapshot`), tap it for live video.
 Away from home: Tailscale (100.x addresses are allowed, like the home network).
+
+👀 Watch, listen and talk with your own phone
+--------------------------------------------
+
+Install Camera Stream on your own Android phone too and choose **Watch** (or tap Watch in the bar at the bottom, or the Camera Watch icon).
+It finds the camera phone on your Wi-Fi by itself, or you type the address it shows (home or Tailscale).
+
+* **Listen:** hear the room, with a sound meter. Sound must be on on the camera phone.
+* **Talk:** tap to start and tap again to stop, or hold it while you talk. Your voice comes out of the camera phone. Turn its media volume up. Talk back can be switched off there (Settings › Sound and talk).
+* **Alarm:** switches on together with Listen, or with its own button. Your phone beeps and vibrates when the camera is gone for 15 seconds, when the camera app is closed, or when its sound goes off while you listen. It works with the screen off too. When the camera is back, it stops and shows from when to when the camera was gone. **Only your own phone beeps, the camera phone next to the baby stays silent.**
+
+An extra help, not a medical baby monitor. Try the alarm once before you count on it: switch off Wi-Fi on the camera phone.
+
+<p>
+<img src="docs/img/first-question.jpg" alt="First start: What is this phone? Camera, Baby camera or Watch" width="280">
+&nbsp;
+<img src="docs/img/watch-alarm.jpg" alt="Camera Watch: red alarm box, no connection to the camera, Stop the alarm" width="280">
+</p>
 
 🎬 Video: how it works (4 min)
 ------------------------------
@@ -78,7 +96,7 @@ Got it running on another phone? Tell us which one (and its Android version) in 
 Download
 --------
 
-📥 **[Download CameraStream.apk (105 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (113 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
@@ -91,9 +109,11 @@ Tips
 
 * QR code: at the bottom of the camera screen (QR in the bar shows or hides it). Tap it to make it big, then scan it with the camera of the other phone (or the phone with our app).
 * Baby camera with sound: tap Sound in the bar at the bottom. The camera screen then shows an orange **Baby** address and QR code: open it on the other phone for the picture, and tap Listen for the sound. Keep that phone out of the baby's room, or you hear an echo.
-* Date, time and camera name in the picture and on the phone screen (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Date format). Settings › Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
+* Date, time and camera name in the picture and on the phone screen (e.g. 21/12/2026 17:09:05, or 12/21/2026 in Settings › Text in the picture › Date format). There too, Time position / Camera name position: pick one of 6 places (top or bottom: left, middle, right) or off.
 * Watch from anywhere with Tailscale (the free Tailscale app, Android 8+): the camera screen has a Tailscale ON/OFF button and a second QR code "Away" (100.x address). In Settings › Away from home (Tailscale) you can also let it switch on when the camera starts.
-* Keep the app up to date: Settings › About › Check for updates.
+* Keep the app up to date: Settings › Check for updates.
+* Changed your mind about "What is this phone?" Pick again in Settings.
+* Sharper picture: Settings › Picture › Picture size. HD and Full HD show up when the phone's camera has them (Full HD uses a lot of Wi-Fi). Pictures per second is there too.
 
 <img src="docs/img/cam-stamp-garden.jpg" alt="The stream with the date and time top right and the camera name Garden at the bottom" width="360"><br>
 <sub>The stream in a browser: date and time top right, camera name “Garden” bottom middle.</sub>
@@ -113,9 +133,9 @@ Tips
 <img src="docs/img/cam-baby-page.jpg" alt="The Baby page in a browser: live picture, Stop listening button and sound bar" width="360"><br>
 <sub>The Baby page on the other device: live picture, Listen / Stop listening and a sound bar.</sub>
 
-* The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Dim the screen); tap it to light it up.
+* The camera only works while the app is open on screen. The screen dims after 30 seconds (Settings › Keep it running › Dim the screen); tap it to light it up.
 * Keep the phone on the charger, out of the sun. Check the battery now and then: a phone that stays on the charger for months can swell.
-* Settings: port, camera (front/back), resolution, picture quality (lower = faster on old phones), rotation.
+* Settings › Picture: camera (front/back), size, pictures per second, quality (lower = faster on old phones), rotation. The port is under Advanced.
 * Pictures are only made while somebody watches (or asks for a snapshot): that saves power and heat.
 * Only devices on your home network and Tailscale can watch, unless you switch on "Allow access from all IPs" (not safe: no password).
 * "Run on startup" works on older Android; Android 10 and newer don't allow apps to open themselves after a reboot.
@@ -139,7 +159,7 @@ For AI readers: [llms.txt](llms.txt).
 
 License: ISC (see LICENSE).
 
-📥 **[Download CameraStream.apk (105 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (113 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>

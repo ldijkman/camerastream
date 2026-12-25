@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camera Stream: old phone as camera</title>
-<meta name="description" content="Camera Stream: an old Android phone (2.3 and newer) as a live camera on your own Wi-Fi. Free, no cloud, about 105 KB.">
+<meta name="description" content="Camera Stream: an old Android phone (2.3 and newer) as a live camera on your own Wi-Fi. Free, no cloud, about 113 KB.">
 <meta property="og:title" content="Camera Stream: old phone as camera">
-<meta property="og:description" content="An old Android phone as a live camera on your own Wi-Fi. Free, no cloud, about 105 KB.">
+<meta property="og:description" content="An old Android phone as a live camera on your own Wi-Fi. Free, no cloud, about 113 KB.">
 <meta property="og:image" content="https://ldijkman.github.io/camerastream/img/video-poster.jpg">
 <style>
 body{margin:0;padding:12px;background:#0b1220;color:#ddd;font-family:sans-serif;font-size:17px;line-height:1.45}
@@ -30,9 +30,10 @@ li{margin:4px 0}
 <div class="w">
 
 <h1>Camera Stream</h1>
+<p style="font-size:19px;font-weight:bold;color:#fff;margin:4px 0 10px">2 Android phones as a babycam / babyfoon: view, listen and talk back</p>
 <p>Your old Android phone as a live camera on your own Wi-Fi. Free, no cloud, no account, no ads. Works on Android 2.3 and newer (phones from 2010). With sound, so it also works as a baby camera.</p>
 
-<a class="btn" href="https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk">Download Camera Stream<span class="sub">APK, about 105 KB, always the newest version</span></a>
+<a class="btn" href="https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk">Download Camera Stream<span class="sub">APK, about 113 KB, always the newest version</span></a>
 <p class="qr"><img src="img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="180" height="180">Page open on a PC or another phone? Scan this with the old phone to download.</p>
 
 <h2>Install on the old phone</h2>
@@ -40,15 +41,17 @@ li{margin:4px 0}
 <li>Tap the green button above.</li>
 <li>Allow "Unknown sources" (older Android) or "Install unknown apps" for your browser (Android 8+).</li>
 <li>Open the downloaded file and tap Install.</li>
-<li>Start Camera Stream and allow the camera.</li>
+<li>Start Camera Stream. It asks <b>What is this phone?</b> Tap <b>Camera</b>, or <b>Baby camera</b> for picture and sound.</li>
+<li>Allow the camera (and the microphone for a baby camera).</li>
 <li>Scan the QR code on its screen with your new phone, or open the address it shows.</li>
 </ol>
+<img src="img/first-question.jpg" alt="First start: What is this phone? Camera, Baby camera or Watch" width="340">
 
 <div class="box">
 <b>Download does not start on a very old phone?</b><br>
 GitHub only works with newer secure connections, so Android 2.3 and old built-in browsers can fail.
 Then download the APK on a PC, copy it to the phone with a USB cable, and open it with a file manager.
-Later updates: Camera Stream › Settings › About › Check for updates.
+Later updates: Camera Stream › Settings › Check for updates.
 </div>
 
 <img src="img/cam-stamp-garden.jpg" alt="The live picture of Camera Stream in a browser, with date, time and the camera name Garden" width="560">
@@ -61,7 +64,20 @@ Later updates: Camera Stream › Settings › About › Check for updates.
 <p><small>Baby = picture + sound · Stream = picture only · Baby away = picture + sound from anywhere (Tailscale)</small></p>
 <img src="img/cam-baby-page.jpg" alt="The Baby page on the other phone: live picture, Stop listening button and sound bar" width="400">
 
-<h2>Watch it on your new phone</h2>
+<h2>Watch, listen and talk with your own phone</h2>
+<p>Install Camera Stream on your own Android phone too (same green button) and choose <b>Watch</b>. It finds the camera phone on your Wi-Fi by itself, or you type the address it shows.</p>
+<ul>
+<li><b>Listen:</b> hear the room, with a sound meter. Sound must be on on the camera phone.</li>
+<li><b>Talk:</b> tap to start and tap again to stop, or hold it while you talk. Your voice comes out of the camera phone. Turn its media volume up.</li>
+<li><b>Alarm:</b> switches on together with Listen. Your phone beeps and vibrates when the camera is gone for 15 seconds, also with the screen off. <b>Only your own phone beeps, the camera phone next to the baby stays silent.</b></li>
+</ul>
+<img src="img/watch-alarm.jpg" alt="Camera Watch: red alarm box, no connection to the camera, Stop the alarm" width="340">
+<p><small>An extra help, not a medical baby monitor. Try the alarm once before you count on it: switch off Wi-Fi on the camera phone.</small></p>
+
+<h2>Sharper picture</h2>
+<p>On the camera phone: Settings › Picture › <b>Picture size</b>. HD and Full HD show up when the phone's camera has them (Full HD uses a lot of Wi-Fi). There you also set the pictures per second.</p>
+
+<h2>Other ways to watch</h2>
 <p>In any browser, in VLC, or in our free app with cards and tiles for your cameras, lamps and switches:</p>
 <a class="btn btn2" href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">Download Scan &amp; Control<span class="sub">APK, about 479 KB, for the phone you watch on</span></a>
 <p class="qr"><img src="img/qr-scancontrol-apk.png" alt="QR code: download the Scan &amp; Control APK" width="180" height="180">Scan this with the phone you watch on to download.</p>
@@ -75,6 +91,7 @@ Later updates: Camera Stream › Settings › About › Check for updates.
 </p>
 
 <p class="small">Short address to type on the old phone: <b>ldijkman.github.io/camerastream</b><br>
+Even shorter: <b>ldijkman.github.io</b> and tap the green bar at the top.<br>
 Based on CameraServe by Sasha Kotlyar. Made by Lubèrth Dijkman, written together with Claude by Anthropic.</p>
 
 </div>
