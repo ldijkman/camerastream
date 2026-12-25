@@ -1,0 +1,33 @@
+05:12:06 API 34 he device.
+05:12:19   dialog: ['Allow Camera Stream to take pictures and record video?']
+05:12:25   dialog: ['Allow Camera Stream to record audio?']
+05:12:31   dialog: ['Allow Camera Stream to access this device’s location?']
+05:12:43 size 1920 1080 texts ['Baby:     http://10.0.2.16:8080/  picture + sound&#10;Live:     http://10.0.2.16:8080/stream&#10;Picture:  http://10.0.2.16:8080/snapshot.jpg&#10;Size:     640 x 480&#10;Wi-Fi:    AndroidWifi · 2.4 GHz · signal good&#10;Nobody watching, nobody listening&#10;Camera Stream 2.32', '25/12/2026 05:12:42', 'Baby', 'Stream', 'AndroidWifi', 'Sound □□□□□', 'QR', 'Watch', 'Flip', 'Settings']
+05:12:43 [(821, 1010)] [(1655, 1010)]
+05:12:43 lock at (959, 539)
+05:12:48 OK   unlocked: QR works (False, True)
+05:12:50 OK   unlocked: QR works again (True, False)
+05:12:54 OK   locked: QR tap ignored (False, False)
+05:12:55 FAIL locked: Settings ignored ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+Display #0 (activities from top to bottom):
+  * Task{3069e2c #8 type=standard A=10141:nl.dijkman.camerastream U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    mLastPausedActivity: ActivityRecord{8cf95ac u0 co
+05:12:58 FAIL locked: Back ignored ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+Display #0 (activities from top to bottom):
+  * Task{3069e2c #8 type=standard A=10141:nl.dijkman.camerastream U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    mLastPausedActivity: ActivityRecord{8cf95ac u0 co
+05:12:58 OK   stream alive while locked {'name': 'Camera Stream', 'camera': 'Android SDK built for x86_64', 'version': '2.32', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'listeners': 0, 'talk': True, 'talking': False, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+05:13:02 OK   short hold does not unlock (False, False)
+05:13:18 OK   hold 1 s unlocks (False, True)
+05:13:18 --- by itself
+05:13:58 OK   auto lock: QR tap ignored (True, True)
+05:13:58 OK   status 
+05:14:03 OK   unlocked again (True, False)
+05:14:04 FAIL Settings opens ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+Display #0 (activities from top to bottom):
+  * Task{3069e2c #8 type=standard A=10141:nl.dijkman.camerastream U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+    mLastPausedActivity: ActivityRecord{bfe504a u0 nl
+05:14:09 OK   back from Settings: not locked (False, True)
+05:14:09 --- setting off
+05:14:54 OK   off: QR works after 37 s (True, False)
+05:14:54 crashes: 0
