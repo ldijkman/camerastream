@@ -203,6 +203,31 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- 2.32: touch lock against accidental taps: padlock in the middle, a short hint to the right of it -->
+    <com.arkconcepts.cameraserve.LockView
+        android:id="@+id/lock"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:layout_gravity="center"
+        android:clickable="true"
+        android:contentDescription="Lock the screen"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/lockHint"
+        android:layout_width="184dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginLeft="134dp"
+        android:background="#cc000000"
+        android:gravity="center"
+        android:padding="6dp"
+        android:text="Locked\nHold the padlock 1 second"
+        android:textColor="#ffffff"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/qrBox"
         android:layout_width="match_parent"
