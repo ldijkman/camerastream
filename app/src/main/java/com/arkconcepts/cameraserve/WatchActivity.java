@@ -646,7 +646,7 @@ public class WatchActivity extends Activity {
         if (alarmBtn == null) return;
         boolean want = base != null && alarmWanted();
         String why = Guard.why, loss = Guard.lastLoss;
-        alarmBtn.setText("Alarm\n" + (!want ? "off" : why != null ? "no camera" : !Guard.armed ? "not ready" : cryAt() == 0 ? "on" : Guard.pauseMin() > 0 ? "cry: rest " + Guard.pauseMin() + " min" : Guard.cry ? "loud!" : "on + cry"));
+        alarmBtn.setText("Alarm\n" + (!want ? "off" : why != null ? "no camera" : !Guard.armed ? "not ready" : cryAt() == 0 ? "on" : Guard.pauseMin() > 0 ? "rest " + Guard.pauseMin() + " min" : Guard.cry ? "loud!" : "on + cry"));
         alarmBtn.setTextColor(!want ? 0xffaaaaaa : why != null ? 0xffff6b6b : !Guard.armed || cryAt() > 0 && (Guard.cry || Guard.pauseMin() > 0) ? 0xfff5a623 : 0xff3ddc84);
         if (want && why != null) {
             alarmText.setText(why + "\nsince " + Guard.time(Guard.lostAt));
