@@ -1,0 +1,4 @@
+17:16:16 API 19 in 0.000s)
+17:17:00 normal 1920 1080 2.625 tap 1436 1022
+17:17:15 OK   stream alive 
+17:17:22 crashes: 0
