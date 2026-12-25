@@ -2,6 +2,8 @@ package com.arkconcepts.cameraserve;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -26,10 +28,13 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -56,6 +61,7 @@ import java.util.regex.Pattern;
  * 2.29: a menu bar like the camera screen (Listen with a sound meter, Talk = tap to start / tap to stop or hold,
  * Cameras, Close); opens the last camera straight away and remembers Listen.
  * 2.31: Alarm (Guard): beeps when the connection drops, also with the screen off. On together with Listen, or with its own button.
+ * 2.33: the Alarm button opens a small window: camera gone, and the cry alert (rings when it stays loud at the camera).
  * A real app may use the microphone without https; a web page on http:// may not.
  * No libraries: works on Android 2.3 too.
  */
@@ -244,15 +250,7 @@ public class WatchActivity extends Activity {
         });
         alarmBtn = item("Alarm\noff", android.R.drawable.ic_lock_idle_alarm);
         alarmBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            boolean on = !alarmWanted();
-            alarmOff = !on;
-            prefs.edit().putBoolean("watch_alarm", on).commit();
-            syncGuard();
-            if (on) {   // hear it once: is this phone loud enough?
-                Toast.makeText(WatchActivity.this, "Alarm ON. This is how it sounds. It rings when the connection is gone for 15 seconds, also with the screen off.", Toast.LENGTH_LONG).show();
-                new Thread(new Runnable() { @Override public void run() { Guard.beep(); } }).start();
-            } else Toast.makeText(WatchActivity.this, "Alarm OFF: you get no sound when the connection drops", Toast.LENGTH_LONG).show();
-        } });
+            alarmWindow(); } });
         TextView cams = item("Cameras\n", android.R.drawable.ic_menu_camera);
         cams.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showPick(); find(); } });
         TextView close = item("Close\n", android.R.drawable.ic_menu_close_clear_cancel);
@@ -283,7 +281,10 @@ public class WatchActivity extends Activity {
         alarmBox.addView(alarmText, new LinearLayout.LayoutParams(-2, -2));
         alarmStop = btn("Stop the alarm", Color.WHITE, 0xffb71c1c);
         alarmStop.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            if (Guard.why != null) Guard.mute(WatchActivity.this); else Guard.lastLoss = null;
+            if (Guard.why != null) Guard.mute(WatchActivity.this);
+            else if (Guard.cryRing) { Guard.muteCry(WatchActivity.this); Toast.makeText(WatchActivity.this, "Quiet for 5 minutes. Still loud after that? Then it rings again.", Toast.LENGTH_LONG).show(); }
+            else if (Guard.lastLoss != null) Guard.lastLoss = null;
+            else Guard.lastCry = null;
             showAlarm(); } });
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-2, -2);
         ap.topMargin = dp(10);
@@ -544,7 +545,6 @@ public class WatchActivity extends Activity {
     private void setListen(boolean on, boolean save) {
         listening = on;
         if (save) prefs.edit().putBoolean("watch_listen", on).commit();
-        Guard.wantSound = on;
         syncGuard();
         showItems();
         final int g = ++listenGen;
@@ -613,10 +613,15 @@ public class WatchActivity extends Activity {
 
     // ---------- 2.31: alarm ----------
     /** Together with Listen (the baby camera), or switched on by hand for a camera without sound. */
-    private boolean alarmWanted() { return !alarmOff && (listening || prefs.getBoolean("watch_alarm", false)); }
+    private boolean alarmWanted() { return !alarmOff && (listening || cryAt() > 0 || prefs.getBoolean("watch_alarm", false)); }
+
+    /** 2.33: cry alert, 0 = off, else from how loud */
+    private int cryAt() { return alarmOff ? 0 : prefs.getInt("watch_cry", 0); }
 
     private void syncGuard() {
         String b = base;
+        Guard.cryAt = cryAt();
+        Guard.wantSound = listening || cryAt() > 0;   // no sound = no cry alert: that has to ring too
         if (b == null || !alarmWanted()) { if (Guard.running) Guard.stop(this); }
         else if (!Guard.running || !b.equals(Guard.base)) {
             try { Guard.start(this, b); } catch (Exception e) { }   // alarmTick tries again; until then the bar says "not ready"
@@ -641,13 +646,19 @@ public class WatchActivity extends Activity {
         if (alarmBtn == null) return;
         boolean want = base != null && alarmWanted();
         String why = Guard.why, loss = Guard.lastLoss;
-        alarmBtn.setText("Alarm\n" + (!want ? "off" : why != null ? "no camera" : Guard.armed ? "on" : "not ready"));
-        alarmBtn.setTextColor(!want ? 0xffaaaaaa : why != null ? 0xffff6b6b : Guard.armed ? 0xff3ddc84 : 0xfff5a623);
+        alarmBtn.setText("Alarm\n" + (!want ? "off" : why != null ? "no camera" : !Guard.armed ? "not ready" : cryAt() == 0 ? "on" : Guard.pauseMin() > 0 ? "cry: rest " + Guard.pauseMin() + " min" : Guard.cry ? "loud!" : "on + cry"));
+        alarmBtn.setTextColor(!want ? 0xffaaaaaa : why != null ? 0xffff6b6b : !Guard.armed || cryAt() > 0 && (Guard.cry || Guard.pauseMin() > 0) ? 0xfff5a623 : 0xff3ddc84);
         if (want && why != null) {
             alarmText.setText(why + "\nsince " + Guard.time(Guard.lostAt));
             alarmBox.setBackgroundColor(0xe6b71c1c);
             alarmStop.setText("Stop the alarm");
             alarmStop.setVisibility(Guard.ringing ? View.VISIBLE : View.GONE);
+            alarmBox.setVisibility(View.VISIBLE);
+        } else if (want && Guard.cryRing) {
+            alarmText.setText("Loud sound at the camera. Crying?\nsince " + Guard.time(Guard.crySince));
+            alarmBox.setBackgroundColor(0xe6b71c1c);
+            alarmStop.setText("Stop for 5 minutes");
+            alarmStop.setVisibility(View.VISIBLE);
             alarmBox.setVisibility(View.VISIBLE);
         } else if (want && loss != null) {
             alarmText.setText("Connected again.\nThe camera was gone from " + loss);
@@ -655,7 +666,91 @@ public class WatchActivity extends Activity {
             alarmStop.setText("OK");
             alarmStop.setVisibility(View.VISIBLE);
             alarmBox.setVisibility(View.VISIBLE);
+        } else if (want && Guard.lastCry != null) {
+            alarmText.setText("Quiet again.\nIt was loud from " + Guard.lastCry);
+            alarmBox.setBackgroundColor(0xe6245080);
+            alarmStop.setText("OK");
+            alarmStop.setVisibility(View.VISIBLE);
+            alarmBox.setVisibility(View.VISIBLE);
         } else alarmBox.setVisibility(View.GONE);
+    }
+
+    /** 2.33: camera gone + cry alert, with the loudness of now to choose from, and both tunes to try */
+    private void alarmWindow() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setPadding(dp(18), dp(10), dp(18), dp(6));
+        final CheckBox gone = new CheckBox(this);
+        gone.setText("Camera gone: rings after 15 seconds without the camera");
+        gone.setTextSize(16);
+        gone.setChecked(alarmWanted());
+        l.addView(gone);
+        TextView h = new TextView(this);
+        h.setText("Cry alert: rings when it stays loud there for a few seconds");
+        h.setTextSize(16);
+        h.setTextColor(0xff3ddc84);
+        h.setPadding(0, dp(12), 0, 0);
+        l.addView(h);
+        final TextView now = new TextView(this);
+        now.setTextSize(15);
+        now.setPadding(0, dp(4), 0, dp(4));
+        l.addView(now);
+        final RadioGroup rg = new RadioGroup(this);
+        final int[] at = {0, Guard.SOFT, Guard.NORMAL, Guard.LOUD};
+        String[] txt = {"Off", "Soft sounds too (from " + Guard.SOFT + ")", "Normal (from " + Guard.NORMAL + ")", "Only loud crying (from " + Guard.LOUD + ")"};
+        for (int i = 0; i < at.length; i++) {
+            RadioButton r = new RadioButton(this);
+            r.setText(txt[i]);
+            r.setTextSize(16);
+            r.setId(100 + i);
+            rg.addView(r);
+        }
+        final Runnable tie = new Runnable() { @Override public void run() {   // the cry alert without the other one would be silent when the camera is gone
+            boolean c = rg.getCheckedRadioButtonId() > 100;
+            if (c) gone.setChecked(true);
+            gone.setEnabled(!c);
+        } };
+        rg.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() { @Override public void onCheckedChanged(RadioGroup g, int id) { tie.run(); } });
+        for (int i = 0; i < at.length; i++) if (at[i] == cryAt()) rg.check(100 + i);
+        l.addView(rg);
+        TextView sm = new TextView(this);
+        sm.setText("It hears loudness only: a dog or a TV rings too. An extra help, not a medical baby monitor. Works with the screen off.");
+        sm.setTextSize(13);
+        sm.setPadding(0, dp(6), 0, dp(8));
+        l.addView(sm);
+        LinearLayout row = new LinearLayout(this);
+        for (int k = 0; k < 2; k++) {
+            final boolean c = k == 1;
+            Button t = btn(c ? "Hear: cry" : "Hear: gone", 0xff2a3448, Color.WHITE);
+            t.setTextSize(14);
+            t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+                new Thread(new Runnable() { @Override public void run() { Guard.beep(c); } }).start(); } });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (c) lp.leftMargin = dp(8);
+            row.addView(t, lp);
+        }
+        l.addView(row);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(l);
+        final AlertDialog d = new AlertDialog.Builder(this).setTitle("Alarm on this phone").setView(sv).setNegativeButton("Cancel", null)
+                .setPositiveButton("OK", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface x, int w) {
+                    int c = at[Math.max(0, rg.getCheckedRadioButtonId() - 100)];
+                    boolean on = gone.isChecked();
+                    alarmOff = !on;
+                    prefs.edit().putBoolean("watch_alarm", on).putInt("watch_cry", c).commit();
+                    Guard.cryPause = 0;
+                    syncGuard();
+                    if (Guard.running && base != null) try { Guard.start(WatchActivity.this, base); } catch (Exception e) { }   // new text in the notification
+                    Toast.makeText(WatchActivity.this, !on ? "Alarm OFF: this phone stays silent, also when the camera is gone"
+                            : c > 0 && !camSound ? "Cry alert is on, but Sound is off on the camera phone: tap Sound there"
+                            : c > 0 ? "Alarm ON, with the cry alert" : "Alarm ON", Toast.LENGTH_LONG).show();
+                } }).show();
+        final Runnable tick = new Runnable() { @Override public void run() {
+            if (!d.isShowing()) return;
+            now.setText(camMiss >= 3 ? "Now: no camera" : !camSound ? "Now: Sound is off on the camera phone" : "Now: " + meter(camLevel) + "  " + camLevel);
+            ui.postDelayed(this, 500);
+        } };
+        tick.run();
     }
 
     private final Runnable alarmTick = new Runnable() {
@@ -686,6 +781,7 @@ public class WatchActivity extends Activity {
         if (base == null || talking) return false;
         if (camOld || !camTalk) { Toast.makeText(this, camOld ? "Update Camera Stream on the camera phone to talk" : "Talk back is off on the camera phone (its Settings)", Toast.LENGTH_LONG).show(); return false; }   // someone else talking: the camera answers that itself
         if (!micOk()) return false;
+        if (Guard.cryRing) Guard.muteCry(this);   // you are awake, and the baby should not hear the alarm
         talking = true;
         talkBtn.setText("Talking\u2026\ntap to stop");
         talkBtn.setTextColor(Color.WHITE);

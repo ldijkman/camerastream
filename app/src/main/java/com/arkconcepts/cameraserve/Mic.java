@@ -22,6 +22,10 @@ public class Mic implements Runnable {
     private static volatile int gen = 0;   // a newer ON stops an older microphone thread
     /** 2.28: someone talks through the speaker (Speaker): send silence, so the talker does not hear himself back */
     static volatile boolean talking = false;
+    /** 2.33: how loud each of the last seconds was (0-100, average energy), so Camera Watch misses nothing between two questions */
+    private static final int[] secs = new int[10];
+    private static int secN = 0;
+    private static volatile long readAt = 0;   // last sound from the microphone (elapsedRealtime)
     private final int my;
 
     private Mic(int g) { my = g; }
@@ -36,6 +40,20 @@ public class Mic implements Runnable {
     public static int getLevel() { return on ? level : -1; }
     public static int getListeners() { return listeners; }
     public static String getError() { return error; }
+    /** On and really giving sound: a microphone that hangs must not look like a quiet room */
+    static boolean alive() { return on && android.os.SystemClock.elapsedRealtime() - readAt < 5000; }
+    /** "[12,11,64]": the last seconds, oldest first */
+    static String recent() {
+        StringBuilder b = new StringBuilder("[");
+        if (on) synchronized (secs) {
+            for (int i = Math.max(0, secN - secs.length); i < secN; i++) b.append(b.length() > 1 ? "," : "").append(secs[i % secs.length]);
+        }
+        return b.append(']').toString();
+    }
+    static int loudness(double rms) {   // -60 dB (quiet room) .. 0 dB (very loud) = 0..100
+        double db = rms > 0 ? 20 * Math.log10(rms) : -90;
+        return (int) Math.round(Math.max(0, Math.min(100, (db + 60) * 100 / 60)));
+    }
     static synchronized void listenerIn() { listeners++; }
     static synchronized void listenerOut() { if (listeners > 0) listeners--; }
 
@@ -44,6 +62,8 @@ public class Mic implements Runnable {
         on = want;
         if (want) {
             error = null;
+            synchronized (secs) { secN = 0; }
+            readAt = android.os.SystemClock.elapsedRealtime();
             new Thread(new Mic(++gen), "mic").start();
         } else {
             level = -1;
@@ -88,11 +108,19 @@ public class Mic implements Runnable {
             rec.startRecording();
             int n = rate / 50;   // 20 ms
             short[] s = new short[n];
-            double smooth = 0;
+            double smooth = 0, energy = 0;
+            int heard = 0;
             while (on && my == gen) {
                 int got = rec.read(s, 0, n);
                 if (got <= 0) { Thread.sleep(20); continue; }
                 byte[] b = new byte[got * 2];
+                readAt = android.os.SystemClock.elapsedRealtime();
+                heard += got;
+                if (heard >= rate) {   // a second is full
+                    synchronized (secs) { secs[secN++ % secs.length] = loudness(Math.sqrt(energy / heard) / 32768.0); }
+                    energy = 0;
+                    heard = 0;
+                }
                 if (talking) {   // 2.28: silence while the speaker plays a talker (loudness stays as it was)
                     synchronized (lock) { seq++; ring[(int) (seq % RING)] = b; lock.notifyAll(); }
                     continue;
@@ -104,6 +132,7 @@ public class Mic implements Runnable {
                     b[2 * i + 1] = (byte) (v >> 8);
                     sum += (long) v * v;
                 }
+                energy += sum;
                 // loudness: -60 dB (quiet room) .. 0 dB (very loud) → 0..100, falls slowly so a short cry stays visible
                 double rms = Math.sqrt(sum / (double) got) / 32768.0;
                 double db = rms > 0 ? 20 * Math.log10(rms) : -90;
