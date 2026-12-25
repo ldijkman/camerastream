@@ -110,9 +110,9 @@
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="talk_ok"
-            android:title="Talk back"
-            android:summaryOn="ON: a parent with Camera Watch (on another phone) can talk through this phone's speaker. Turn the media volume up."
-            android:summaryOff="OFF: nobody can talk through this phone's speaker." />
+            android:title="Talk back and lullaby"
+            android:summaryOn="ON: a parent with Camera Watch (on another phone) can talk and play a lullaby through this phone's speaker. Turn the media volume up."
+            android:summaryOff="OFF: nobody can talk or play a lullaby through this phone's speaker." />
     </PreferenceScreen>
     <PreferenceScreen
         android:key="pg_run"

@@ -135,6 +135,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     }
 
     /** The camera screen is open and the camera gives pictures. */
+    private static volatile boolean open = false;   // 2.34: the camera screen is on: only then a lullaby may start
+    static boolean isOpen() { return open; }
     static boolean isLive() { return android.os.SystemClock.elapsedRealtime() - lastSeen < 6000; }
 
     public static long getFrameTime() {
@@ -492,6 +494,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     @Override
     protected void onStart() {
         super.onStart();
+        open = true;
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);   // 2.34: the volume buttons = talk + lullaby, also when it is quiet
         handler.removeCallbacks(comeBackRun);
         toSettings = false;
     }
@@ -499,6 +503,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
     @Override
     protected void onStop() {
         super.onStop();
+        open = false;
+        Lullaby.stop();   // 2.34
         Mic.setOn(false);   // 2.16: never listen while the camera screen is not open (onResume switches it on again)
         // left with Home or Recents: come back by itself after a minute (Android 9 and older allow this)
         if (comeBack && !toSettings && !isFinishing()) {
@@ -821,6 +827,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             int n = MjpegServer.getClients(), m = Mic.getListeners();
             sb.append(n == 0 ? "Nobody watching" : n == 1 ? "1 watching" : n + " watching");
             if (Mic.isOn()) sb.append(m == 0 ? ", nobody listening" : m == 1 ? ", 1 listening" : ", " + m + " listening");
+            if (Lullaby.isOn()) {   // 2.34
+                int a = sb.length();
+                sb.append("\nLullaby:  ").append(Lullaby.song()).append(" \u00B7 ").append(String.valueOf(Lullaby.left())).append(" min");
+                sb.setSpan(new ForegroundColorSpan(0xfff5a623), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
             if (MjpegServer.getError() != null) sb.append("\n").append(MjpegServer.getError());
         }
         sb.append("\nCamera Stream ").append(Updater.myName(this));

@@ -3,7 +3,7 @@ Camera Stream
 
 **An old Android phone (Android 2.3 and newer, 2010 era) as a live camera on your own Wi-Fi. No cloud, no account, no ads.**
 
-📥 **[Download CameraStream.apk (113 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (120 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
@@ -34,8 +34,9 @@ It finds the camera phone on your Wi-Fi by itself, or you type the address it sh
 * **Listen:** hear the room, with a sound meter. Sound must be on on the camera phone.
 * **Talk:** tap to start and tap again to stop, or hold it while you talk. Your voice comes out of the camera phone. Turn its media volume up. Talk back can be switched off there (Settings › Sound and talk).
 * **Alarm:** switches on together with Listen, or with its own button. Your phone beeps and vibrates when the camera is gone for 15 seconds, when the camera app is closed, or when its sound goes off while you listen. It works with the screen off too. When the camera is back, it stops and shows from when to when the camera was gone. **Only your own phone beeps, the camera phone next to the baby stays silent.**
+* **Cry alert:** tap **Alarm** and choose from how loud: soft sounds too, normal, or only loud crying. Your phone rings with its own tune when it stays loud in the baby's room for a few seconds, also with the screen off and without Listen. One bang does not ring. **Stop for 5 minutes** gives you time to go there; still loud after that, it rings again. It hears loudness only, so a dog or a TV rings too.
 
-An extra help, not a medical baby monitor. Try the alarm once before you count on it: switch off Wi-Fi on the camera phone.
+An extra help, not a medical baby monitor. Try both alarms once before you count on them: switch off Wi-Fi on the camera phone, and make some noise next to it.
 
 <p>
 <img src="docs/img/first-question.jpg" alt="First start: What is this phone? Camera, Baby camera or Watch" width="280">
@@ -96,7 +97,7 @@ Got it running on another phone? Tell us which one (and its Android version) in 
 Download
 --------
 
-📥 **[Download CameraStream.apk (113 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (120 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
@@ -159,7 +160,7 @@ For AI readers: [llms.txt](llms.txt).
 
 License: ISC (see LICENSE).
 
-📥 **[Download CameraStream.apk (113 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
+📥 **[Download CameraStream.apk (120 KB)](https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk)** ·<br>
 📱 **On the old phone, open [ldijkman.github.io](https://ldijkman.github.io/) and tap the big green download button** (GitHub itself is hard to use on old phones). Simple download page: [ldijkman.github.io/camerastream](https://ldijkman.github.io/camerastream/).<br>
 <img src="docs/img/qr-camerastream-apk.png" alt="QR code: download CameraStream.apk" width="140"><br>
 📷 Scan with the old phone to download the newest CameraStream.apk.<br>
