@@ -1,47 +1,33 @@
-09:26:22 API 28 ll
+10:29:18 API 28 ll
 Success
-09:26:26 --- 1. the window
-09:27:27   (by place) ^Alarm
-09:27:29 ['Alarm on this phone', 'Camera gone: rings after 15 seconds without the camera', 'Cry alert: rings when it stays loud there for a few seconds', 'Now: □□□□□  5', 'Off', 'Soft sounds too (from 40)', 'Normal (from 55)', 'Only loud crying (from 70)', 'It hears loudness only: a dog or a TV rings too. An extra help, not a medical baby monitor. Works with the screen off.', 'Hear: gone', 'Hear: cry', 'CANCEL', 'OK']
-09:27:36 prefs true 55
-09:27:36 OK   saved 
-09:27:59 []
-09:27:59 OK   service runs 
-09:28:01 --- 2. quiet and one bang
-09:28:13 OK   quiet: no alarm 
-09:28:23 OK   one bang: no alarm 
-09:28:23 --- 3. crying, screen off
-09:28:28 OK   rings after 1.0 s
-09:28:30 OK   makes sound ['ID:39 -- type:android.media.AudioTrack -- u/pid:10067/2998 -- state:started -- attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0']
-09:28:30 OK   not the other alarm 
-09:28:58 []
-09:28:58 --- 4. stop = 5 minutes
-09:29:03 OK   quiet after stop 
-09:29:15 OK   stays quiet while loud 
-09:29:38 []
-09:30:04 OK   says quiet again (see picture)
-09:30:56   (by place) ^Alarm
-09:31:03 OK   OK in the window ends the rest: rings 2.0
-09:31:19 OK   stops by itself when quiet 16.3
-09:31:20 OK   silent 
-09:31:20 --- 5. louder choice
-09:31:39 OK   60 is under 70: no alarm 
-09:31:40 OK   75: rings 
-09:31:40 --- 6. camera gone while crying
-09:31:55 OK   gone alarm rings 15.3
-09:31:58 OK   cry note gone by then 
-09:31:58 OK   sound 
-09:31:59 OK   quiet again 
-09:32:00 --- 7. sound off at the camera, not listening
-09:32:16 OK   rings: no cry alert without sound 16.3
-09:32:17 OK   quiet again 
-09:32:17 --- 8. older camera without the list
-09:32:29 OK   rings 4.1
-09:32:49 OK   stops 
-09:32:49 --- 9. alert off
-09:33:07 OK   off: no alarm 
-09:33:12 OK   service gone 
-09:33:12 --- 10. this phone as camera
-09:33:21   dialog: ["Allow Camera Stream to access this device's location?"]
-09:33:59 OK   10 seconds of loudness (True, 0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-09:33:59 crashes: 0
+10:29:22 --- 1. the camera phone
+10:29:30   dialog: ["Allow Camera Stream to access this device's location?"]
+10:30:00 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86', 'version': '2.34', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+10:30:00 OK   status has it 
+10:30:00 OK   GET refused 
+10:30:00 OK   quiet after GET 
+10:30:01 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"mute":false} [200]
+10:30:04 FAIL plays the song asked {'on': False, 'song': '', 'want': 2, 'left': 0, 'vol': 1, 'mute': False}
+10:30:04 FAIL sound track at 22050 []
+10:30:04 cpu ['3026 u0_a67       10 -10 1.6G 104M  89M S  4.0   5.1   0:03.03 nl.dijkman.camerastream']
+10:30:04 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+10:30:04 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"mute":false} [200]
+10:30:05 FAIL only time and loudness change {'on': False, 'song': '', 'want': 2, 'left': 0, 'vol': 2, 'mute': False}
+10:30:05 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"mute":false} [200]
+10:30:07 FAIL all: starts with the first {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}
+10:30:43 FAIL all: next song {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}
+10:30:43 {"on":false,"song":"","want":-1,"left":0,"vol":0,"mute":false} [200]
+10:30:47 OK   stop ({'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, [])
+10:30:47 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"mute":false} [200]
+10:31:32 FAIL still on at 45 s (song of 31 s starts again) 
+10:31:52 OK   ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'mute': False}
+10:31:52 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"mute":false} [200]
+10:31:59 OK   camera screen left: music stops []
+10:31:59 OK   refused while closed Open the camera screen on the camera phone first [409]
+10:32:08 OK   volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': True}
+10:32:09 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+10:32:41 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
+10:32:41 crashes: 0
+10:32:41 --- 2. the watch phone
+10:32:51 size 1080 1920
+10:32:54 crashes: 0
