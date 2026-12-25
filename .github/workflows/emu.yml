@@ -37,7 +37,7 @@ jobs:
           gh release download v2.30-build-69 -p '*.apk' -O old.apk
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
-        timeout-minutes: 18
+        timeout-minutes: 22
         with:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.arch }}
