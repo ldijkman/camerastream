@@ -260,7 +260,7 @@ public class MjpegSocket implements Runnable {
         String you = socket.getInetAddress() == null ? null : socket.getInetAddress().getHostAddress();
         String json = "{\"name\":\"Camera Stream\",\"camera\":" + Wifi.json(camName()) + ",\"version\":\"" + BuildConfig.VERSION_NAME + "\"," +
                 "\"stream\":\"/stream\",\"snapshot\":\"/snapshot.jpg\",\"clients\":" + MjpegServer.getClients() + "," +
-                "\"live\":" + MainActivity.isLive() + ",\"sound\":" + Mic.isOn() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"listeners\":" + Mic.getListeners() +
+                "\"live\":" + MainActivity.isLive() + ",\"sound\":" + Mic.alive() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"recent\":" + Mic.recent() + ",\"listeners\":" + Mic.getListeners() +
                 ",\"talk\":" + talkAllowed() + ",\"talking\":" + (Speaker.talker() != null) +
                 ",\"wifi\":{\"name\":" + Wifi.json(w.name) + ",\"ghz\":" + Wifi.json(w.ghz) + ",\"rssi\":" + w.rssi + ",\"signal\":" + Wifi.json(w.signal) + "}" +
                 ",\"you\":" + Wifi.json(you) + ",\"via\":" + Wifi.json(Wifi.via(socket.getInetAddress())) + "}";
