@@ -8,14 +8,14 @@ sh('root'); time.sleep(3); sh('wait-for-device'); log('API',API,sh('install','ne
 if API>=23: shell(f'pm grant {PK} android.permission.RECORD_AUDIO'); shell(f'pm grant {PK} android.permission.CAMERA')
 try:
     start()
-    for n,(wm,snd) in {'normal':(None,True),'narrow':('720x1280 320',True),'small':('480x800 240',False)}.items():
+    for nm,(wm,snd) in {'normal':(None,True),'narrow':('720x1280 320',True),'small':('480x800 240',False)}.items():
         if wm and API>=19: shell('wm size '+wm.split()[0]); shell('wm density '+wm.split()[1]); time.sleep(2)
         elif wm: continue
         setp('<string name="role">cam</string><boolean name="touch_lock" value="false" /><boolean name="sound" value="%s" />'%str(snd).lower()); start(); allow(); time.sleep(5)
         w,h=size(); w,h=max(w,h),min(w,h); d=int(re.findall(r'\d+',shell('wm density'))[-1])/160 if API>=19 else 2.6
-        shot(n); cnt=6+1; x=int(48*d+(w-96*d)*(cnt-1.5)/cnt); y=int(h-22*d); log(n,w,h,d,'tap',x,y); shell(f'input tap {x} {y}'); time.sleep(3.5); shot(n+'_big'); 
+        shot(nm); cnt=6+1; x=int(48*d+(w-96*d)*(cnt-1.5)/cnt); y=int(h-22*d); log(nm,w,h,d,'tap',x,y); shell(f'input tap {x} {y}'); time.sleep(3.5); shot(nm+'_big'); 
         if API>=28: log([t[0] for t in nodes() if t[0]])
-        shell(f'input tap {w//2} {h//2}'); time.sleep(1.5); shot(n+'_closed'); check('stream alive',status().get('version')=='2.35')
+        shell(f'input tap {w//2} {h//2}'); time.sleep(1.5); shot(nm+'_closed'); check('stream alive',status().get('version')=='2.35')
 except Exception as e:
     import traceback; log(traceback.format_exc())
 log('crashes:',crash())
