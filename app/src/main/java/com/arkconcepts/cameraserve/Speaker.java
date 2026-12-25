@@ -28,7 +28,7 @@ final class Speaker {
         try {
             int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
             t = new AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT, Math.max(min, rate / 2), AudioTrack.MODE_STREAM);
+                    AudioFormat.ENCODING_PCM_16BIT, Math.max(min, rate / 4 * 2), AudioTrack.MODE_STREAM);
             t.play();
             byte[] b = new byte[rate / 25 * 2];   // 40 ms
             int keep = -1;   // an odd byte left from the last read

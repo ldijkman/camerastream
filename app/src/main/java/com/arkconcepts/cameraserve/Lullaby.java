@@ -62,7 +62,7 @@ final class Lullaby implements Runnable {
         try {
             int min = AudioTrack.getMinBufferSize(MusicBox.RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
             t = new AudioTrack(AudioManager.STREAM_MUSIC, MusicBox.RATE, AudioFormat.CHANNEL_OUT_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT, Math.max(min, MusicBox.RATE / 2), AudioTrack.MODE_STREAM);
+                    AudioFormat.ENCODING_PCM_16BIT, Math.max(min, MusicBox.RATE), AudioTrack.MODE_STREAM);
             if (t.getState() != AudioTrack.STATE_INITIALIZED) return;
             t.play();
             int n = MusicBox.RATE / 25;   // 40 ms
@@ -92,7 +92,7 @@ final class Lullaby implements Runnable {
                 heardAt = SystemClock.elapsedRealtime();
             }
         } catch (Exception e) {
-            // no speaker: nothing to play
+            android.util.Log.w("CameraStream", "lullaby", e);
         } finally {
             if (t != null) {
                 try { t.stop(); } catch (Exception e) { }
