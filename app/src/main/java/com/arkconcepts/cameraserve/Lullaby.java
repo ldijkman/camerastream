@@ -22,19 +22,21 @@ final class Lullaby implements Runnable {
 
     private Lullaby(int g) { my = g; }
 
-    static boolean isOn() { return on; }
+    /** The clock counts too: a phone whose sound system hangs must not say for ever that it plays */
+    static boolean isOn() { return on && SystemClock.elapsedRealtime() < until + 1000; }
     /** Is there music in the room (or was there a moment ago)? Then Mic listens above it. */
-    static boolean inTheRoom() { return on || SystemClock.elapsedRealtime() - heardAt < 1500; }
+    static boolean inTheRoom() { return isOn() || SystemClock.elapsedRealtime() - heardAt < 1500; }
     static String song() { return MusicBox.name(now); }
     /** Minutes to go, rounded up */
-    static int left() { return on ? (int) Math.max(1, (until - SystemClock.elapsedRealtime() + 59999) / 60000) : 0; }
+    static int left() { return isOn() ? (int) Math.max(1, (until - SystemClock.elapsedRealtime() + 59999) / 60000) : 0; }
 
     /** The same song again = only the time and the loudness change, the music plays on */
     static synchronized void play(int song, int minutes, int volume) {
         if (song < -1 || song >= MusicBox.count()) song = -1;
         vol = Math.max(0, Math.min(GAIN.length - 1, volume));
+        boolean same = isOn() && song == want;
         until = SystemClock.elapsedRealtime() + Math.max(1, Math.min(120, minutes)) * 60000L;
-        if (on && song == want) return;
+        if (same) return;
         want = song;
         now = Math.max(0, song);
         on = true;
@@ -52,7 +54,7 @@ final class Lullaby implements Runnable {
             AudioManager am = (AudioManager) AndroidApplication.getInstance().getApplicationContext().getSystemService(android.content.Context.AUDIO_SERVICE);
             mute = am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0;
         } catch (Exception e) { }
-        return "{\"on\":" + on + ",\"song\":" + Wifi.json(on ? song() : "") + ",\"want\":" + want + ",\"left\":" + left() + ",\"vol\":" + vol + ",\"mute\":" + mute + "}";
+        return "{\"on\":" + isOn() + ",\"song\":" + Wifi.json(isOn() ? song() : "") + ",\"want\":" + want + ",\"left\":" + left() + ",\"vol\":" + vol + ",\"mute\":" + mute + "}";
     }
 
     @Override
