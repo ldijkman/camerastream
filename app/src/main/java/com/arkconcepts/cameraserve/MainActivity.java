@@ -260,6 +260,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Ca
             @Override
             public void onClick(View view) {
                 if (!infoSmall && wifiHidden && onWifiLine()) { askLocation(true); return; }
+                if (qrUrl == null) return;   // no address yet (no Wi-Fi): nothing to fold
                 infoSmall = !infoSmall;
                 PreferenceManager.getDefaultSharedPreferences(MainActivity.this).edit().putBoolean("info_small", infoSmall).commit();
                 updateInfo();

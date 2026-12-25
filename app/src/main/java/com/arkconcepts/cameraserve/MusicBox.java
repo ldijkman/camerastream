@@ -49,7 +49,11 @@ final class MusicBox {
             // old German cradle song
             {"Eia popeia", "283", "2", "60",
                     "T3V1T2Q2O2Q2M2L2M2H4-2T3V1T2Q2O2Q2M2L2M2H4-2M3L1M2O3M1O2T2T2T2O4R2Q3O1M1M1O4H2M4M2M6",
-                    "16161656161616561656165616561616"}
+                    "16161656161616561656165616561616"},
+            // 2.37: Dutch evening prayer song (text after Luise Hensel), old melody, credited to J.G. Witthauer (18th century)
+            {"Ik ga slapen, ik ben moe", "395", "2", "60",
+                    "M2M2Q2Q2O2O2M4Q2Q2T2T2R2R2Q4O2O2R2R2Q2Q2O4R2R2Q2O2M2L2M4",
+                    "185414185414581454441252125214"}
     };
     private static final int[][] CHORD = {null, {0, 4, 7, 4}, null, null, {5, 9, 12, 9}, {-5, 2, 5, 2}};
 
