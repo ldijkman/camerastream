@@ -1,0 +1,9 @@
+14:01:23 API 16 in 0.000s)
+14:01:45 Traceback (most recent call last):
+  File "/home/runner/work/camerastream/camerastream/emu/share.py", line 16, in <module>
+    shot(n); cnt=6+1; x=int(48*d+(w-96*d)*(cnt-1.5)/cnt); y=int(h-22*d); log(n,w,h,d,'tap',x,y); shell(f'input tap {x} {y}'); time.sleep(3.5); shot(n+'_big');
+    ~~~~^^^
+  File "<string>", line 21, in shot
+TypeError: can only concatenate str (not "int") to str
+
+14:01:45 crashes: 0
