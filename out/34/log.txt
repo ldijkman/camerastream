@@ -1,0 +1,12 @@
+17:15:56 API 34 he device.
+17:16:10   dialog: ['Allow Camera Stream to access this device’s location?']
+17:16:19 normal 1920 1080 2.625 tap 1436 1022
+17:16:27 ['Install Camera Stream on another phone&#10;or type: ldijkman.github.io/camerastream', 'Baby:     http://10.0.2.16:8080/  picture + sound&#10;Live:     http://10.0.2.16:8080/stream&#10;Picture:  http://10.0.2.16:8080/snapshot.jpg&#10;Size:     640 x 480&#10;Wi-Fi:    AndroidWifi · 2.4 GHz · signal good&#10;Nobody watching, nobody listening&#10;Camera Stream 2.35', '25/12/2026 17:16:26', 'Baby', 'Stream', 'AndroidWifi', 'Sound □□□□□', 'QR', 'Watch', 'Flip', 'Share app', 'Settings']
+17:16:32 OK   stream alive 
+17:16:48 narrow 1280 720 2.0 tap 950 676
+17:16:57 ['Install Camera Stream on another phone&#10;or type: ldijkman.github.io/camerastream', 'Baby:     http://10.0.2.16:8080/  picture + sound&#10;Live:     http://10.0.2.16:8080/stream&#10;Picture:  http://10.0.2.16:8080/snapshot.jpg&#10;Size:     640 x 480&#10;Wi-Fi:    AndroidWifi · 2.4 GHz · signal good&#10;Nobody watching, nobody listening&#10;Camera Stream 2.35', '25/12/2026 17:16:56', 'Baby', 'Stream', 'AndroidWifi', 'Sound □□□□□', 'QR', 'Watch', 'Flip', 'Share app', 'Settings']
+17:17:02 OK   stream alive 
+17:17:18 small 800 480 1.5 tap 587 447
+17:17:24 ['Install Camera Stream on another phone&#10;or type: ldijkman.github.io/camerastream', 'Live:     http://10.0.2.16:8080/stream&#10;Picture:  http://10.0.2.16:8080/snapshot.jpg&#10;Size:     640 x 480&#10;Wi-Fi:    AndroidWifi · 2.4 GHz · signal good&#10;Nobody watching&#10;Camera Stream 2.35', '25/12/2026 17:17:23', 'Home', 'AndroidWifi', 'Sound OFF', 'QR', 'Watch', 'Flip', 'Share app', 'Settings']
+17:17:29 OK   stream alive 
+17:17:29 crashes: 0
