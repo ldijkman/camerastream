@@ -1,42 +1,0 @@
-06:57:53 ===== v230 in 0.000s)
-06:57:57 v230 CRASHES 1 mResumedActivity: ActivityRecord{955cc588 u0 com.android.launcher/com.android.launcher2.Launcher t3}
-06:58:00 v230_first snapshot 503 59 2.508942 {'version': '2.30', 'sound': False}
-06:58:06 v230_first snapshot 503 59 2.502924 {'version': '2.30', 'sound': False}
-06:58:11 pid ['2191'] /system/bin/sh: head: not found | 
-06:58:23 v230_back snapshot 503 59 2.502848 {'version': '2.30', 'sound': False}
-06:58:29 v230_back snapshot 503 59 2.502842 {'version': '2.30', 'sound': False}
-06:58:34 pid ['2191'] /system/bin/sh: head: not found | 
-06:58:35 ===== v231 in 0.001s)
-06:58:46 v231 CRASHES 0 mResumedActivity: ActivityRecord{9522c9a8 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.MainActivity t6}
-06:58:48 v231_first snapshot 503 59 2.502669 {'version': '2.31', 'live': False, 'sound': True}
-06:58:55 v231_first snapshot 503 59 2.502790 {'version': '2.31', 'live': False, 'sound': True}
-06:58:59 pid ['2445'] /system/bin/sh: head: not found | 
-06:59:11 v231_back snapshot 503 59 2.503309 {'version': '2.31', 'live': False, 'sound': True}
-06:59:18 v231_back snapshot 503 59 2.502709 {'version': '2.31', 'live': False, 'sound': True}
-06:59:22 pid ['2445'] /system/bin/sh: head: not found | 
-06:59:22 --- alarm
-06:59:33 listens 1 * ServiceRecord{952297d8 u0 nl.dijkman.camerastream/com.arkconcepts.cameraserve.Guard}
-    isForeground=true foregroundId=1 foregroundNoti=Notification(pri=0 contentView=nl.dijkman.camerastream/0x1090064 vibrate=null sound=null defaults=0x0 flags=0x62 kind=[null] 1 action)
-06:59:38 0 note 0
-06:59:43 1 note 0
-06:59:48 2 note 0
-06:59:53 3 note 1
-06:59:58 4 note 1
-06:59:59 ['      0   2643    4 00000001 00000001      13   2205 A 3 22050     0     0  00001800 B7EF42D0 00000000 0x000         0 \r', '      0   2643    4 00000001 00000001      13   2205 A 3 22050     0     0  00001800 B7EF42D0 00000000 0x000         0 \r']
-07:00:49   (by place) Stop the alarm
-07:00:51 note 0
-07:01:00 note 0
-07:01:03 top cpu 
-
-
-User 0%, System 2%, IOW 0%, IRQ 0%
-User 5 + Nice 0 + Sys 14 + Idle 578 + IOW 0 + IRQ 0 + SIRQ 1 = 598
-
-  PID PR CPU% S  #THR     VSS     RSS PCY UID      Name
- 2643  1   1% S    17 918552K  36436K  fg u0_a53   nl.dijkman.camerastream
- 1140  1   1% S    10 177244K   3436K  fg system   /system/bin/surfaceflinger
- 2516  1   0% S     8  28604K   6392K  fg media    /system/bin/mediaserver
- 1733  0   0% S    30 920744K  30584K  fg radio    com.android.phone
-  596  1   0% S     1      0K      0K  fg root     kworker/1:1
-
-07:01:03 crashes 0

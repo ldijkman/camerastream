@@ -10,11 +10,13 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 4
       matrix:
         include:
-          - {api: 19, arch: x86, s: old}
-          - {api: 16, arch: x86, s: old}
+          - {api: 34, arch: x86_64, s: lock}
+          - {api: 28, arch: x86, s: lock}
+          - {api: 19, arch: x86, s: lock}
+          - {api: 16, arch: x86, s: lock}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

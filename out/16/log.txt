@@ -1,41 +1,0 @@
-06:58:11 ===== v230 in 0.000s)
-06:58:16 v230 CRASHES 0 /system/bin/sh: grep: not found
-06:58:19 v230_first snapshot 503 59 2.510777 {'version': '2.30', 'sound': False}
-06:58:25 v230_first snapshot 503 59 2.503684 {'version': '2.30', 'sound': False}
-06:58:30 pid ['1932'] /system/bin/sh: head: not found | 
-06:58:42 v230_back snapshot 503 59 2.504062 {'version': '2.30', 'sound': False}
-06:58:48 v230_back snapshot 503 59 2.506809 {'version': '2.30', 'sound': False}
-06:58:53 pid ['1932'] /system/bin/sh: head: not found | Error dumping service info: (Unknown error: -32) media.camera | 
-06:58:54 ===== v231 in 0.000s)
-06:58:58 v231 CRASHES 0 /system/bin/sh: grep: not found
-06:59:01 v231_first snapshot 503 59 2.505962 {'version': '2.31', 'live': False, 'sound': False}
-06:59:07 v231_first snapshot 503 59 2.503786 {'version': '2.31', 'live': False, 'sound': False}
-06:59:12 pid ['2129'] /system/bin/sh: head: not found | 
-06:59:24 v231_back snapshot 503 59 2.505550 {'version': '2.31', 'live': False, 'sound': False}
-06:59:30 v231_back snapshot 503 59 2.509863 {'version': '2.31', 'live': False, 'sound': False}
-06:59:35 pid ['2129'] /system/bin/sh: head: not found | Error dumping service info: (Unknown error: -32) media.camera | 
-06:59:35 --- alarm
-06:59:46 listens 1 /system/bin/sh: grep: not found
-06:59:51 0 note /system/bin/sh: grep: not found
-06:59:56 1 note /system/bin/sh: grep: not found
-07:00:01 2 note /system/bin/sh: grep: not found
-07:00:06 3 note /system/bin/sh: grep: not found
-07:00:11 4 note /system/bin/sh: grep: not found
-07:00:11 ['      0   2292    4   1 0x00000001      10    512   2205 A 0 3 22050     0     0  0x0000133a 0x00001bd7 0xb87f7270 0x00000000   0x2         0 \r', '      0   2292    4   1 0x00000001      10    512   2205 A 0 3 22050     0     0  0x0000133a 0x00001bd7 0xb87f7270 0x00000000   0x2         0 \r']
-07:00:23   NOT FOUND: Stop the alarm
-07:00:25 note /system/bin/sh: grep: not found
-07:00:34 note /system/bin/sh: grep: not found
-07:00:37 top cpu 
-
-
-User 0%, System 2%, IOW 0%, IRQ 0%
-User 4 + Nice 0 + Sys 13 + Idle 568 + IOW 0 + IRQ 0 + SIRQ 0 = 585
-
-  PID PR CPU% S  #THR     VSS     RSS PCY UID      Name
- 2292  1   2% S    14 867388K  39960K  fg u0_a44   nl.dijkman.camerastream
- 1135  1   0% S     7 102180K   5832K  fg system   /system/bin/surfaceflinger
- 2252  1   0% S     6  33096K   7400K  fg media    /system/bin/mediaserver
- 1367  0   0% S    61 937092K  70124K  fg system   system_server
- 1151  0   0% S     1   1352K    448K  fg root     /system/bin/logcat
-
-07:00:37 crashes 0
