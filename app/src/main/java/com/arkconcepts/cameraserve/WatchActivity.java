@@ -36,6 +36,7 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -805,16 +806,40 @@ public class WatchActivity extends Activity {
         now.setTextColor(0xff3ddc84);
         now.setPadding(0, dp(4), 0, dp(4));
         l.addView(now);
-        final RadioGroup vol = choice(l, "How loud", new String[]{"Soft", "Normal", "Loud"}, plays ? lu.optInt("vol") : prefs.getInt("lull_vol", 0), true);
+        final boolean old = !lu.has("loud");   // a camera before 2.37: soft / normal / loud, music box, 9 songs
+        final int was = Math.max(1, Math.min(100, plays && !old ? lu.optInt("loud", Lullaby.SOFT) : prefs.getInt("lull_loud", Lullaby.SOFT)));
+        final TextView lt = new TextView(this);
+        lt.setText("How loud: " + was + " %");
+        lt.setTextSize(15);
+        lt.setPadding(0, dp(8), 0, 0);
+        l.addView(lt);
+        final SeekBar loud = new SeekBar(this);
+        loud.setMax(99);
+        loud.setProgress(was - 1);
+        loud.setPadding(dp(16), dp(10), dp(16), dp(10));
+        loud.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar x, int v, boolean user) {
+                lt.setText("How loud: " + (v + 1) + " %");
+                if (user && !old) sendLoud(b, v + 1);
+            }
+            @Override public void onStartTrackingTouch(SeekBar x) { }
+            @Override public void onStopTrackingTouch(SeekBar x) {
+                final int v = x.getProgress() + 1;
+                prefs.edit().putInt("lull_loud", v).commit();
+                if (!old) ui.postDelayed(new Runnable() { @Override public void run() { sendLoud(b, v); } }, 400);   // the last place always arrives
+            }
+        });
+        l.addView(loud, new LinearLayout.LayoutParams(-1, -2));
+        final RadioGroup snd = old ? null : choice(l, "Sound", new String[]{"Soft organ", "Music box"}, plays ? lu.optInt("sound") : prefs.getInt("lull_sound", 0), true);
         String[] mins = new String[Lullaby.MINUTES.length];
         for (int i = 0; i < mins.length; i++) mins[i] = Lullaby.MINUTES[i] + " min";
         final RadioGroup time = choice(l, "How long (then it fades out)", mins, prefs.getInt("lull_time", 1), true);
-        String[] songs = new String[MusicBox.count() + 1];
+        String[] songs = new String[old ? 10 : MusicBox.count() + 1];
         songs[0] = "All songs, one after another";
         for (int i = 1; i < songs.length; i++) songs[i] = MusicBox.name(i - 1);
         final RadioGroup song = choice(l, "Which song", songs, plays ? lu.optInt("want", -1) + 1 : prefs.getInt("lull_song", 0), false);
         TextView sm = new TextView(this);
-        sm.setText("Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.");
+        sm.setText((old ? "Update Camera Stream on the camera phone for the soft organ sound and all songs.\n" : "") + "Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.");
         sm.setTextSize(13);
         sm.setPadding(0, dp(8), 0, dp(4));
         l.addView(sm);
@@ -822,9 +847,9 @@ public class WatchActivity extends Activity {
         sv.addView(l);
         AlertDialog.Builder a = new AlertDialog.Builder(this).setTitle("Lullaby at the camera").setView(sv).setNegativeButton("Close", null)
                 .setPositiveButton("Play", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface x, int w) {
-                    int s = song.getCheckedRadioButtonId() - 200, t = time.getCheckedRadioButtonId() - 200, v = vol.getCheckedRadioButtonId() - 200;
-                    prefs.edit().putInt("lull_song", s).putInt("lull_time", t).putInt("lull_vol", v).commit();
-                    lullaby(b, "song=" + (s - 1) + "&min=" + Lullaby.MINUTES[t] + "&vol=" + v);
+                    int s = song.getCheckedRadioButtonId() - 200, t = time.getCheckedRadioButtonId() - 200, v = loud.getProgress() + 1, o = snd == null ? 0 : snd.getCheckedRadioButtonId() - 200;
+                    prefs.edit().putInt("lull_song", s).putInt("lull_time", t).putInt("lull_loud", v).putInt("lull_sound", o).commit();
+                    lullaby(b, "song=" + (s - 1) + "&min=" + Lullaby.MINUTES[t] + "&vol=" + Lullaby.old(v) + "&loud=" + v + "&sound=" + o);
                 } });
         if (plays) a.setNeutralButton("Stop", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface x, int w) { lullaby(b, "stop"); } });
         final AlertDialog d = a.show();
@@ -858,6 +883,28 @@ public class WatchActivity extends Activity {
         g.check(200 + Math.max(0, Math.min(items.length - 1, sel)));
         l.addView(g, new LinearLayout.LayoutParams(-1, -2));
         return g;
+    }
+
+    /** 2.37: the slider. One question at a time, always the newest place */
+    private volatile int loudWant = 0;
+    private volatile boolean loudBusy = false;
+    private void sendLoud(final String b, int v) {
+        JSONObject j = camLull;
+        if (j == null || !j.optBoolean("on")) return;   // quiet: Play sends it
+        loudWant = v;
+        if (loudBusy) return;
+        loudBusy = true;
+        new Thread(new Runnable() { @Override public void run() {
+            int sent = 0;
+            try {
+                while (sent != loudWant) {
+                    sent = loudWant;
+                    ask("POST", b + "/lullaby?loud=" + sent, 3000);
+                    Thread.sleep(120);
+                }
+            } catch (Exception e) { }
+            loudBusy = false;
+        } }).start();
     }
 
     private void lullaby(final String b, final String what) {

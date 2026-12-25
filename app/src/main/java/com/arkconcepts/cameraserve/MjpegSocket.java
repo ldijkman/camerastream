@@ -12,7 +12,8 @@ import java.net.Socket;
  *   /                                               a small page with the live picture
  *   /status                                         JSON for apps
  *   /audio.wav (also /audio, /sound.wav)            2.16: live sound, when Sound is ON on the phone
- *   POST /lullaby?song=-1&min=30&vol=0 (or ?stop)   2.34: music box on this phone's speaker (song -1 = all)
+ *   POST /lullaby?song=-1&min=30&vol=0 (or ?stop)   2.34: lullaby on this phone's speaker (song -1 = all);
+ *        2.37: &loud=1..100 instead of vol, &sound=0 organ / 1 music box; only ?loud=N = the slider while it plays
  *   POST /talk                                      2.28: talk back from the Watch screen (plays on this phone's speaker)
  */
 public class MjpegSocket implements Runnable {
@@ -125,7 +126,12 @@ public class MjpegSocket implements Runnable {
         else if (query.startsWith("stop")) Lullaby.stop();
         else if (!talkAllowed()) why = "Talk and lullaby are off on the camera phone (Settings \u203A Sound and talk)";
         else if (!MainActivity.isOpen()) why = "Open the camera screen on the camera phone first";
-        else Lullaby.play(num(query, "song", -1), num(query, "min", 30), num(query, "vol", 0));
+        else {
+            int loud = num(query, "loud", 0);
+            if (loud <= 0) loud = Lullaby.OLD[Math.max(0, Math.min(2, num(query, "vol", 0)))];   // Camera Watch before 2.37
+            if (query.startsWith("loud=")) Lullaby.setLoud(loud);
+            else Lullaby.play(num(query, "song", -1), num(query, "min", 30), loud, num(query, "sound", MusicBox.ORGAN));
+        }
         byte[] b = (why == null ? Lullaby.json() : why).getBytes("UTF-8");
         out.write((("HTTP/1.0 " + (why == null ? "200 OK" : "409 Conflict") + "\r\n") + server() + NO_CACHE + "Content-Type: " +
                 (why == null ? "application/json" : "text/plain; charset=utf-8") + "\r\nContent-Length: " + b.length + "\r\n\r\n").getBytes());
