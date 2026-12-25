@@ -17,8 +17,7 @@ try:
         w,h=size(); w,h=max(w,h),min(w,h); d=int(re.findall(r'\d+',shell('wm density'))[-1])/160 if API>=19 else 2.6
         shot(nm); cnt=6+1; x=int(48*d+(w-96*d)*(cnt-1.5)/cnt); y=int(h-22*d); log(nm,w,h,d,'tap',x,y); shell(f'input tap {x} {y}'); time.sleep(3.5); shot(nm+'_big'); 
         if API>=28: log([t[0] for t in nodes() if t[0]])
-        r=int((x-48*d)-2.5*(w-96*d)/cnt+48*d); shell(f'input tap {x} {y}'); time.sleep(1.5); shot(nm+'_closed'); shell(f'input tap {int(w*.445)} {int(h-105*d)}'); time.sleep(2.5); shot(nm+'_home'); shell(f'input tap {w//2} {h//2}'); time.sleep(1)
-         check('stream alive',status().get('version')=='2.35')
+        r=int((x-48*d)-2.5*(w-96*d)/cnt+48*d); shell(f'input tap {x} {y}'); time.sleep(1.5); shot(nm+'_closed'); shell(f'input tap {int(w*.445)} {int(h-105*d)}'); time.sleep(2.5); shot(nm+'_home'); shell(f'input tap {w//2} {h//2}'); time.sleep(1); check('stream alive',status().get('version')=='2.35')
 except Exception as e:
     import traceback; log(traceback.format_exc())
 log('crashes:',crash())
