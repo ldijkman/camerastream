@@ -1,38 +1,38 @@
-10:36:23 API 34 he device.
-10:36:27 --- 1. the camera phone
-10:36:37   dialog: ['Allow Camera Stream to access this device’s location?']
-10:36:48 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86_64', 'version': '2.34', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
-10:36:48 OK   status has it 
-10:36:48 OK   GET refused 
-10:36:48 OK   quiet after GET 
-10:36:48 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"mute":false} [200]
-10:36:51 OK   plays the song asked {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 30, 'vol': 1, 'mute': False}
-10:36:51 OK   sound track at 22050 ['57    yes   2343      97      19 A  0x000 00000001 00000001  22050  3   1  2   -17     0     0     0  00010984  11025    9026 A         0        0      false  499.74 t', '12-25 10:36:47.953 AT::add       (0x74f1dd6533c0)          57     no   2343      97      19 A  0x000 00000001 00000001  22050  3   1  2  -inf     0     0     0  00000000 ']
-10:36:51 cpu ['2343 u0_a141      10 -10  13G 141M  81M S  3.8   5.6   0:01.27 nl.dijkman.camerastream']
-10:36:52 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-10:36:52 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"mute":false} [200]
-10:36:53 OK   only time and loudness change {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 15, 'vol': 2, 'mute': False}
-10:36:53 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"mute":false} [200]
-10:36:55 OK   all: starts with the first {'on': True, 'song': "Brahms' Lullaby", 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
-10:37:31 OK   all: next song {'on': True, 'song': 'Slaap kindje slaap', 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
-10:37:31 {"on":false,"song":"","want":-1,"left":0,"vol":0,"mute":false} [200]
-10:37:34 FAIL stop ({'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, ['12-25 10:36:47.953 AT::add       (0x74f1dd6533c0)          57     no   2343      97      19 A  0x000 00000001 00000001  22050  3   1  2  -inf     0     0     0  00000000 ', '12-25 10:36:52.780 AT::add       (0x74f1dd650040)          58     no   2343     105      20 A  0x000 00000001 00000001  22050  3   1  2  -inf     0     0     0  00000000 ', '12-25 10:36:52.921 AT::remove    (0x74f1dd6533c0)          57     no   2343      97      19 T  0x600 00000001 00000001  22050  3   1  2   -17     0     0     0  0001A5B4 '])
-10:37:34 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"mute":false} [200]
-10:38:19 OK   still on at 45 s (song of 31 s starts again) 
-10:38:39 FAIL ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'mute': False}
-10:38:39 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"mute":false} [200]
-10:38:46 FAIL camera screen left: music stops ['12-25 10:36:47.953 AT::add       (0x74f1dd6533c0)          57     no   2343      97      19 A  0x000 00000001 00000001  22050  3   1  2  -inf     0     0     0  00000000 ', '12-25 10:36:52.780 AT::add       (0x74f1dd650040)          58     no   2343     105      20 A  0x000 00000001 00000001  22050  3   1  2  -inf     0     0     0  00000000 ', '12-25 10:36:52.921 AT::remove    (0x74f1dd6533c0)          57     no   2343      97      19 T  0x600 00000001 00000001  22050  3   1  2   -17     0     0     0  0001A5B4 ']
-10:38:46 OK   refused while closed Open the camera screen on the camera phone first [409]
-10:38:54 OK   volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': True}
-10:38:55 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
-10:39:10 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
-10:39:10 crashes: 0
-10:39:10 --- 2. the watch phone
-10:39:20 size 1080 1920
-10:39:26 ['Lullaby at the camera', 'Now: quiet', 'How loud', 'Soft', 'Normal', 'Loud', 'How long (then it fades out)', '15 min', '30 min', '60 min', 'Which song', 'All songs, one after another', "Brahms' Lullaby", 'Slaap kindje slaap', 'Twinkle, twinkle, little star', 'Frère Jacques (Vader Jacob)', 'Silent night', 'The moon has risen', 'Sleep, my little prince', 'The little sandman', 'Eia popeia', 'Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.', 'CLOSE', 'PLAY']
-10:39:30 OK   all in the window 
-10:39:37 posts ['/lullaby?song=4&min=30&vol=0']
-10:39:37 OK   asked the right song ['/lullaby?song=4&min=30&vol=0']
-10:39:44 ['Lullaby at the camera', 'Now: Brahms, 30 min to go', 'How loud', 'Soft', 'Normal', 'Loud', 'How long (then it fades out)', '15 min', '30 min', '60 min', 'Which song', 'All songs, one after another', "Brahms' Lullaby", 'Slaap kindje slaap', 'Twinkle, twinkle, little star', 'Frère Jacques (Vader Jacob)', 'Silent night', 'The moon has risen', 'Sleep, my little prince', 'The little sandman', 'Eia popeia', 'Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.', 'STOP', 'CLOSE', 'PLAY']
-10:39:47 OK   stop ['/lullaby?song=4&min=30&vol=0', '/lullaby?stop']
-10:39:50 crashes: 0
+10:43:01 API 34 he device.
+10:43:05 --- 1. the camera phone
+10:43:16   dialog: ['Allow Camera Stream to access this device’s location?']
+10:43:27 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86_64', 'version': '2.34', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+10:43:27 OK   status has it 
+10:43:27 OK   GET refused 
+10:43:27 OK   quiet after GET 
+10:43:27 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"mute":false} [200]
+10:43:30 OK   plays the song asked {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 30, 'vol': 1, 'mute': False}
+10:43:30 OK   sound track at 22050 ['57    yes   2392     105      19 A  0x000 00000001 00000001  22050  3   1  2   -17     0     0     0  00010D6C  11025    8026 A         0        0      false  453.34 t']
+10:43:30 cpu ['2392 u0_a141      10 -10  13G 141M  81M S  3.8   5.7   0:01.69 nl.dijkman.camerastream']
+10:43:31 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+10:43:31 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"mute":false} [200]
+10:43:32 OK   only time and loudness change {'on': True, 'song': 'Twinkle, twinkle, little star', 'want': 2, 'left': 15, 'vol': 2, 'mute': False}
+10:43:32 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"mute":false} [200]
+10:43:34 OK   all: starts with the first {'on': True, 'song': "Brahms' Lullaby", 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
+10:44:10 OK   all: next song {'on': True, 'song': 'Slaap kindje slaap', 'want': -1, 'left': 30, 'vol': 0, 'mute': False}
+10:44:10 {"on":false,"song":"","want":-1,"left":0,"vol":0,"mute":false} [200]
+10:44:13 FAIL stop ({'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, ['12-25 10:43:32.539 removeTrack_l (0x761ce2cab680)          57     no   2392     105      19 T  0x600 00000001 00000001  22050  3   1  2   -17     0     0     0  0001D48F ', '12-25 10:44:11.253 removeTrack_l (0x761ce2cac9d0)          58     no   2392     113      20 T  0x600 00000001 00000001  22050  3   1  2   -17     0     0     0  000D1638 '])
+10:44:13 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"mute":false} [200]
+10:44:58 OK   still on at 45 s (song of 31 s starts again) 
+10:45:18 FAIL ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'mute': False}
+10:45:18 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"mute":false} [200]
+10:45:25 FAIL camera screen left: music stops ['12-25 10:43:32.539 removeTrack_l (0x761ce2cab680)          57     no   2392     105      19 T  0x600 00000001 00000001  22050  3   1  2   -17     0     0     0  0001D48F ', '12-25 10:44:11.253 removeTrack_l (0x761ce2cac9d0)          58     no   2392     113      20 T  0x600 00000001 00000001  22050  3   1  2   -17     0     0     0  000D1638 ', '12-25 10:45:13.583 removeTrack_l (0x761ce2cab680)          59     no   2392     121      21 T  0x600 00000001 00000001  22050  3   1  2   -17     0     0     0  0014399D ']
+10:45:25 OK   refused while closed Open the camera screen on the camera phone first [409]
+10:45:33 OK   volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': True}
+10:45:34 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+10:45:50 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
+10:45:50 crashes: 0
+10:45:50 --- 2. the watch phone
+10:46:01 size 1080 1920
+10:46:07 ['Lullaby at the camera', 'Now: quiet', 'How loud', 'Soft', 'Normal', 'Loud', 'How long (then it fades out)', '15 min', '30 min', '60 min', 'Which song', 'All songs, one after another', "Brahms' Lullaby", 'Slaap kindje slaap', 'Twinkle, twinkle, little star', 'Frère Jacques (Vader Jacob)', 'Silent night', 'The moon has risen', 'Sleep, my little prince', 'The little sandman', 'Eia popeia', 'Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.', 'CLOSE', 'PLAY']
+10:46:11 OK   all in the window 
+10:46:18 posts ['/lullaby?song=4&min=30&vol=0']
+10:46:18 OK   asked the right song ['/lullaby?song=4&min=30&vol=0']
+10:46:26 ['Lullaby at the camera', 'Now: Brahms, 30 min to go', 'How loud', 'Soft', 'Normal', 'Loud', 'How long (then it fades out)', '15 min', '30 min', '60 min', 'Which song', 'All songs, one after another', "Brahms' Lullaby", 'Slaap kindje slaap', 'Twinkle, twinkle, little star', 'Frère Jacques (Vader Jacob)', 'Silent night', 'The moon has risen', 'Sleep, my little prince', 'The little sandman', 'Eia popeia', 'Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.', 'STOP', 'CLOSE', 'PLAY']
+10:46:29 OK   stop ['/lullaby?song=4&min=30&vol=0', '/lullaby?stop']
+10:46:32 crashes: 0
