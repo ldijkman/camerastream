@@ -100,7 +100,7 @@ public class Mic implements Runnable {
                 min = AudioRecord.getMinBufferSize(r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
                 if (min <= 0) continue;
                 rec = new AudioRecord(MediaRecorder.AudioSource.MIC, r, AudioFormat.CHANNEL_IN_MONO,
-                        AudioFormat.ENCODING_PCM_16BIT, Math.max(min, r / 2));   // half a second of room
+                        AudioFormat.ENCODING_PCM_16BIT, Math.max(min, r / 4 * 2));   // half a second of room
                 if (rec.getState() == AudioRecord.STATE_INITIALIZED) { rate = r; break; }
                 rec.release();
                 rec = null;

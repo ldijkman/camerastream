@@ -618,7 +618,7 @@ public class WatchActivity extends Activity {
                         if (rate < 4000 || rate > 48000) rate = 16000;
                         int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
                         t = new AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                                Math.max(min, rate / 2), AudioTrack.MODE_STREAM);
+                                Math.max(min, rate / 4 * 2), AudioTrack.MODE_STREAM);
                         listenTrack = t;
                         heard = true;
                         t.play();
