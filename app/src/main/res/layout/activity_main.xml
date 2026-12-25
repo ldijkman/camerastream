@@ -228,48 +228,6 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <LinearLayout
-        android:id="@+id/qrBox"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#ee000000"
-        android:clickable="true"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/qrBig"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:adjustViewBounds="true"
-            android:background="#ffffff"
-            android:contentDescription="Big QR code of the stream address"
-            android:padding="12dp"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/qrText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center"
-            android:textColor="#3ddc84"
-            android:textSize="17sp"
-            android:typeface="monospace" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:id="@+id/qrHint"
-            android:text="Scan it with the camera of the other phone.\nIn Scan &amp; Control: Cameras › Add, paste the address.\nTap anywhere to close."
-            android:textColor="#cccccc"
-            android:textSize="14sp" />
-    </LinearLayout>
-
     <!-- 2.16: menu bar at the bottom (2.26: Wi-Fi first): Sound, Tailscale (only when the app is installed), QR, Flip, Settings.
          Icons are set in MainActivity (Android's own icons, so it stays tiny) -->
     <LinearLayout
@@ -410,6 +368,49 @@
             android:text="Settings"
             android:textColor="#ffffff"
             android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- the big QR code; last, so it covers the menu bar too (2.35) -->
+    <LinearLayout
+        android:id="@+id/qrBox"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#ee000000"
+        android:clickable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/qrBig"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:background="#ffffff"
+            android:contentDescription="Big QR code of the stream address"
+            android:padding="12dp"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/qrText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:textColor="#3ddc84"
+            android:textSize="17sp"
+            android:typeface="monospace" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:id="@+id/qrHint"
+            android:text="Scan it with the camera of the other phone.\nIn Scan &amp; Control: Cameras › Add, paste the address.\nTap anywhere to close."
+            android:textColor="#cccccc"
+            android:textSize="14sp" />
     </LinearLayout>
 
 </FrameLayout>
