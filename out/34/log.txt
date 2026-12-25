@@ -1,45 +1,38 @@
-09:26:37 API 34 he device.
-09:26:41 --- 1. the window
-09:26:57 ['Alarm on this phone', 'Camera gone: rings after 15 seconds without the camera', 'Cry alert: rings when it stays loud there for a few seconds', 'Now: □□□□□  5', 'Off', 'Soft sounds too (from 40)', 'Normal (from 55)', 'Only loud crying (from 70)', 'It hears loudness only: a dog or a TV rings too. An extra help, not a medical baby monitor. Works with the screen off.', 'Hear: gone', 'Hear: cry', 'CANCEL', 'OK']
-09:27:07 prefs true 55
-09:27:07 OK   saved 
-09:27:09 ['Baby room · 10.0.2.2:8090', 'Listen / □□□□□', 'Talk / tap or hold', 'Alarm / on + cry', 'Cameras / ', 'Close / ']
-09:27:09 OK   service runs 
-09:27:11 --- 2. quiet and one bang
-09:27:23 OK   quiet: no alarm 
-09:27:33 OK   one bang: no alarm 
-09:27:33 --- 3. crying, screen off
-09:27:41 OK   rings after 3.1 s
-09:27:43 OK   makes sound ['AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.AudioTrack u/pid:10141/2361 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONT']
-09:27:43 OK   not the other alarm 
-09:27:48 ['Baby room · 10.0.2.2:8090', 'Loud sound at the camera. Crying? / since 09:27:36', 'Stop for 5 minutes', 'Listen / ■■■■□', 'Talk / tap or hold', 'Alarm / loud!', 'Cameras / ', 'Close / ']
-09:27:48 --- 4. stop = 5 minutes
-09:27:55 OK   quiet after stop 
-09:28:07 OK   stays quiet while loud 
-09:28:09 ['Baby room · 10.0.2.2:8090', 'Listen / ■■■■□', 'Talk / tap or hold', 'Alarm / cry: rest 5 min', 'Cameras / ', 'Close / ']
-09:28:38 ['Baby room · 10.0.2.2:8090', 'Quiet again. / It was loud from 09:27:36 to 09:28:08', 'OK', 'Listen / □□□□□', 'Talk / tap or hold', 'Alarm / cry: rest 5 min', 'Cameras / ', 'Close / ']
-09:28:40 OK   says quiet again 
-09:28:58 OK   OK in the window ends the rest: rings 3.1
-09:29:14 OK   stops by itself when quiet 16.0
-09:29:15 OK   silent 
-09:29:15 --- 5. louder choice
-09:29:33 OK   60 is under 70: no alarm 
-09:29:36 OK   75: rings 
-09:29:36 --- 6. camera gone while crying
-09:29:52 OK   gone alarm rings 16.0
-09:29:55 OK   cry note gone by then 
-09:29:55 OK   sound 
-09:29:58 OK   quiet again 
-09:29:58 --- 7. sound off at the camera, not listening
-09:30:15 OK   rings: no cry alert without sound 17.6
-09:30:17 OK   quiet again 
-09:30:17 --- 8. older camera without the list
-09:30:30 OK   rings 5.2
-09:30:50 OK   stops 
-09:30:50 --- 9. alert off
-09:31:09 OK   off: no alarm 
-09:31:14 OK   service gone 
-09:31:14 --- 10. this phone as camera
-09:31:25   dialog: ['Allow Camera Stream to access this device’s location?']
-09:31:43 OK   10 seconds of loudness (True, 0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-09:31:43 crashes: 0
+10:29:37 API 34 he device.
+10:29:41 --- 1. the camera phone
+10:29:51   dialog: ['Allow Camera Stream to access this device’s location?']
+10:30:02 {'name': 'Camera Stream', 'camera': 'Android SDK built for x86_64', 'version': '2.34', 'stream': '/stream', 'snapshot': '/snapshot.jpg', 'clients': 0, 'live': True, 'sound': True, 'audio': '/audio.wav', 'level': 0, 'recent': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'listeners': 0, 'talk': True, 'talking': False, 'lullaby': {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, 'wifi': {'name': 'AndroidWifi', 'ghz': '2.4', 'rssi': -50, 'signal': 'good'}, 'you': '127.0.0.1', 'via': 'this phone'}
+10:30:02 OK   status has it 
+10:30:02 OK   GET refused 
+10:30:02 OK   quiet after GET 
+10:30:02 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":30,"vol":1,"mute":false} [200]
+10:30:05 FAIL plays the song asked {'on': False, 'song': '', 'want': 2, 'left': 0, 'vol': 1, 'mute': False}
+10:30:05 FAIL sound track at 22050 []
+10:30:05 cpu ['2357 u0_a141      10 -10  13G 141M  81M R  0.0   5.6   0:01.13 nl.dijkman.camerastream']
+10:30:06 OK   mic alive while it plays (0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+10:30:06 {"on":true,"song":"Twinkle, twinkle, little star","want":2,"left":15,"vol":2,"mute":false} [200]
+10:30:07 FAIL only time and loudness change {'on': False, 'song': '', 'want': 2, 'left': 0, 'vol': 2, 'mute': False}
+10:30:07 {"on":true,"song":"Brahms' Lullaby","want":-1,"left":30,"vol":0,"mute":false} [200]
+10:30:09 FAIL all: starts with the first {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}
+10:30:45 FAIL all: next song {'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}
+10:30:45 {"on":false,"song":"","want":-1,"left":0,"vol":0,"mute":false} [200]
+10:30:48 OK   stop ({'on': False, 'song': '', 'want': -1, 'left': 0, 'vol': 0, 'mute': False}, [])
+10:30:48 {"on":true,"song":"Eia popeia","want":8,"left":1,"vol":1,"mute":false} [200]
+10:31:33 FAIL still on at 45 s (song of 31 s starts again) 
+10:31:53 OK   ends by itself after a minute {'on': False, 'song': '', 'want': 8, 'left': 0, 'vol': 1, 'mute': False}
+10:31:53 {"on":true,"song":"Frère Jacques (Vader Jacob)","want":3,"left":30,"vol":1,"mute":false} [200]
+10:32:00 OK   camera screen left: music stops []
+10:32:00 OK   refused while closed Open the camera screen on the camera phone first [409]
+10:32:08 FAIL volume 0: mute=True {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+10:32:09 OK   volume 9: mute=False {'on': False, 'song': '', 'want': 3, 'left': 0, 'vol': 1, 'mute': False}
+10:32:23 OK   talk + lullaby off: refused Talk and lullaby are off on the camera phone (Settings › Sound and talk) [409]
+10:32:23 crashes: 0
+10:32:23 --- 2. the watch phone
+10:32:33 size 1080 1920
+10:32:39 ['Lullaby at the camera', 'Now: quiet', 'How loud', 'Soft', 'Normal', 'Loud', 'How long (then it fades out)', '15 min', '30 min', '60 min', 'Which song', 'All songs, one after another', "Brahms' Lullaby", 'Slaap kindje slaap', 'Twinkle, twinkle, little star', 'Frère Jacques (Vader Jacob)', 'Silent night', 'The moon has risen', 'Sleep, my little prince', 'The little sandman', 'Eia popeia', 'Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.', 'CLOSE', 'PLAY']
+10:32:43 OK   all in the window 
+10:32:50 posts ['/lullaby?song=4&min=30&vol=0']
+10:32:50 OK   asked the right song ['/lullaby?song=4&min=30&vol=0']
+10:32:57 ['Lullaby at the camera', 'Now: Brahms, 30 min to go', 'How loud', 'Soft', 'Normal', 'Loud', 'How long (then it fades out)', '15 min', '30 min', '60 min', 'Which song', 'All songs, one after another', "Brahms' Lullaby", 'Slaap kindje slaap', 'Twinkle, twinkle, little star', 'Frère Jacques (Vader Jacob)', 'Silent night', 'The moon has risen', 'Sleep, my little prince', 'The little sandman', 'Eia popeia', 'Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.', 'STOP', 'CLOSE', 'PLAY']
+10:33:01 OK   stop ['/lullaby?song=4&min=30&vol=0', '/lullaby?stop']
+10:33:03 crashes: 0
