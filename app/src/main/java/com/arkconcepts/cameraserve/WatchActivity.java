@@ -62,6 +62,7 @@ import java.util.regex.Pattern;
  * Cameras, Close); opens the last camera straight away and remembers Listen.
  * 2.31: Alarm (Guard): beeps when the connection drops, also with the screen off. On together with Listen, or with its own button.
  * 2.33: the Alarm button opens a small window: camera gone, and the cry alert (rings when it stays loud at the camera).
+ * 2.34: Lullaby: the camera phone plays old lullabies on its speaker (POST /lullaby).
  * A real app may use the microphone without https; a web page on http:// may not.
  * No libraries: works on Android 2.3 too.
  */
@@ -75,7 +76,7 @@ public class WatchActivity extends Activity {
     private TextView state, title;
     private EditText addr;
     private LinearLayout pick, found, bar;
-    private TextView listenBtn, talkBtn, alarmBtn, alarmText;
+    private TextView listenBtn, talkBtn, alarmBtn, lullBtn, alarmText;
     private LinearLayout alarmBox;
     private Button alarmStop;
     private boolean noteAsked = false;
@@ -85,6 +86,7 @@ public class WatchActivity extends Activity {
     private volatile String base = null;   // http://host:port
     private volatile int videoGen = 0, listenGen = 0, statGen = 0, talkGen = 0;
     private volatile boolean camSound = true, camTalk = true, camOld = false, camBusy = false;
+    private volatile JSONObject camLull = null;   // 2.34: the lullaby part of /status; null = a camera before 2.34
     private volatile int camLevel = 0, camMiss = 0;   // camMiss: /status did not answer so many times
     private volatile boolean listening = false, talking = false;
     private volatile AudioTrack listenTrack = null;
@@ -132,11 +134,29 @@ public class WatchActivity extends Activity {
         t.setPadding(0, dp(6), 0, dp(6));
         t.setBackgroundResource(android.R.drawable.list_selector_background);
         t.setClickable(true);
-        android.graphics.drawable.Drawable d = getResources().getDrawable(icon);
+        android.graphics.drawable.Drawable d = icon == 0 ? note() : getResources().getDrawable(icon);
         d.setBounds(0, 0, dp(28), dp(28));
         t.setCompoundDrawables(null, d, null, null);
         t.setCompoundDrawablePadding(dp(2));
         return t;
+    }
+
+    /** 2.34: two notes, drawn (Android has no such icon on every version) */
+    private android.graphics.drawable.Drawable note() {
+        int z = dp(28);
+        Bitmap b = Bitmap.createBitmap(z, z, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(b);
+        c.scale(z / 28f, z / 28f);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(Color.WHITE);
+        c.drawOval(new android.graphics.RectF(3, 18.5f, 11, 25), p);
+        c.drawOval(new android.graphics.RectF(16, 15.5f, 24, 22), p);
+        c.drawRect(9, 6, 11, 22, p);
+        c.drawRect(22, 3, 24, 19, p);
+        android.graphics.Path q = new android.graphics.Path();
+        q.moveTo(9, 6); q.lineTo(24, 2.5f); q.lineTo(24, 7.5f); q.lineTo(9, 11); q.close();
+        c.drawPath(q, p);
+        return new android.graphics.drawable.BitmapDrawable(getResources(), b);
     }
 
     private static String meter(int level) {   // same 5 blocks as the camera screen
@@ -251,12 +271,18 @@ public class WatchActivity extends Activity {
         alarmBtn = item("Alarm\noff", android.R.drawable.ic_lock_idle_alarm);
         alarmBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             alarmWindow(); } });
+        lullBtn = item("Lullaby\n", 0);
+        lullBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { lullabyWindow(); } });
         TextView cams = item("Cameras\n", android.R.drawable.ic_menu_camera);
         cams.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showPick(); find(); } });
         TextView close = item("Close\n", android.R.drawable.ic_menu_close_clear_cancel);
         close.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
-        for (TextView t : new TextView[]{listenBtn, talkBtn, alarmBtn, cams, close})
+        boolean small = getResources().getDisplayMetrics().widthPixels < dp(420);   // 6 items on a phone held upright
+        if (small) bar.setPadding(dp(3), 0, dp(3), dp(4));
+        for (TextView t : new TextView[]{listenBtn, talkBtn, lullBtn, alarmBtn, cams, close}) {
+            if (small) t.setTextSize(11);
             bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        }
         root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
 
         state = new TextView(this);
@@ -377,7 +403,10 @@ public class WatchActivity extends Activity {
     }
 
     /** Small GET over a plain socket: Android 9+ refuses http:// in HttpURLConnection (until 2.30 the meter and the name stayed empty there). */
-    static String get(String url, int ms) throws Exception {
+    static String get(String url, int ms) throws Exception { return ask("GET", url, ms); }
+
+    /** 2.34: GET or POST (without a body); another answer than 200 = an Exception with the camera's own words */
+    private static String ask(String method, String url, int ms) throws Exception {
         URL u = new URL(url);
         Socket s = new Socket();
         try {
@@ -385,18 +414,20 @@ public class WatchActivity extends Activity {
             s.connect(new InetSocketAddress(u.getHost(), u.getPort() < 0 ? 80 : u.getPort()), ms);
             s.setSoTimeout(ms);
             OutputStream o = s.getOutputStream();
-            o.write(("GET " + u.getFile() + " HTTP/1.0\r\nHost: " + u.getHost() + "\r\n\r\n").getBytes());
+            o.write((method + " " + u.getFile() + " HTTP/1.0\r\nHost: " + u.getHost() + "\r\n\r\n").getBytes());
             o.flush();
             InputStream in = new BufferedInputStream(s.getInputStream(), 2048);
             String first = line(in);
-            if (first == null || !first.contains(" 200")) throw new Exception(first == null ? "no answer" : first);
+            if (first == null) throw new Exception("no answer");
             String h;
             while ((h = line(in)) != null && h.length() > 0) { }
             ByteArrayOutputStream b = new ByteArrayOutputStream();
             byte[] buf = new byte[2048];
             int n;
             while ((n = in.read(buf)) > 0 && b.size() < 65536 && android.os.SystemClock.elapsedRealtime() < end) b.write(buf, 0, n);
-            return b.toString("UTF-8");
+            String r = b.toString("UTF-8");
+            if (!first.contains(" 200")) throw new Exception(first.contains(" 409") && r.length() > 0 ? r : first);
+            return r;
         } finally {
             try { s.close(); } catch (Exception e) { }
         }
@@ -445,6 +476,7 @@ public class WatchActivity extends Activity {
                         camOld = !j.has("talk");
                         camTalk = j.optBoolean("talk", true);
                         camBusy = j.optBoolean("talking", false);
+                        camLull = j.optJSONObject("lullaby");
                         final String n = named ? null : j.optString("camera", "");
                         named = true;
                         ui.post(new Runnable() { @Override public void run() {
@@ -469,6 +501,10 @@ public class WatchActivity extends Activity {
             listenBtn.setText((listening ? "Listening" : "Listen") + "\n" + meter(camLevel));
             listenBtn.setTextColor(camLevel >= 70 ? 0xffff6b6b : camLevel >= 40 ? 0xfff5a623 : listening ? 0xff3ddc84 : Color.WHITE);
         }
+        JSONObject lu = camLull;   // 2.34
+        boolean plays = lu != null && lu.optBoolean("on");
+        lullBtn.setText("Lullaby\n" + (camMiss >= 3 ? "no camera" : lu == null ? "" : !plays ? "off" : lu.optBoolean("mute") ? "volume 0!" : lu.optInt("left") + " min"));
+        lullBtn.setTextColor(camMiss >= 3 || lu == null ? 0xffaaaaaa : !plays ? Color.WHITE : lu.optBoolean("mute") ? 0xffff6b6b : 0xff3ddc84);
         if (talking) return;
         talkBtn.setBackgroundResource(android.R.drawable.list_selector_background);
         if (camOld) { talkBtn.setText("Talk\nupdate camera"); talkBtn.setTextColor(0xffaaaaaa); }
@@ -754,6 +790,94 @@ public class WatchActivity extends Activity {
         tick.run();
     }
 
+    // ---------- 2.34: lullaby on the camera phone ----------
+    private void lullabyWindow() {
+        final String b = base;
+        if (b == null) return;
+        final JSONObject lu = camLull;
+        if (lu == null) { Toast.makeText(this, camMiss > 0 ? "No connection with the camera" : "Update Camera Stream on the camera phone to play a lullaby", Toast.LENGTH_LONG).show(); return; }
+        boolean plays = lu.optBoolean("on");
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setPadding(dp(18), dp(6), dp(18), dp(6));
+        final TextView now = new TextView(this);
+        now.setTextSize(16);
+        now.setTextColor(0xff3ddc84);
+        now.setPadding(0, dp(4), 0, dp(4));
+        l.addView(now);
+        final RadioGroup vol = choice(l, "How loud", new String[]{"Soft", "Normal", "Loud"}, plays ? lu.optInt("vol") : prefs.getInt("lull_vol", 0), true);
+        String[] mins = new String[Lullaby.MINUTES.length];
+        for (int i = 0; i < mins.length; i++) mins[i] = Lullaby.MINUTES[i] + " min";
+        final RadioGroup time = choice(l, "How long (then it fades out)", mins, prefs.getInt("lull_time", 1), true);
+        String[] songs = new String[MusicBox.count() + 1];
+        songs[0] = "All songs, one after another";
+        for (int i = 1; i < songs.length; i++) songs[i] = MusicBox.name(i - 1);
+        final RadioGroup song = choice(l, "Which song", songs, plays ? lu.optInt("want", -1) + 1 : prefs.getInt("lull_song", 0), false);
+        TextView sm = new TextView(this);
+        sm.setText("Plays on the camera phone. Start soft, and keep that phone 2 meters or more from the baby. Its volume buttons work too.");
+        sm.setTextSize(13);
+        sm.setPadding(0, dp(8), 0, dp(4));
+        l.addView(sm);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(l);
+        AlertDialog.Builder a = new AlertDialog.Builder(this).setTitle("Lullaby at the camera").setView(sv).setNegativeButton("Close", null)
+                .setPositiveButton("Play", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface x, int w) {
+                    int s = song.getCheckedRadioButtonId() - 200, t = time.getCheckedRadioButtonId() - 200, v = vol.getCheckedRadioButtonId() - 200;
+                    prefs.edit().putInt("lull_song", s).putInt("lull_time", t).putInt("lull_vol", v).commit();
+                    lullaby(b, "song=" + (s - 1) + "&min=" + Lullaby.MINUTES[t] + "&vol=" + v);
+                } });
+        if (plays) a.setNeutralButton("Stop", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface x, int w) { lullaby(b, "stop"); } });
+        final AlertDialog d = a.show();
+        final Runnable tick = new Runnable() { @Override public void run() {
+            if (!d.isShowing()) return;
+            JSONObject j = camLull;
+            String t = camMiss >= 3 || j == null ? "No camera" : !j.optBoolean("on") ? "Now: quiet" : "Now: " + j.optString("song") + ", " + j.optInt("left") + " min to go";
+            if (j != null && j.optBoolean("mute")) t += "\nThe volume of the camera phone is 0: turn it up there";
+            if (!t.contentEquals(now.getText())) now.setText(t);
+            ui.postDelayed(this, 500);
+        } };
+        tick.run();
+    }
+
+    /** A line of text with radio buttons under it (ids 200, 201, ..) */
+    private RadioGroup choice(LinearLayout l, String text, String[] items, int sel, boolean row) {
+        TextView h = new TextView(this);
+        h.setText(text);
+        h.setTextSize(15);
+        h.setPadding(0, dp(8), 0, 0);
+        l.addView(h);
+        RadioGroup g = new RadioGroup(this);
+        if (row) g.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < items.length; i++) {
+            RadioButton r = new RadioButton(this);
+            r.setText(items[i]);
+            r.setTextSize(16);
+            r.setId(200 + i);
+            g.addView(r, row ? new RadioGroup.LayoutParams(0, -2, 1) : new RadioGroup.LayoutParams(-1, -2));
+        }
+        g.check(200 + Math.max(0, Math.min(items.length - 1, sel)));
+        l.addView(g, new LinearLayout.LayoutParams(-1, -2));
+        return g;
+    }
+
+    private void lullaby(final String b, final String what) {
+        new Thread(new Runnable() { @Override public void run() {
+            String m;
+            JSONObject j = null;
+            try {
+                j = new JSONObject(ask("POST", b + "/lullaby?" + what, 4000));
+                m = !j.optBoolean("on") ? "Lullaby stopped" : j.optBoolean("mute") ? "It plays, but the volume of the camera phone is 0: turn it up there" : "Lullaby plays on the camera phone, " + j.optInt("left") + " min";
+            } catch (Exception e) {
+                m = "Lullaby: " + (e.getMessage() == null ? e.toString() : e.getMessage());
+            }
+            final String t = m;
+            final JSONObject got = j;
+            ui.post(new Runnable() { @Override public void run() {
+                if (got != null && b.equals(base)) { camLull = got; showItems(); }
+                Toast.makeText(WatchActivity.this, t, Toast.LENGTH_LONG).show(); } });
+        } }).start();
+    }
+
     private final Runnable alarmTick = new Runnable() {
         @Override public void run() {
             if (base != null && alarmWanted() && !Guard.running) syncGuard();
@@ -869,7 +993,7 @@ public class WatchActivity extends Activity {
         stopTalk();
         if (listening) setListen(false, false);
         listenGen++;
-        camSound = true; camTalk = true; camOld = false; camBusy = false; camLevel = 0; camMiss = 0;
+        camSound = true; camTalk = true; camOld = false; camBusy = false; camLevel = 0; camMiss = 0; camLull = null;
         showItems();
     }
 

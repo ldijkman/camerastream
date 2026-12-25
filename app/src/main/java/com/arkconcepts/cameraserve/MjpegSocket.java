@@ -12,6 +12,7 @@ import java.net.Socket;
  *   /                                               a small page with the live picture
  *   /status                                         JSON for apps
  *   /audio.wav (also /audio, /sound.wav)            2.16: live sound, when Sound is ON on the phone
+ *   POST /lullaby?song=-1&min=30&vol=0 (or ?stop)   2.34: music box on this phone's speaker (song -1 = all)
  *   POST /talk                                      2.28: talk back from the Watch screen (plays on this phone's speaker)
  */
 public class MjpegSocket implements Runnable {
@@ -54,6 +55,7 @@ public class MjpegSocket implements Runnable {
             // no request line: old clients that just connect still get the stream
         }
         int q = path.indexOf('?');
+        String query = q >= 0 ? path.substring(q + 1) : "";
         if (q >= 0) path = path.substring(0, q);
         path = path.toLowerCase();
 
@@ -61,6 +63,8 @@ public class MjpegSocket implements Runnable {
             OutputStream out = socket.getOutputStream();
             if (path.equals("/talk")) {
                 talk(out, in, method, rate);
+            } else if (path.equals("/lullaby")) {
+                lullaby(out, method, query);
             } else if (path.equals("/snapshot.jpg") || path.equals("/snapshot") || path.equals("/shot.jpg") || path.equals("/jpg") || path.equals("/photo.jpg")) {
                 snapshot(out);
             } else if (path.equals("/") || path.equals("/index.html")) {
@@ -99,7 +103,7 @@ public class MjpegSocket implements Runnable {
         String why = null;
         if (!"POST".equals(method)) why = "Use POST";
         else if (in == null) why = "No sound";
-        else if (!talkAllowed()) why = "Talk back is off on the camera phone (Settings \u203A Talk back)";
+        else if (!talkAllowed()) why = "Talk back is off on the camera phone (Settings \u203A Sound and talk)";
         if (why == null) {
             socket.setSoTimeout(10000);   // a talker that goes quiet for 10 s is gone
             if (Speaker.play(in, rate, you())) {
@@ -112,6 +116,25 @@ public class MjpegSocket implements Runnable {
         out.write(("HTTP/1.0 409 Conflict\r\n" + server() + NO_CACHE +
                 "Content-Type: text/plain; charset=utf-8\r\nContent-Length: " + msg.length + "\r\n\r\n").getBytes());
         out.write(msg);
+    }
+
+    // 2.34: start, change or stop the music box. The same switch as Talk back: both use this phone's speaker.
+    private void lullaby(OutputStream out, String method, String query) throws Exception {
+        String why = null;
+        if (!"POST".equals(method)) why = "Use POST";
+        else if (query.startsWith("stop")) Lullaby.stop();
+        else if (!talkAllowed()) why = "Talk and lullaby are off on the camera phone (Settings \u203A Sound and talk)";
+        else if (!MainActivity.isOpen()) why = "Open the camera screen on the camera phone first";
+        else Lullaby.play(num(query, "song", -1), num(query, "min", 30), num(query, "vol", 0));
+        byte[] b = (why == null ? Lullaby.json() : why).getBytes("UTF-8");
+        out.write((("HTTP/1.0 " + (why == null ? "200 OK" : "409 Conflict") + "\r\n") + server() + NO_CACHE + "Content-Type: " +
+                (why == null ? "application/json" : "text/plain; charset=utf-8") + "\r\nContent-Length: " + b.length + "\r\n\r\n").getBytes());
+        out.write(b);
+    }
+
+    private static int num(String query, String key, int def) {
+        for (String p : query.split("&")) if (p.startsWith(key + "=")) try { return Integer.parseInt(p.substring(key.length() + 1)); } catch (Exception e) { }
+        return def;
     }
 
     static boolean talkAllowed() {
@@ -261,7 +284,7 @@ public class MjpegSocket implements Runnable {
         String json = "{\"name\":\"Camera Stream\",\"camera\":" + Wifi.json(camName()) + ",\"version\":\"" + BuildConfig.VERSION_NAME + "\"," +
                 "\"stream\":\"/stream\",\"snapshot\":\"/snapshot.jpg\",\"clients\":" + MjpegServer.getClients() + "," +
                 "\"live\":" + MainActivity.isLive() + ",\"sound\":" + Mic.alive() + ",\"audio\":\"/audio.wav\",\"level\":" + Mic.getLevel() + ",\"recent\":" + Mic.recent() + ",\"listeners\":" + Mic.getListeners() +
-                ",\"talk\":" + talkAllowed() + ",\"talking\":" + (Speaker.talker() != null) +
+                ",\"talk\":" + talkAllowed() + ",\"talking\":" + (Speaker.talker() != null) + ",\"lullaby\":" + Lullaby.json() +
                 ",\"wifi\":{\"name\":" + Wifi.json(w.name) + ",\"ghz\":" + Wifi.json(w.ghz) + ",\"rssi\":" + w.rssi + ",\"signal\":" + Wifi.json(w.signal) + "}" +
                 ",\"you\":" + Wifi.json(you) + ",\"via\":" + Wifi.json(Wifi.via(socket.getInetAddress())) + "}";
         byte[] b = json.getBytes("UTF-8");

@@ -12,6 +12,7 @@ import android.media.MediaRecorder;
  */
 public class Mic implements Runnable {
     private static final int[] RATES = {16000, 8000, 11025, 22050, 44100};
+    private static final double ABOVE = 4;   // + 6 dB: a guess, to be checked with real crying
     private static final int RING = 100;   // 100 pieces of 20 ms = 2 s
 
     private static volatile boolean on = false;
@@ -109,6 +110,7 @@ public class Mic implements Runnable {
             int n = rate / 50;   // 20 ms
             short[] s = new short[n];
             double smooth = 0, energy = 0;
+            MusicBox.Above above = new MusicBox.Above(rate);   // 2.34
             int heard = 0;
             while (on && my == gen) {
                 int got = rec.read(s, 0, n);
@@ -125,12 +127,16 @@ public class Mic implements Runnable {
                     synchronized (lock) { seq++; ring[(int) (seq % RING)] = b; lock.notifyAll(); }
                     continue;
                 }
-                long sum = 0;
+                double sum = 0;
+                // 2.34: our own lullaby in the room: measure only the sound above it (a crying baby has that, the music box not),
+                // so the music does not set off the cry alert. ABOVE makes up for the part that is left out.
+                boolean music = Lullaby.inTheRoom();
                 for (int i = 0; i < got; i++) {
                     short v = s[i];
                     b[2 * i] = (byte) v;              // little-endian, as WAV wants
                     b[2 * i + 1] = (byte) (v >> 8);
-                    sum += (long) v * v;
+                    double h = above.next(v);   // always, so the filter is ready when the music starts
+                    sum += music ? h * h * ABOVE : (double) v * v;
                 }
                 energy += sum;
                 // loudness: -60 dB (quiet room) .. 0 dB (very loud) → 0..100, falls slowly so a short cry stays visible
