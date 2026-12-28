@@ -13,7 +13,7 @@
 
 import http.server, socketserver, socket, ssl, sys, os, threading, time, json, secrets, subprocess, urllib.request, urllib.parse, re, webbrowser
 
-VERSION = '1.5'
+VERSION = '1.6'
 PORT = 8820
 TOKEN = secrets.token_hex(8)
 SONGS = ["Brahms' Lullaby", "Slaap kindje slaap", "Twinkle, twinkle, little star",
@@ -101,6 +101,131 @@ def ssdp_find(timeout=2.5):
     out.sort(key=lambda x: x['host'])
     return out
 
+APK_URL = 'https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk'
+
+
+# ---------- QR code (the same small encoder as in Scan & Control's PC version) ----------
+def qr_matrix(text):
+    """Small QR Code encoder (byte mode, error correction M, versions 1-10). Returns rows of booleans (True = dark)."""
+    ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26]
+    BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5]
+    data = text.encode('utf-8')
+
+    def raw_modules(v):
+        r = (16 * v + 128) * v + 64
+        if v >= 2:
+            n = v // 7 + 2; r -= (25 * n - 10) * n - 55
+            if v >= 7: r -= 36
+        return r
+
+    for ver in range(1, 11):
+        cap = raw_modules(ver) // 8 - ECC[ver] * BLK[ver]
+        cc = 8 if ver < 10 else 16
+        if 4 + cc + 8 * len(data) <= cap * 8: break
+    else:
+        raise ValueError('text too long for this small QR encoder')
+    bits = []
+    def put(val, n): bits.extend((val >> i) & 1 for i in range(n - 1, -1, -1))
+    put(4, 4); put(len(data), cc)
+    for b in data: put(b, 8)
+    put(0, min(4, cap * 8 - len(bits)))
+    while len(bits) % 8: bits.append(0)
+    cw = [int(''.join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8)]
+    pad = 0xEC
+    while len(cw) < cap: cw.append(pad); pad ^= 0xEC ^ 0x11
+
+    def mul(x, y):
+        z = 0
+        for i in range(7, -1, -1):
+            z = (z << 1) ^ ((z >> 7) * 0x11D); z ^= ((y >> i) & 1) * x
+        return z
+    deg = ECC[ver]; div = [0] * (deg - 1) + [1]; root = 1
+    for _ in range(deg):
+        for j in range(deg):
+            div[j] = mul(div[j], root)
+            if j + 1 < deg: div[j] ^= div[j + 1]
+        root = mul(root, 2)
+    def rem(dat):
+        r = [0] * deg
+        for b in dat:
+            f = b ^ r.pop(0); r.append(0)
+            for i, c in enumerate(div): r[i] ^= mul(c, f)
+        return r
+    nb = BLK[ver]; raw = raw_modules(ver) // 8; nshort = nb - raw % nb; slen = raw // nb
+    blocks, k = [], 0
+    for i in range(nb):
+        dat = cw[k:k + slen - deg + (0 if i < nshort else 1)]; k += len(dat)
+        e = rem(dat)
+        if i < nshort: dat = dat + [0]
+        blocks.append(dat + e)
+    final = []
+    for i in range(len(blocks[0])):
+        for j, b in enumerate(blocks):
+            if i != slen - deg or j >= nshort: final.append(b[i])
+
+    size = ver * 4 + 17
+    M = [[False] * size for _ in range(size)]; F = [[False] * size for _ in range(size)]
+    def setf(x, y, d): M[y][x] = d; F[y][x] = True
+    for i in range(size): setf(6, i, i % 2 == 0); setf(i, 6, i % 2 == 0)
+    for cx, cy in ((3, 3), (size - 4, 3), (3, size - 4)):
+        for dy in range(-4, 5):
+            for dx in range(-4, 5):
+                x, y = cx + dx, cy + dy
+                if 0 <= x < size and 0 <= y < size: setf(x, y, max(abs(dx), abs(dy)) not in (2, 4))
+    if ver > 1:
+        n = ver // 7 + 2; step = (ver * 4 + n * 2 + 1) // (n * 2 - 2) * 2
+        pos = [6]; p = size - 7
+        for _ in range(n - 1): pos.insert(1, p); p -= step
+        for i in pos:
+            for j in pos:
+                if (i == 6 and j == 6) or (i == 6 and j == pos[-1]) or (i == pos[-1] and j == 6): continue
+                for dy in range(-2, 3):
+                    for dx in range(-2, 3): setf(i + dx, j + dy, max(abs(dx), abs(dy)) != 1)
+    def fmt(mask):
+        d = (0 << 3) | mask; r = d                       # error correction M = 0
+        for _ in range(10): r = (r << 1) ^ ((r >> 9) * 0x537)
+        b = ((d << 10) | r) ^ 0x5412; bit = lambda i: (b >> i) & 1 == 1
+        for i in range(6): setf(8, i, bit(i))
+        setf(8, 7, bit(6)); setf(8, 8, bit(7)); setf(7, 8, bit(8))
+        for i in range(9, 15): setf(14 - i, 8, bit(i))
+        for i in range(8): setf(size - 1 - i, 8, bit(i))
+        for i in range(8, 15): setf(8, size - 15 + i, bit(i))
+        setf(8, size - 8, True)
+    fmt(0)
+    if ver >= 7:
+        r = ver
+        for _ in range(12): r = (r << 1) ^ ((r >> 11) * 0x1F25)
+        b = (ver << 12) | r
+        for i in range(18):
+            d = (b >> i) & 1 == 1; a = size - 11 + i % 3; c = i // 3
+            setf(a, c, d); setf(c, a, d)
+    i = 0; right = size - 1
+    while right >= 1:
+        if right == 6: right = 5
+        for vert in range(size):
+            for j in range(2):
+                x = right - j; up = ((right + 1) & 2) == 0; y = size - 1 - vert if up else vert
+                if not F[y][x] and i < len(final) * 8:
+                    M[y][x] = (final[i >> 3] >> (7 - (i & 7))) & 1 == 1; i += 1
+        right -= 2
+    mask = 0
+    for y in range(size):
+        for x in range(size):
+            if not F[y][x] and (x + y) % 2 == 0: M[y][x] = not M[y][x]
+    fmt(mask)
+    return M
+
+
+PC_URL = 'https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/'
+
+def qr_svg(text, px=8):
+    m = qr_matrix(text); n = len(m); q = 4; s = (n + 2 * q) * px
+    rects = ''.join('<rect x="%d" y="%d" width="%d" height="%d"/>' % ((x + q) * px, (y + q) * px, px, px)
+                    for y in range(n) for x in range(n) if m[y][x])
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" shape-rendering="crispEdges">'
+            '<rect width="100%%" height="100%%" fill="#fff"/><g fill="#000">%s</g></svg>' % (s, s, s, s, rects))
+
+
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Camera Stream - Viewer</title>
@@ -124,6 +249,13 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
 .camitem.on{border-color:var(--green)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
 .dot.live{background:var(--green)}
+.qrc{display:flex;gap:12px;align-items:center;cursor:zoom-in}
+.qrc .qi{flex:none;width:96px;background:#fff;border-radius:8px;padding:4px}
+.qrc svg,#qrBig svg{display:block;width:100%;height:auto}
+#qrBig{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+#qrBig.on{display:flex}
+#qrBig .b{background:#fff;color:#111;border-radius:16px;padding:16px;width:min(84vw,78vh,420px);text-align:center;font-size:14px}
+#qrBig .b p{margin:10px 0 0;word-break:break-all}
 #pic{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:4/3;object-fit:contain}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .meter{height:12px;border-radius:7px;background:#0e1520;overflow:hidden;flex:1;min-width:90px}
@@ -155,6 +287,13 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
       <div class="row" style="margin-top:10px">
         <input id="addr" placeholder="10.10.100.118" style="flex:1;min-width:120px">
         <button onclick="addManual()">Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="lbl">&#x1F4F1; Camera Stream for Android</p>
+      <div class="qrc" onclick="qrBig(true)" title="Click to enlarge">
+        <div class="qi">__QR__</div>
+        <div class="hint">Scan with a phone to download the newest app.<br><b style="color:var(--ink)">Click to enlarge</b></div>
       </div>
     </div>
   </div>
@@ -196,7 +335,10 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
     <div class="card" id="empty"><p class="hint">Pick a camera on the left to watch and listen.</p></div>
   </div>
 </div>
+<div id="qrBig" onclick="qrBig(false)"><div class="b">__QR__<p><b>Camera Stream for Android</b><br>Scan to download the newest app<br><span style="color:#555">__APK__</span></p></div></div>
 <script>
+function qrBig(on){document.getElementById('qrBig').classList.toggle('on',on)}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')qrBig(false)});
 var T="__T__", cam=null, saved=[];
 function enc(s){return encodeURIComponent(s)}
 function api(p){return p+(p.indexOf('?')<0?'?':'&')+'t='+T}
@@ -365,9 +507,11 @@ Array.prototype.forEach.call(document.querySelectorAll('select'),ddMake);
 drawList();find();
 </script></body></html>"""
 
+QR = qr_svg(APK_URL, 4)
+
 def page():
     rows = ''.join('<option value="%d">%s</option>' % (i, n) for i, n in enumerate(SONGS))
-    return PAGE.replace('__V__', VERSION).replace('__T__', TOKEN).replace('__SONGS__', rows).replace('__SONGS__', rows)
+    return PAGE.replace('__V__', VERSION).replace('__T__', TOKEN).replace('__SONGS__', rows).replace('__SONGS__', rows).replace('__QR__', QR).replace('__APK__', APK_URL)
 
 
 class H(http.server.BaseHTTPRequestHandler):
