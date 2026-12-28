@@ -108,7 +108,7 @@ A small viewer for a PC or laptop you leave on: live picture, listen, **talk bac
 
 **Mac / Linux:**
 1. Install [Python 3](https://www.python.org/downloads/) (usually already there).
-2. Download [`pc/camera-view.py`](https://raw.githubusercontent.com/ldijkman/camerastream/master/pc/camera-view.py).
+2. Download [`pc/camera-view.py`](https://github.com/ldijkman/camerastream/releases/download/viewer/camera-view.py).
 3. Run `python3 camera-view.py`.
 
 It opens in Chrome, Edge or Chromium (needed for Listen and Talk). Tap **Find cameras**, pick the camera phone, then Listen / Talk / Cry alert / Lullaby. Everything stays on your own network — no cloud.

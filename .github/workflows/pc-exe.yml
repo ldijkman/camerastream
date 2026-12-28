@@ -33,7 +33,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp pc/camera-view.py dist/camera-view.py
-          notes="Camera Stream Viewer for the PC (baby monitor: live picture, listen, talk back, cry alert, camera-gone alarm, lullaby). Windows 64-bit: download CameraStreamViewer.exe and double-click it. Old / 32-bit Windows: CameraStreamViewer-32bit.exe. Mac / Linux: download camera-view.py and run: python3 camera-view.py . Needs Chrome, Edge or Chromium for Listen/Talk. No install on the phone, no cloud. Built $(date -u +%Y-%m-%d)."
+          # GitHub resets an asset's download count when it is replaced: keep a running total per file in the notes
+          # (read here, before this job and the win32 job replace the files; counted from 28 Dec 2026)
+          body=$(gh release view viewer --json body -q .body 2>/dev/null || true)
+          per() { echo "$body" | grep -o "$1=[0-9]*" | head -1 | cut -d= -f2 || true; }
+          cnt() { gh api "repos/$GITHUB_REPOSITORY/releases/tags/viewer" -q ".assets[] | select(.name==\"$1\") | .download_count" 2>/dev/null | head -1 || true; }
+          py=$(( $(per py || echo 0)+0 + $(cnt camera-view.py || echo 0)+0 ))
+          exe=$(( $(per exe || echo 0)+0 + $(cnt CameraStreamViewer.exe || echo 0)+0 ))
+          w32=$(( $(per w32 || echo 0)+0 + $(cnt CameraStreamViewer-32bit.exe || echo 0)+0 ))
+          notes="Camera Stream Viewer for the PC (baby monitor: live picture, listen, talk back, cry alert, camera-gone alarm, lullaby). Windows 64-bit: download CameraStreamViewer.exe and double-click it. Old / 32-bit Windows: CameraStreamViewer-32bit.exe. Mac / Linux: download camera-view.py and run: python3 camera-view.py . Needs Chrome, Edge or Chromium for Listen/Talk. No install on the phone, no cloud. Built $(date -u +%Y-%m-%d). Earlier downloads per file (since 28 Dec 2026): py=$py exe=$exe w32=$w32"
           if gh release view viewer >/dev/null 2>&1; then
             gh release edit viewer --title "Camera Stream Viewer (PC: Windows, Mac, Linux)" --notes "$notes" --prerelease --latest=false
           else
