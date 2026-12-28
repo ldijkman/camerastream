@@ -102,12 +102,16 @@ Watch on a computer (Windows, Mac, Linux)
 
 A small viewer for a PC or laptop you leave on: live picture, listen, **talk back**, cry alert, camera-gone alarm and a lullaby — like Watch, on a big screen. One Python file, nothing to install.
 
-1. Install [Python 3](https://www.python.org/downloads/) (Mac and Linux usually already have it).
-2. Download [`pc/camera-view.py`](https://raw.githubusercontent.com/ldijkman/camerastream/master/pc/camera-view.py) (right-click → Save link as).
-3. Run `python3 camera-view.py` (Windows: `python camera-view.py`). It opens in Chrome, Edge or Chromium.
-4. Tap **Find cameras**, pick the camera phone, then Listen / Talk / Cry alert / Lullaby.
+**Windows** (no Python needed): download and double-click
+[CameraStreamViewer.exe](https://github.com/ldijkman/camerastream/releases/download/viewer/CameraStreamViewer.exe)
+(old / 32-bit Windows: [CameraStreamViewer-32bit.exe](https://github.com/ldijkman/camerastream/releases/download/viewer/CameraStreamViewer-32bit.exe)).
 
-Talk and the alarms need Chrome, Edge or Chromium (they allow the microphone on 127.0.0.1). Everything stays on your own network — no cloud.
+**Mac / Linux:**
+1. Install [Python 3](https://www.python.org/downloads/) (usually already there).
+2. Download [`pc/camera-view.py`](https://raw.githubusercontent.com/ldijkman/camerastream/master/pc/camera-view.py).
+3. Run `python3 camera-view.py`.
+
+It opens in Chrome, Edge or Chromium (needed for Listen and Talk). Tap **Find cameras**, pick the camera phone, then Listen / Talk / Cry alert / Lullaby. Everything stays on your own network — no cloud.
 
 Download
 --------

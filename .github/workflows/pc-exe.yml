@@ -1,0 +1,71 @@
+name: Build PC viewer exe
+
+# pc/camera-view.py -> CameraStreamViewer.exe (64-bit) and CameraStreamViewer-32bit.exe (Win7 / 32-bit),
+# published in the pre-release "viewer". That release is never "latest", so the APK links and the app's
+# update check (which reads the latest release) are not affected. Mac / Linux run the .py directly.
+on:
+  push:
+    paths:
+      - 'pc/**'
+      - '.github/workflows/pc-exe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  win64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build CameraStreamViewer.exe (64-bit)
+        run: |
+          python -m pip install --upgrade pyinstaller
+          pyinstaller --onefile --name CameraStreamViewer pc/camera-view.py
+      - name: Quick start test (--help)
+        run: dist\CameraStreamViewer.exe --help
+      - name: Publish in the pre-release "viewer"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp pc/camera-view.py dist/camera-view.py
+          notes="Camera Stream Viewer for the PC (baby monitor: live picture, listen, talk back, cry alert, camera-gone alarm, lullaby). Windows 64-bit: download CameraStreamViewer.exe and double-click it. Old / 32-bit Windows: CameraStreamViewer-32bit.exe. Mac / Linux: download camera-view.py and run: python3 camera-view.py . Needs Chrome, Edge or Chromium for Listen/Talk. No install on the phone, no cloud. Built $(date -u +%Y-%m-%d)."
+          if gh release view viewer >/dev/null 2>&1; then
+            gh release edit viewer --title "Camera Stream Viewer (PC: Windows, Mac, Linux)" --notes "$notes" --prerelease --latest=false
+          else
+            gh release create viewer --title "Camera Stream Viewer (PC: Windows, Mac, Linux)" --notes "$notes" --prerelease --latest=false --target "$GITHUB_SHA"
+          fi
+          gh release upload viewer dist/CameraStreamViewer.exe dist/camera-view.py --clobber
+
+  # Old PCs: Windows 7 and 32-bit Windows. Python 3.8 (x86) is the last Python that runs on Windows 7,
+  # PyInstaller 5.13 the last with a Windows 7 bootloader. Uploaded after the 64-bit job made the release.
+  win32:
+    needs: win64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+          architecture: 'x86'
+      - name: Build CameraStreamViewer-32bit.exe
+        run: |
+          python -m pip install "pyinstaller==5.13.2"
+          # Windows 7/8 PCs without update KB2999226 miss the Universal C Runtime (api-ms-win-crt-*.dll):
+          # take the x86 UCRT DLLs from the Windows 10 SDK on the runner and pack them into the exe.
+          $ucrt = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\Redist" -Recurse -Directory -Filter x86 | Where-Object { $_.FullName -match 'ucrt\\DLLs\\x86$' } | Select-Object -First 1
+          if (-not $ucrt) { Write-Error "UCRT x86 DLLs not found"; exit 1 }
+          $extra = @()
+          Get-ChildItem $ucrt.FullName -Filter *.dll | ForEach-Object { $extra += "--add-binary"; $extra += "$($_.FullName);." }
+          pyinstaller --onefile --name CameraStreamViewer-32bit @extra pc/camera-view.py
+      - name: Quick start test (--help)
+        run: dist\CameraStreamViewer-32bit.exe --help
+      - name: Upload to the pre-release "viewer"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload viewer dist/CameraStreamViewer-32bit.exe --clobber

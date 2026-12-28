@@ -550,6 +550,11 @@ def open_browser(url):
 
 def main():
     args = sys.argv[1:]
+    if '--help' in args or '-h' in args or '--version' in args:
+        print('Camera Stream - Viewer %s' % VERSION)
+        print('Usage: python3 camera-view.py [--port N] [--no-open]')
+        print('Finds Camera Stream phones on your Wi-Fi and opens a baby-monitor viewer in your browser.')
+        return
     port = PORT
     no_open = '--no-open' in args
     for i, a in enumerate(args):
