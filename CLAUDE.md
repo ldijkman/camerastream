@@ -35,6 +35,12 @@ Read this first in every new chat about this repo.
 - Commits that only change docs: add `[skip ci]`.
 - The main app's handover (`CLAUDE.md` in `ldijkman/Tasmota-android-test`) also has a Camera Stream line: keep it in step.
 
+## PC viewer (28 Dec 2026)
+
+- `pc/camera-view.py`: a **standalone baby-monitor viewer** for Windows/Mac/Linux (Lubèrth asked "should we make a pc win linux mac of camerastream viewer" → standalone). One file, Python stdlib only, GPL-3.0. It finds camera phones by SSDP (`urn:arkconcepts-com:service:camera-mjpeg:1`, `X-Stream-Location`), serves a small page on `127.0.0.1:8820` with a random token, and **proxies** the camera endpoints (so `fetch`/Web Audio/mic are same-origin, no CORS): `/api/find`, `/api/status`, `/api/stream`, `/api/audio`, `/api/snapshot`, POST `/api/talk`, POST `/api/lullaby`. Only private/Tailscale `cam=` hosts allowed (no SSRF).
+- Why a PC app and not just the browser page: **talk-back** (browsers block the mic on `http://phone`, but `127.0.0.1` is a secure origin so the mic is allowed), always-on **cry alert + camera-gone alarm** on a machine left on, and a big-screen view. Listen reuses the camera page's Web Audio code; talk streams 16 kHz Int16 PCM via a `ReadableStream` fetch body (Chrome/Edge/Chromium) → our server de-chunks and forwards to the camera's `POST /talk` (raw 16-bit mono, `X-Rate`). Cry alert = 4 of the last 8 one-second `level` samples ≥ threshold; camera-gone = no `/status` for 15 s. Lullaby POSTs song/min/loud/sound.
+- Linked on the download page (`docs/index.html`, "Watch on a computer") and README; raw download `https://raw.githubusercontent.com/ldijkman/camerastream/master/pc/camera-view.py`. No build/release pipeline yet (run the .py; a PyInstaller .exe could come later). **Tested here against a fake camera** (page, find, status/snapshot/lullaby/talk proxies, token + public-IP guards); not on a real phone yet. Talk's chunked-upload path works in Chrome/Edge (the Content-Length path is tested).
+
 ## History
 
 - 2.0 (versionCode 2, 20 Dec 2026): first release of the fork. Tested by Lubèrth on an old phone at 10.10.100.118:8080 (page + live picture in Chromium, card + tile in the app).

@@ -97,6 +97,18 @@ Drag the card into a group (e.g. "Garden"); the group then counts it, and Tiles 
 
 Got it running on another phone? Tell us which one (and its Android version) in [Discussions](https://github.com/ldijkman/camerastream/discussions).
 
+Watch on a computer (Windows, Mac, Linux)
+-----------------------------------------
+
+A small viewer for a PC or laptop you leave on: live picture, listen, **talk back**, cry alert, camera-gone alarm and a lullaby — like Watch, on a big screen. One Python file, nothing to install.
+
+1. Install [Python 3](https://www.python.org/downloads/) (Mac and Linux usually already have it).
+2. Download [`pc/camera-view.py`](https://raw.githubusercontent.com/ldijkman/camerastream/master/pc/camera-view.py) (right-click → Save link as).
+3. Run `python3 camera-view.py` (Windows: `python camera-view.py`). It opens in Chrome, Edge or Chromium.
+4. Tap **Find cameras**, pick the camera phone, then Listen / Talk / Cry alert / Lullaby.
+
+Talk and the alarms need Chrome, Edge or Chromium (they allow the microphone on 127.0.0.1). Everything stays on your own network — no cloud.
+
 Download
 --------
 
