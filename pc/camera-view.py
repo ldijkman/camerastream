@@ -13,7 +13,7 @@
 
 import http.server, socketserver, socket, ssl, sys, os, threading, time, json, secrets, subprocess, urllib.request, urllib.parse, re, webbrowser
 
-VERSION = '1.4'
+VERSION = '1.5'
 PORT = 8820
 TOKEN = secrets.token_hex(8)
 SONGS = ["Brahms' Lullaby", "Slaap kindje slaap", "Twinkle, twinkle, little star",
@@ -226,7 +226,7 @@ function poll(){if(!cam)return;fetch(api('/api/status?cam='+enc(cam)),{cache:'no
   var lv=+j.level||0;document.getElementById('lvl').style.width=Math.min(100,lv)+'%';
   document.getElementById('lvl').style.background=lv>=70?'#ff6b6b':lv>=40?'#f5a524':'#3ddc84';fltLvl(lv,document.getElementById('lvl').style.background);
   lastSound=!!j.sound;
-  var tk=document.getElementById('talk');tk.disabled=!j.talk;document.getElementById('talkHint').textContent=j.talk?(j.talking?'someone is talking':''):'talk is off on the camera';
+  var tk=document.getElementById('talk');tk.disabled=!j.talk;fltTalk();document.getElementById('talkHint').textContent=j.talk?(j.talking?'someone is talking':''):'talk is off on the camera';
   var ll=j.lullaby||{};document.getElementById('lullState').textContent=ll.on?('playing: '+(ll.song||'')+' \u00B7 '+Math.ceil((ll.left||0)/60)+' min left'+(ll.mute?' (phone muted!)':'')):'';
   document.getElementById('statusLine').textContent=(j.listeners!=null?(j.listeners+' listening'):'')+(j.clients!=null?(' \u00B7 '+j.clients+' watching'):'');
   /* cry alert: 4 of the last 8 seconds at or above the level */
@@ -271,9 +271,9 @@ function startListen(){if(!cam)return;on=true;showL();ctx=new AC();if(ctx.resume
 
 /* ---- Talk back: mic -> 16 kHz Int16 -> streamed POST to the camera /talk ---- */
 var talking=false,tStream=null,tAC=null,tCtrl=null,tSP=null;
-function talkStop(){talking=false;try{if(tCtrl)tCtrl.close()}catch(e){}tCtrl=null;try{if(tSP)tSP.disconnect()}catch(e){}try{if(tStream)tStream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{if(tAC)tAC.close()}catch(e){}tAC=null;document.getElementById('talk').classList.remove('r')}
+function talkStop(){talking=false;try{if(tCtrl)tCtrl.close()}catch(e){}tCtrl=null;try{if(tSP)tSP.disconnect()}catch(e){}try{if(tStream)tStream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{if(tAC)tAC.close()}catch(e){}tAC=null;document.getElementById('talk').classList.remove('r');fltTalk()}
 function talkStart(){if(talking||!cam)return;navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}).then(function(st){
-  talking=true;tStream=st;document.getElementById('talk').classList.add('r');
+  talking=true;tStream=st;document.getElementById('talk').classList.add('r');fltTalk();
   tAC=new AC();var src=tAC.createMediaStreamSource(st);tSP=tAC.createScriptProcessor(2048,1,1);
   var inRate=tAC.sampleRate,outRate=16000,ratio=inRate/outRate;
   var body=new ReadableStream({start:function(c){tCtrl=c}});
@@ -302,13 +302,14 @@ var FCSS='*{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,Arial,sa
  '#ft,#fb{position:fixed;left:0;right:0;display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(15,20,28,.72);opacity:0;transition:opacity .2s;z-index:2}'+
  '#ft{top:0;font-size:13px}#fb{bottom:6px}body:hover #ft,body:hover #fb{opacity:1}'+
  'button{font:inherit;font-size:15px;cursor:pointer;border:1px solid #2a384d;background:#223047;color:#e8eef7;border-radius:9px;padding:5px 10px}'+
- 'button.r{background:#ff6b6b;color:#2a0b0b;border-color:#ff6b6b}'+
+ 'button.r{background:#ff6b6b;color:#2a0b0b;border-color:#ff6b6b}button:disabled{opacity:.4;cursor:default}'+
  '#flb{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(14,21,32,.8);z-index:3}#fl{display:block;height:100%;width:0;background:#3ddc84;transition:width .15s}'+
  'body.alarm::after{content:"";position:fixed;inset:0;border:7px solid #ff6b6b;z-index:4;pointer-events:none;animation:fa .6s steps(1) infinite}@keyframes fa{50%{border-color:transparent}}';
 function fltBtn(){var b=document.getElementById('fltBtn');if(!b)return;var f=fw||fv;b.textContent=f?'\u2922':'\u29C9';b.title=f?'Back in the viewer':'Float: the live picture in a small window that stays on top'}
 function fltName(){if(!fw)return;var t=document.getElementById('camName').textContent;fw.document.getElementById('fn').textContent=t;fw.document.title=t}
 function fltLvl(lv,c){if(!fw)return;var i=fw.document.getElementById('fl');i.style.width=Math.min(100,lv)+'%';i.style.background=c}
 function fltSync(){if(!fw)return;var b=fw.document.getElementById('fs');b.textContent=on?'\u23F9 Stop':'\uD83D\uDD0A Listen';b.className=on?'r':''}
+function fltTalk(){if(!fw)return;var k=fw.document.getElementById('fk'),t=document.getElementById('talk');k.disabled=t.disabled;k.className=talking?'r':'';k.title=t.disabled?'Talk is off on the camera':'Hold to talk'}
 function fltAlarm(x){if(fw)fw.document.body.classList.toggle('alarm',!!x)}
 function fltHome(){var p=document.getElementById('picPh');if(p){p.parentNode.insertBefore(PIC,p);p.remove()}}
 function fltBack(){if(fw){var w=fw;fw=null;fltHome();try{w.close()}catch(e){}}fltVidStop();fltBtn()}
@@ -320,10 +321,14 @@ function floatPic(){
     fw=w;var d=w.document;
     var st=d.createElement('style');st.textContent=FCSS;d.head.appendChild(st);
     d.body.innerHTML='<div id="fp"></div><div id="ft"><span id="fn"></span><span style="flex:1"></span><button id="fx" title="Back in the viewer">\u2922</button></div>'+
-      '<div id="fb"><button id="fs"></button><span style="flex:1"></span></div><div id="flb"><i id="fl"></i></div>';
+      '<div id="fb"><button id="fs"></button><button id="fk" title="Hold to talk">\uD83C\uDFA4 Hold to talk</button><span style="flex:1"></span></div><div id="flb"><i id="fl"></i></div>';
     var ph=document.createElement('div');ph.id='picPh';ph.className='ph';ph.textContent='\u29C9 The picture floats in its own window. Click here to bring it back.';ph.onclick=fltBack;
     PIC.parentNode.insertBefore(ph,PIC);d.getElementById('fp').appendChild(PIC);
-    d.getElementById('fs').onclick=toggleListen;d.getElementById('fx').onclick=fltBack;
+    d.getElementById('fs').onclick=toggleListen;
+    var k=d.getElementById('fk');
+    k.addEventListener('mousedown',talkStart);k.addEventListener('mouseup',talkStop);k.addEventListener('mouseleave',talkStop);
+    k.addEventListener('touchstart',function(e){e.preventDefault();talkStart()});k.addEventListener('touchend',function(e){e.preventDefault();talkStop()});
+    fltTalk();d.getElementById('fx').onclick=fltBack;
     fltName();fltSync();fltAlarm(document.getElementById('view').classList.contains('alarm'));fltBtn();
     w.addEventListener('pagehide',function(){if(fw===w){fw=null;fltHome();fltBtn()}});
   }).catch(function(){fltVid()});
