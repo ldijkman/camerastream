@@ -3,6 +3,7 @@ package com.arkconcepts.cameraserve;
 /**
  * 2.34: a small music box: old lullabies as notes only (about 100 bytes each), played as plucked steel teeth
  * or (2.37) as a soft organ: long notes that flow into each other, lower (C becomes F).
+ * 2.38: more calm styles from the same few sine waves: flute, humming, harp, soft strings (STYLES).
  * No sound files. The melodies are old and free (18th / 19th century, folk songs); the soft notes under them are our own.
  * Only sound below TOP Hz comes out, so the microphone can still hear a crying baby above the music (Above, used by Mic).
  * Plain Java without Android, so it can be tested on a PC.
@@ -57,23 +58,47 @@ final class MusicBox {
                     "185414185414581454441252125218"}
     };
     private static final int[][] CHORD = {null, {0, 4, 7, 4}, null, null, {5, 9, 12, 9}, {-5, 2, 5, 2}};
-    // organ: bass and two middle voices, held while the chord stays the same
+    // held styles: bass and two middle voices, held while the chord stays the same
     private static final int[][] HELD = {null, {0, 4, 7}, null, null, {-7, 5, 9}, {-5, 7, 11}};
     static final int ORGAN = 0, BOX = 1;
-    private static final int LOWER = 7;          // half tones, organ only
-    private static final double[] PIPE = {.91, .255, .09, .09};   // a soft stopped pipe: strong first tone, a little of the next ones
+
+    /** 2.38: the sound styles. held = long notes that flow into each other (else plucked, the chords as broken notes),
+     *  lower = half tones down, fade in / out (ms), loudness of tone 1..4, how fast each tone dies away (per second; plucked:
+     *  faster for high notes), melody loudness, chord loudness (plucked: first and next notes), echo, how long a pluck rings (s) */
+    private static final class Style {
+        final String name; final boolean held; final int lower, in, out; final double[] tone, die; final float mel, ch1, ch2, echo, ring;
+        Style(String name, boolean held, int lower, int in, int out, double[] tone, double[] die, float mel, float ch1, float ch2, float echo, float ring) {
+            this.name = name; this.held = held; this.lower = lower; this.in = in; this.out = out; this.tone = tone; this.die = die;
+            this.mel = mel; this.ch1 = ch1; this.ch2 = ch2; this.echo = echo; this.ring = ring;
+        }
+    }
+    private static final Style[] STYLES = {
+            // a soft stopped pipe: strong first tone, a little of the next ones; steady notes and strong echoes would make some notes louder than others
+            new Style("Soft organ", true, 7, 60, 220, new double[]{.91, .255, .09, .09}, new double[]{0, 0, 0, 0}, .5f, .15f, .15f, .4f, 0),
+            new Style("Music box", false, 0, 6, 0, new double[]{1, .28}, new double[]{1.5, 3.5}, .62f, .32f, .24f, 1, 3.2f),
+            // nearly one pure tone, each note fades a little while it is held
+            new Style("Flute", true, 0, 90, 160, new double[]{.95, .14, .05}, new double[]{.5, .8, 1}, .66f, .1f, .1f, .5f, 0),
+            // an "mmm" one octave lower: warm, slow in and out
+            new Style("Humming", true, 12, 140, 280, new double[]{.75, .5, .25, .12}, new double[]{.25, .35, .45, .55}, .55f, .13f, .13f, .45f, 0),
+            // like the music box, but lower, rounder and ringing longer
+            new Style("Harp", false, 12, 4, 0, new double[]{1, .2, .07}, new double[]{.7, 1.8, 3}, .42f, .19f, .14f, 1, 5),
+            // a slow swell, the chords a bit louder: a soft carpet of sound
+            new Style("Soft strings", true, 7, 280, 380, new double[]{.68, .3, .12, .05}, new double[]{0, 0, 0, 0}, .5f, .23f, .23f, .5f, 0),
+    };
+    static int styles() { return STYLES.length; }
+    static String styleName(int i) { return STYLES[i].name; }
 
     static int count() { return SONGS.length; }
     static String name(int i) { return SONGS[i][0]; }
 
-    // one plucked tooth = two decaying sine waves, one organ pipe = four steady ones, made with two multiplications per sample (old phones)
+    // one note = up to four sine waves (fading or steady), made with two multiplications per sample (old phones)
     private static final int VOICES = 28, WAVES = 4;
     private final float[] y1 = new float[VOICES * WAVES], y2 = new float[VOICES * WAVES], c1 = new float[VOICES * WAVES], c2 = new float[VOICES * WAVES];
     private final int[] age = new int[VOICES], life = new int[VOICES], waves = new int[VOICES];
     private final int fadeIn, fadeOut;
-    private final boolean organ;
+    private final boolean organ;   // held notes
+    private final Style st;
     private int next = 0;
-    private static final int PLUCK_IN = RATE * 6 / 1000, PIPE_IN = RATE * 60 / 1000, PIPE_OUT = RATE * 220 / 1000;
     private final float[] rise;   // 0 .. 1, a round slope: how a note begins, and backwards how it ends
     private final float echo;
 
@@ -92,10 +117,11 @@ final class MusicBox {
     final long length;   // samples, with the last notes ringing out
 
     MusicBox(int song, int sound) {
-        organ = sound != BOX;
-        fadeIn = organ ? PIPE_IN : PLUCK_IN;
-        fadeOut = organ ? PIPE_OUT : 0;
-        echo = organ ? .4f : 1;   // steady notes and strong echoes would make some notes louder than others
+        st = STYLES[sound >= 0 && sound < STYLES.length ? sound : ORGAN];
+        organ = st.held;
+        fadeIn = RATE * st.in / 1000;
+        fadeOut = RATE * st.out / 1000;
+        echo = st.echo;
         rise = new float[Math.max(fadeIn, fadeOut)];
         for (int i = 0; i < rise.length; i++) rise[i] = (float) (0.5 - 0.5 * Math.cos(Math.PI * i / rise.length));
         String[] s = SONGS[song];
@@ -108,7 +134,7 @@ final class MusicBox {
         float[] how = new float[most];
         for (int i = 0; i < mel.length(); i += 2) {
             int len = mel.charAt(i + 1) - '0';
-            if (mel.charAt(i) != '-') { when[n] = u; end[n] = u + len; what[n] = 60 + mel.charAt(i) - 'A'; how[n++] = organ ? .5f : .62f; }
+            if (mel.charAt(i) != '-') { when[n] = u; end[n] = u + len; what[n] = 60 + mel.charAt(i) - 'A'; how[n++] = st.mel; }
             u += len;
         }
         int[] held = {-1, -1, -1};   // the note of each middle voice that is still sounding
@@ -120,9 +146,9 @@ final class MusicBox {
                     if (c == 0) { held[v] = -1; continue; }
                     int m = base + HELD[c][v];
                     if (held[v] >= 0 && what[held[v]] == m && end[held[v]] - when[held[v]] < 16) end[held[v]] = u + len;   // the same note: held on
-                    else { held[v] = n; when[n] = u; end[n] = u + len; what[n] = m; how[n++] = .15f; }
+                    else { held[v] = n; when[n] = u; end[n] = u + len; what[n] = m; how[n++] = st.ch1; }
                 }
-            } else if (c > 0) for (int j = 0; j < len / step; j++) { when[n] = u + j * step; what[n] = base + CHORD[c][j % 4]; how[n++] = j == 0 ? .32f : .24f; }
+            } else if (c > 0) for (int j = 0; j < len / step; j++) { when[n] = u + j * step; what[n] = base + CHORD[c][j % 4]; how[n++] = j == 0 ? st.ch1 : st.ch2; }
             u += len;
         }
         for (int i = 1; i < n; i++) {   // sort by start (small lists)
@@ -137,15 +163,15 @@ final class MusicBox {
         dur = new int[n];
         int slow = total - 8;   // the last notes a little slower
         for (int i = 0; i < n; i++) {
-            note[i] = what[i] - (organ ? LOWER : 0);
+            note[i] = what[i] - st.lower;
             start[i] = at(when[i], slow, unit);
             if (!organ) continue;
             double gap = 0;
             for (int j = i + 1; j < n && when[j] <= end[i]; j++) if (when[j] == end[i] && what[j] == what[i]) gap = .13;   // the same note again: let go first
-            if (end[i] - when[i] >= 4 && how[i] > .3f) gap = .16;   // after a long note the singer breathes
+            if (end[i] - when[i] >= 4 && how[i] >= st.mel) gap = .16;   // after a long note the singer breathes
             dur[i] = (int) Math.max(RATE / 10, at(end[i], slow, unit) - start[i] - Math.round(gap * RATE));
         }
-        length = organ ? at(total, slow, unit) + RATE * 5 / 2 : Math.round((total + 2) * unit) + RATE * 7 / 2;
+        length = organ ? at(total, slow, unit) + RATE * 5 / 2 : Math.round((total + 2) * unit) + Math.round(RATE * (st.ring + .3));
     }
 
     private static long at(int u, int slow, double unit) { return Math.round((u + (u > slow ? (u - slow) * .25 : 0)) * unit); }
@@ -156,12 +182,12 @@ final class MusicBox {
         for (int i = 0; i < VOICES && life[a] > 0; i++) a = (a + 1) % VOICES;   // one that is free; if all sound, the oldest
         next = (a + 1) % VOICES;
         age[a] = 0;
-        life[a] = organ ? dur[e] + fadeOut : (int) (RATE * 3.2);
-        waves[a] = organ ? 4 : 2;
+        life[a] = organ ? dur[e] + fadeOut : (int) (RATE * st.ring);
+        waves[a] = st.tone.length;
         for (int k = 0; k < waves[a]; k++) {
             double w = 2 * Math.PI * f * (k + 1) / RATE;
-            double d = organ ? 1 : Math.exp(-(k == 0 ? 1.5 : 3.5) * slow / RATE);
-            double g = f * (k + 1) > TOP ? 0 : loud[e] * (organ ? PIPE[k] : k == 0 ? 1 : .28);
+            double d = Math.exp(-st.die[k] * (organ ? 1 : slow) / RATE);
+            double g = f * (k + 1) > TOP ? 0 : loud[e] * st.tone[k];
             int i = a * WAVES + k;
             c1[i] = (float) (2 * d * Math.cos(w));
             c2[i] = (float) (-d * d);
@@ -189,7 +215,7 @@ final class MusicBox {
                         p = y;
                         if (g + i < fadeIn) out[done + i] += y * rise[(g + i) * rise.length / fadeIn];
                         else if (l - i >= fadeOut) out[done + i] += y;
-                        else if (l - i > 0) out[done + i] += y * rise[l - i];
+                        else if (l - i > 0) out[done + i] += y * rise[(l - i) * rise.length / fadeOut];
                     }
                     y1[x] = p;
                     y2[x] = q;

@@ -830,7 +830,9 @@ public class WatchActivity extends Activity {
             }
         });
         l.addView(loud, new LinearLayout.LayoutParams(-1, -2));
-        final RadioGroup snd = old ? null : choice(l, "Sound", new String[]{"Soft organ", "Music box"}, plays ? lu.optInt("sound") : prefs.getInt("lull_sound", 0), true);
+        String[] stl = new String[MusicBox.styles()];
+        for (int i = 0; i < stl.length; i++) stl[i] = MusicBox.styleName(i);
+        final RadioButton[] snd = old ? null : choice2(l, "Sound", stl, plays ? lu.optInt("sound") : prefs.getInt("lull_sound", 0));
         String[] mins = new String[Lullaby.MINUTES.length];
         for (int i = 0; i < mins.length; i++) mins[i] = Lullaby.MINUTES[i] + " min";
         final RadioGroup time = choice(l, "How long (then it fades out)", mins, prefs.getInt("lull_time", 1), true);
@@ -847,7 +849,7 @@ public class WatchActivity extends Activity {
         sv.addView(l);
         AlertDialog.Builder a = new AlertDialog.Builder(this).setTitle("Lullaby at the camera").setView(sv).setNegativeButton("Close", null)
                 .setPositiveButton("Play", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface x, int w) {
-                    int s = song.getCheckedRadioButtonId() - 200, t = time.getCheckedRadioButtonId() - 200, v = loud.getProgress() + 1, o = snd == null ? 0 : snd.getCheckedRadioButtonId() - 200;
+                    int s = song.getCheckedRadioButtonId() - 200, t = time.getCheckedRadioButtonId() - 200, v = loud.getProgress() + 1, o = snd == null ? 0 : picked(snd);
                     prefs.edit().putInt("lull_song", s).putInt("lull_time", t).putInt("lull_loud", v).putInt("lull_sound", o).commit();
                     lullaby(b, "song=" + (s - 1) + "&min=" + Lullaby.MINUTES[t] + "&vol=" + Lullaby.old(v) + "&loud=" + v + "&sound=" + o);
                 } });
@@ -883,6 +885,36 @@ public class WatchActivity extends Activity {
         g.check(200 + Math.max(0, Math.min(items.length - 1, sel)));
         l.addView(g, new LinearLayout.LayoutParams(-1, -2));
         return g;
+    }
+
+    /** 2.38: a choice in two columns (the sound styles). The buttons work as one group; picked() gives the one ticked. */
+    private RadioButton[] choice2(LinearLayout l, String text, String[] items, int sel) {
+        TextView h = new TextView(this);
+        h.setText(text);
+        h.setTextSize(15);
+        h.setPadding(0, dp(8), 0, 0);
+        l.addView(h);
+        final RadioButton[] all = new RadioButton[items.length];
+        for (int i = 0; i < items.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            for (int j = i; j < i + 2; j++) {
+                if (j >= items.length) { row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1)); continue; }
+                final RadioButton r = new RadioButton(this);
+                r.setText(items[j]);
+                r.setTextSize(16);
+                all[j] = r;
+                r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { for (RadioButton x : all) x.setChecked(x == r); } });
+                row.addView(r, new LinearLayout.LayoutParams(0, -2, 1));
+            }
+            l.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        }
+        all[Math.max(0, Math.min(items.length - 1, sel))].setChecked(true);
+        return all;
+    }
+
+    private static int picked(RadioButton[] all) {
+        for (int i = 0; i < all.length; i++) if (all[i].isChecked()) return i;
+        return 0;
     }
 
     /** 2.37: the slider. One question at a time, always the newest place */

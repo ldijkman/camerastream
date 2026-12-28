@@ -18,7 +18,7 @@ final class Lullaby implements Runnable {
 
     private static volatile int gen = 0;
     private static volatile boolean on = false;
-    private static volatile int now = 0, want = -1, loud = SOFT, sound = MusicBox.ORGAN;   // song playing, song asked for (-1 = all), loudness 1-100, organ or music box
+    private static volatile int now = 0, want = -1, loud = SOFT, sound = MusicBox.ORGAN;   // song playing, song asked for (-1 = all), loudness 1-100, sound style (MusicBox.STYLES)
     private static volatile long until = 0, heardAt = -100000;
     private final int my;
 
@@ -40,7 +40,7 @@ final class Lullaby implements Runnable {
         until = SystemClock.elapsedRealtime() + Math.max(1, Math.min(120, minutes)) * 60000L;
         if (same) return;
         want = song;
-        sound = snd == MusicBox.BOX ? MusicBox.BOX : MusicBox.ORGAN;
+        sound = snd >= 0 && snd < MusicBox.styles() ? snd : MusicBox.ORGAN;
         now = Math.max(0, song);
         on = true;
         new Thread(new Lullaby(++gen), "lullaby").start();

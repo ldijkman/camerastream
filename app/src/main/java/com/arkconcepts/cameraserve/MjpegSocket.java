@@ -13,7 +13,7 @@ import java.net.Socket;
  *   /status                                         JSON for apps
  *   /audio.wav (also /audio, /sound.wav)            2.16: live sound, when Sound is ON on the phone
  *   POST /lullaby?song=-1&min=30&vol=0 (or ?stop)   2.34: lullaby on this phone's speaker (song -1 = all);
- *        2.37: &loud=1..100 instead of vol, &sound=0 organ / 1 music box; only ?loud=N = the slider while it plays
+ *        2.37: &loud=1..100 instead of vol, &sound=0 organ / 1 music box (2.38: 2 flute, 3 humming, 4 harp, 5 soft strings); only ?loud=N = the slider while it plays
  *   POST /talk                                      2.28: talk back from the Watch screen (plays on this phone's speaker)
  */
 public class MjpegSocket implements Runnable {
