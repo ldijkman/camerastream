@@ -13,7 +13,7 @@
 
 import http.server, socketserver, socket, ssl, sys, os, threading, time, json, secrets, subprocess, urllib.request, urllib.parse, re, webbrowser
 
-VERSION = '1.2'
+VERSION = '1.3'
 PORT = 8820
 TOKEN = secrets.token_hex(8)
 SONGS = ["Brahms' Lullaby", "Slaap kindje slaap", "Twinkle, twinkle, little star",
@@ -132,6 +132,7 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
 .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin:0 0 6px}
 .big{font-size:17px;font-weight:700}
 .warn{color:var(--amber);font-weight:600}
+.ph{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;color:var(--mut);cursor:pointer;text-align:center;padding:20px}
 .alarm{animation:fl .6s steps(1) infinite}@keyframes fl{50%{background:#5a1111}}
 /* in-page dropdowns: native select popups froze clicks in Linux Chrome --app windows */
 .dd{position:relative;display:inline-block}
@@ -187,7 +188,7 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
           <span class="hint" id="lullState"></span>
         </div>
       </div>
-      <div class="row"><button onclick="snap()">&#x1F4F8; Snapshot</button><span class="hint" id="statusLine"></span></div>
+      <div class="row"><button onclick="snap()">&#x1F4F8; Snapshot</button><button id="fltBtn" onclick="floatPic()" title="The live picture in a small window that stays on top of everything">&#x29C9; Float</button><span class="hint" id="statusLine"></span></div>
     </div>
     <div class="card" id="empty"><p class="hint">Pick a camera on the left to watch and listen.</p></div>
   </div>
@@ -208,7 +209,7 @@ function drawList(found){
 }
 function find(){var b=document.getElementById('findBtn');b.textContent='Searching...';fetch(api('/api/find')).then(function(r){return r.json()}).then(function(j){drawList(j);b.textContent='\uD83D\uDD0D Find cameras'}).catch(function(){b.textContent='\uD83D\uDD0D Find cameras'})}
 function addManual(){var a=document.getElementById('addr').value.trim();if(!a)return;remember(a,'');document.getElementById('addr').value='';drawList();pick(a)}
-function pick(h){cam=h;remember(h,'');document.getElementById('empty').style.display='none';document.getElementById('view').style.display='';document.getElementById('pic').src=api('/api/stream?cam='+enc(h))+'&r='+Date.now();document.getElementById('camName').textContent=h;drawList();stopListen();goneReset();startStatus()}
+function pick(h){cam=h;remember(h,'');document.getElementById('empty').style.display='none';document.getElementById('view').style.display='';PIC.src=api('/api/stream?cam='+enc(h))+'&r='+Date.now();document.getElementById('camName').textContent=h;fltName();drawList();stopListen();goneReset();startStatus()}
 
 /* ---- status poll: Wi-Fi/via, sound level, cry alert, camera-gone alarm ---- */
 var statusTimer=null, levels=[], cryMiss=0, goneAt=0, goneOn=false, crying=false, lastSound=true;
@@ -218,9 +219,9 @@ function poll(){if(!cam)return;fetch(api('/api/status?cam='+enc(cam)),{cache:'no
   document.getElementById('camDot').className='dot'+(j.live?' live':'');
   var via=j.via?(' \u00B7 '+j.via):'';var wn=(j.wifi&&j.wifi.name)?(' \u00B7 \uD83D\uDCF6 '+j.wifi.name):'';
   document.getElementById('camVia').textContent=(j.camera||'')+via+wn;
-  if(j.camera)document.getElementById('camName').textContent=j.camera;
+  if(j.camera){document.getElementById('camName').textContent=j.camera;fltName()}
   var lv=+j.level||0;document.getElementById('lvl').style.width=Math.min(100,lv)+'%';
-  document.getElementById('lvl').style.background=lv>=70?'#ff6b6b':lv>=40?'#f5a524':'#3ddc84';
+  document.getElementById('lvl').style.background=lv>=70?'#ff6b6b':lv>=40?'#f5a524':'#3ddc84';fltLvl(lv,document.getElementById('lvl').style.background);
   lastSound=!!j.sound;
   var tk=document.getElementById('talk');tk.disabled=!j.talk;document.getElementById('talkHint').textContent=j.talk?(j.talking?'someone is talking':''):'talk is off on the camera';
   var ll=j.lullaby||{};document.getElementById('lullState').textContent=ll.on?('playing: '+(ll.song||'')+' \u00B7 '+Math.ceil((ll.left||0)/60)+' min left'+(ll.mute?' (phone muted!)':'')):'';
@@ -244,7 +245,7 @@ function ac(){if(!actx)actx=new AC();if(actx.resume)actx.resume();return actx}
 function beep(freqs){var c=ac(),t=c.currentTime;freqs.forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.0001,t+i*0.22);g.gain.exponentialRampToValueAtTime(0.5,t+i*0.22+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.22+0.2);o.start(t+i*0.22);o.stop(t+i*0.22+0.22)})}
 function startBeep(freqs){if(beeping)return;beeping=true;beep(freqs);beepTimer=setInterval(function(){beep(freqs)},1400)}
 function stopBeep(){beeping=false;if(beepTimer)clearInterval(beepTimer);beepTimer=null}
-function banner(on,txt){var v=document.getElementById('view');if(on){v.classList.add('alarm');document.getElementById('statusLine').innerHTML='<span class="warn">'+txt+'</span>'}else{v.classList.remove('alarm')}}
+function banner(on,txt){var v=document.getElementById('view');if(on){v.classList.add('alarm');document.getElementById('statusLine').innerHTML='<span class="warn">'+txt+'</span>'}else{v.classList.remove('alarm')}fltAlarm(on)}
 function cryAlarm(on,txt){if(on){if(!crying){crying=true;startBeep([784,988,1175]);banner(true,txt)}}else{if(crying){crying=false;stopBeep();banner(false,'')}}}
 function goneReset(){goneOn=false;goneAt=Date.now()}
 function toggleGone(){goneOn=!goneOn;document.getElementById('alarmBtn').textContent='\uD83D\uDEA8 Camera-gone alarm: '+(goneOn?'on':'off');if(!goneOn&&!crying)stopBeep()}
@@ -252,7 +253,7 @@ function goneAlarm(){if(!crying){startBeep([1047,1047]);banner(true,'\uD83D\uDEA
 
 /* ---- Listen: Web Audio from the camera's endless WAV (via our proxy) ---- */
 var on=false,ctx=null,rd=null,nt=0;
-function showL(){var b=document.getElementById('lsn');b.textContent=on?'\u23F9 Stop listening':'\uD83D\uDD0A Listen';b.className=on?'r':''}
+function showL(){var b=document.getElementById('lsn');b.textContent=on?'\u23F9 Stop listening':'\uD83D\uDD0A Listen';b.className=on?'r':'';fltSync()}
 function stopListen(){on=false;try{if(rd)rd.cancel()}catch(e){}rd=null;try{if(ctx)ctx.close()}catch(e){}ctx=null;showL()}
 function toggleListen(){if(on)stopListen();else startListen()}
 function startListen(){if(!cam)return;on=true;showL();ctx=new AC();if(ctx.resume)ctx.resume();nt=0;
@@ -288,6 +289,52 @@ function lullaby(stop){if(!cam)return;var q=stop?'stop=1':('song='+document.getE
 document.getElementById('loud').addEventListener('change',function(){if(!cam)return;fetch(api('/api/lullaby?cam='+enc(cam))+'&loud='+this.value,{method:'POST'}).catch(function(){})});
 
 function snap(){if(cam)window.open(api('/api/snapshot?cam='+enc(cam)),'_blank')}
+
+/* ---- Float: the live picture in its own small always-on-top window (Document Picture-in-Picture, Chrome/Edge 116+;
+   else a video Picture-in-Picture drawn from the picture). The <img> itself moves there and comes back. ---- */
+var PIC=document.getElementById('pic'), fw=null, fv=null, ftm=null;
+var FCSS='*{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}'+
+ 'body{margin:0;background:#000;color:#e8eef7;height:100vh;overflow:hidden}'+
+ '#fp,#fp img{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;display:block}'+
+ '#ft,#fb{position:fixed;left:0;right:0;display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(15,20,28,.72);opacity:0;transition:opacity .2s;z-index:2}'+
+ '#ft{top:0;font-size:13px}#fb{bottom:6px}body:hover #ft,body:hover #fb{opacity:1}'+
+ 'button{font:inherit;font-size:15px;cursor:pointer;border:1px solid #2a384d;background:#223047;color:#e8eef7;border-radius:9px;padding:5px 10px}'+
+ 'button.r{background:#ff6b6b;color:#2a0b0b;border-color:#ff6b6b}'+
+ '#flb{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(14,21,32,.8);z-index:3}#fl{display:block;height:100%;width:0;background:#3ddc84;transition:width .15s}'+
+ 'body.alarm::after{content:"";position:fixed;inset:0;border:7px solid #ff6b6b;z-index:4;pointer-events:none;animation:fa .6s steps(1) infinite}@keyframes fa{50%{border-color:transparent}}';
+function fltBtn(){var b=document.getElementById('fltBtn');if(b)b.textContent=(fw||fv)?'\u2922 Back in the viewer':'\u29C9 Float'}
+function fltName(){if(!fw)return;var t=document.getElementById('camName').textContent;fw.document.getElementById('fn').textContent=t;fw.document.title=t}
+function fltLvl(lv,c){if(!fw)return;var i=fw.document.getElementById('fl');i.style.width=Math.min(100,lv)+'%';i.style.background=c}
+function fltSync(){if(!fw)return;var b=fw.document.getElementById('fs');b.textContent=on?'\u23F9 Stop':'\uD83D\uDD0A Listen';b.className=on?'r':''}
+function fltAlarm(x){if(fw)fw.document.body.classList.toggle('alarm',!!x)}
+function fltHome(){var p=document.getElementById('picPh');if(p){p.parentNode.insertBefore(PIC,p);p.remove()}}
+function fltBack(){if(fw){var w=fw;fw=null;fltHome();try{w.close()}catch(e){}}fltVidStop();fltBtn()}
+function floatPic(){
+  if(fw||fv){fltBack();return}
+  if(!cam)return;
+  if(!window.documentPictureInPicture){fltVid();return}
+  documentPictureInPicture.requestWindow({width:480,height:390}).then(function(w){
+    fw=w;var d=w.document;
+    var st=d.createElement('style');st.textContent=FCSS;d.head.appendChild(st);
+    d.body.innerHTML='<div id="fp"></div><div id="ft"><span id="fn"></span><span style="flex:1"></span><button id="fx" title="Back in the viewer">\u2922</button></div>'+
+      '<div id="fb"><button id="fs"></button><span style="flex:1"></span></div><div id="flb"><i id="fl"></i></div>';
+    var ph=document.createElement('div');ph.id='picPh';ph.className='ph';ph.textContent='\u29C9 The picture floats in its own window. Click here to bring it back.';ph.onclick=fltBack;
+    PIC.parentNode.insertBefore(ph,PIC);d.getElementById('fp').appendChild(PIC);
+    d.getElementById('fs').onclick=toggleListen;d.getElementById('fx').onclick=fltBack;
+    fltName();fltSync();fltAlarm(document.getElementById('view').classList.contains('alarm'));fltBtn();
+    w.addEventListener('pagehide',function(){if(fw===w){fw=null;fltHome();fltBtn()}});
+  }).catch(function(){fltVid()});
+}
+function fltVid(){
+  var v=document.createElement('video');
+  if(!v.requestPictureInPicture||!document.pictureInPictureEnabled){document.getElementById('statusLine').textContent='Float needs Chrome or Edge';return}
+  var c=document.createElement('canvas');c.width=640;c.height=480;var g=c.getContext('2d');
+  function draw(){try{if(PIC.naturalWidth){if(c.width!==PIC.naturalWidth){c.width=PIC.naturalWidth;c.height=PIC.naturalHeight}g.drawImage(PIC,0,0,c.width,c.height)}}catch(e){}}
+  draw();ftm=setInterval(draw,100);v.muted=true;v.srcObject=c.captureStream(10);fv=v;
+  v.addEventListener('leavepictureinpicture',function(){fltVidStop();fltBtn()});
+  v.play().then(function(){return v.requestPictureInPicture()}).then(fltBtn).catch(function(){fltVidStop();fltBtn()});
+}
+function fltVidStop(){if(ftm)clearInterval(ftm);ftm=null;if(fv){var v=fv;fv=null;try{if(document.pictureInPictureElement===v)document.exitPictureInPicture()}catch(e){}}}
 
 /* ---- in-page dropdowns (the hidden selects keep .value, so the rest of the code is unchanged) ---- */
 var ddOpen=null;
