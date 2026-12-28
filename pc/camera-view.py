@@ -13,7 +13,7 @@
 
 import http.server, socketserver, socket, ssl, sys, os, threading, time, json, secrets, subprocess, urllib.request, urllib.parse, re, webbrowser
 
-VERSION = '1.1'
+VERSION = '1.2'
 PORT = 8820
 TOKEN = secrets.token_hex(8)
 SONGS = ["Brahms' Lullaby", "Slaap kindje slaap", "Twinkle, twinkle, little star",
@@ -179,7 +179,7 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
         </div>
         <div class="row">
           <span class="hint">Volume</span><input type="range" id="loud" min="1" max="100" value="60" style="flex:1">
-          <select id="snd"><option value="0">Organ</option><option value="1">Music box</option></select>
+          <select id="snd"><option value="0">Soft organ</option><option value="1">Music box</option><option value="2">Flute</option><option value="3">Humming</option><option value="4">Harp</option><option value="5">Soft strings</option></select>
         </div>
         <div class="row">
           <button class="g" onclick="lullaby(false)">&#x25B6; Play</button>
