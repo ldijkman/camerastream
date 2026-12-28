@@ -13,7 +13,7 @@
 
 import http.server, socketserver, socket, ssl, sys, os, threading, time, json, secrets, subprocess, urllib.request, urllib.parse, re, webbrowser
 
-VERSION = '1.0'
+VERSION = '1.1'
 PORT = 8820
 TOKEN = secrets.token_hex(8)
 SONGS = ["Brahms' Lullaby", "Slaap kindje slaap", "Twinkle, twinkle, little star",
@@ -133,6 +133,13 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
 .big{font-size:17px;font-weight:700}
 .warn{color:var(--amber);font-weight:600}
 .alarm{animation:fl .6s steps(1) infinite}@keyframes fl{50%{background:#5a1111}}
+/* in-page dropdowns: native select popups froze clicks in Linux Chrome --app windows */
+.dd{position:relative;display:inline-block}
+.dd>button{display:flex;align-items:center;gap:8px;background:#0e1520;border-radius:9px;padding:8px 10px;white-space:nowrap}
+.dd>button::after{content:"\25BE";color:var(--mut)}
+.dd-l{position:absolute;z-index:50;left:0;top:calc(100% + 4px);min-width:100%;max-height:280px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px}
+.dd-l div{padding:8px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.dd-l div:hover{background:#223047}.dd-l div.on{color:var(--green);font-weight:700}
 </style></head><body>
 <header><b>&#x1F4F7; Camera Stream</b><span class="v">Viewer __V__</span><span style="flex:1"></span>
 <button onclick="find()" id="findBtn">&#x1F50D; Find cameras</button></header>
@@ -281,6 +288,24 @@ function lullaby(stop){if(!cam)return;var q=stop?'stop=1':('song='+document.getE
 document.getElementById('loud').addEventListener('change',function(){if(!cam)return;fetch(api('/api/lullaby?cam='+enc(cam))+'&loud='+this.value,{method:'POST'}).catch(function(){})});
 
 function snap(){if(cam)window.open(api('/api/snapshot?cam='+enc(cam)),'_blank')}
+
+/* ---- in-page dropdowns (the hidden selects keep .value, so the rest of the code is unchanged) ---- */
+var ddOpen=null;
+function ddClose(){if(ddOpen){ddOpen.remove();ddOpen=null}}
+function ddText(sel){var o=sel.options[sel.selectedIndex];return o?o.text:''}
+function ddMake(sel){
+  var w=document.createElement('span');w.className='dd';var b=document.createElement('button');b.type='button';
+  b.textContent=ddText(sel);sel.parentNode.insertBefore(w,sel);w.appendChild(b);w.appendChild(sel);sel.style.display='none';
+  sel.addEventListener('change',function(){b.textContent=ddText(sel)});
+  b.addEventListener('click',function(e){e.stopPropagation();var was=ddOpen&&ddOpen.parentNode===w;ddClose();if(was)return;
+    var l=document.createElement('div');l.className='dd-l';
+    Array.prototype.forEach.call(sel.options,function(o){var d=document.createElement('div');d.textContent=o.text;if(o.selected)d.className='on';
+      d.addEventListener('click',function(ev){ev.stopPropagation();sel.value=o.value;sel.dispatchEvent(new Event('change'));ddClose()});l.appendChild(d)});
+    w.appendChild(l);ddOpen=l;var on=l.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})});
+}
+document.addEventListener('click',ddClose);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')ddClose()});
+Array.prototype.forEach.call(document.querySelectorAll('select'),ddMake);
 
 drawList();find();
 </script></body></html>"""
