@@ -13,7 +13,7 @@
 
 import http.server, socketserver, socket, ssl, sys, os, threading, time, json, secrets, subprocess, urllib.request, urllib.parse, re, webbrowser
 
-VERSION = '1.3'
+VERSION = '1.4'
 PORT = 8820
 TOKEN = secrets.token_hex(8)
 SONGS = ["Brahms' Lullaby", "Slaap kindje slaap", "Twinkle, twinkle, little star",
@@ -132,6 +132,9 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
 .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin:0 0 6px}
 .big{font-size:17px;font-weight:700}
 .warn{color:var(--amber);font-weight:600}
+.pw{position:relative}
+#fltBtn{position:absolute;right:10px;bottom:10px;z-index:2;width:42px;height:42px;padding:0;border-radius:50%;font-size:19px;line-height:1;background:rgba(15,20,28,.68);border-color:rgba(255,255,255,.22)}
+#fltBtn:hover{background:rgba(15,20,28,.9);border-color:var(--amber)}
 .ph{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;color:var(--mut);cursor:pointer;text-align:center;padding:20px}
 .alarm{animation:fl .6s steps(1) infinite}@keyframes fl{50%{background:#5a1111}}
 /* in-page dropdowns: native select popups froze clicks in Linux Chrome --app windows */
@@ -158,7 +161,7 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
   <div class="main">
     <div class="card" id="view" style="display:none">
       <div style="display:flex;align-items:center;gap:10px"><span class="big" id="camName">Camera</span><span class="dot" id="camDot"></span><span class="hint" id="camVia"></span></div>
-      <img id="pic" alt="live">
+      <div class="pw"><img id="pic" alt="live"><button id="fltBtn" onclick="floatPic()" title="Float: the live picture in a small window that stays on top">&#x29C9;</button></div>
       <div class="row">
         <button id="lsn" onclick="toggleListen()">&#x1F50A; Listen</button>
         <div class="meter"><i id="lvl"></i></div>
@@ -188,7 +191,7 @@ input,select{font:inherit;background:#0e1520;color:var(--ink);border:1px solid v
           <span class="hint" id="lullState"></span>
         </div>
       </div>
-      <div class="row"><button onclick="snap()">&#x1F4F8; Snapshot</button><button id="fltBtn" onclick="floatPic()" title="The live picture in a small window that stays on top of everything">&#x29C9; Float</button><span class="hint" id="statusLine"></span></div>
+      <div class="row"><button onclick="snap()">&#x1F4F8; Snapshot</button><span class="hint" id="statusLine"></span></div>
     </div>
     <div class="card" id="empty"><p class="hint">Pick a camera on the left to watch and listen.</p></div>
   </div>
@@ -302,7 +305,7 @@ var FCSS='*{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,Arial,sa
  'button.r{background:#ff6b6b;color:#2a0b0b;border-color:#ff6b6b}'+
  '#flb{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(14,21,32,.8);z-index:3}#fl{display:block;height:100%;width:0;background:#3ddc84;transition:width .15s}'+
  'body.alarm::after{content:"";position:fixed;inset:0;border:7px solid #ff6b6b;z-index:4;pointer-events:none;animation:fa .6s steps(1) infinite}@keyframes fa{50%{border-color:transparent}}';
-function fltBtn(){var b=document.getElementById('fltBtn');if(b)b.textContent=(fw||fv)?'\u2922 Back in the viewer':'\u29C9 Float'}
+function fltBtn(){var b=document.getElementById('fltBtn');if(!b)return;var f=fw||fv;b.textContent=f?'\u2922':'\u29C9';b.title=f?'Back in the viewer':'Float: the live picture in a small window that stays on top'}
 function fltName(){if(!fw)return;var t=document.getElementById('camName').textContent;fw.document.getElementById('fn').textContent=t;fw.document.title=t}
 function fltLvl(lv,c){if(!fw)return;var i=fw.document.getElementById('fl');i.style.width=Math.min(100,lv)+'%';i.style.background=c}
 function fltSync(){if(!fw)return;var b=fw.document.getElementById('fs');b.textContent=on?'\u23F9 Stop':'\uD83D\uDD0A Listen';b.className=on?'r':''}
